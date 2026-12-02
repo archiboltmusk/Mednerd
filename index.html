@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mednerd — Open NEET-PG Counselling & ROI Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: #f1f5f9; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          M
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold tracking-tight text-slate-900">Mednerd</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Open &amp; Free</span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">NEET-PG / DNB / Deemed Counselling &amp; Net ROI Workstation</p>
+        </div>
+      </div>
+
+      <!-- Rank & Category Control Bar -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="flex items-center bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 gap-2">
+          <label for="rankInput" class="text-xs font-semibold text-slate-600 whitespace-nowrap">Your AIR:</label>
+          <input id="rankInput" type="number" min="1" max="250000" value="1250"
+            class="w-24 text-sm font-bold text-indigo-700 bg-transparent focus:outline-none tabular-nums" />
+        </div>
+        <select id="categorySelect" aria-label="Category"
+          class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="General">General / Open</option>
+          <option value="EWS">EWS</option>
+          <option value="OBC">OBC-NCL</option>
+          <option value="SC">SC</option>
+          <option value="ST">ST</option>
+        </select>
+        <button id="openImportBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>Import MCC Data</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-100 flex items-center gap-1 overflow-x-auto scrollbar-thin">
+      <button type="button" data-tab="explorer" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
+        <i data-lucide="search" class="w-4 h-4"></i>
+        <span>Seat &amp; Cutoff Explorer</span>
+      </button>
+      <button type="button" data-tab="roi" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
+        <i data-lucide="calculator" class="w-4 h-4"></i>
+        <span>Net ROI &amp; Bond Trap</span>
+        <span id="compareBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-indigo-100 text-indigo-700 font-bold">0/3</span>
+      </button>
+      <button type="button" data-tab="choices" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
+        <i data-lucide="list-ordered" class="w-4 h-4"></i>
+        <span>Choice List Builder</span>
+        <span id="choiceBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-100 text-emerald-700 font-bold">0</span>
+      </button>
+      <button type="button" data-tab="rules" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
+        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+        <span>Round &amp; Deposit Rules</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Quick Rank Presets & KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Rank Band Breakdown</div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="kpiSafeCount" class="text-xl font-bold text-emerald-600 tabular-nums">0</span>
+          <span class="text-xs text-slate-500">Safe</span>
+          <span class="text-slate-300">·</span>
+          <span id="kpiTargetCount" class="text-xl font-bold text-amber-600 tabular-nums">0</span>
+          <span class="text-xs text-slate-500">Target</span>
+        </div>
+        <div class="mt-2 flex flex-wrap gap-1">
+          <button type="button" data-preset="250" class="preset-rank px-2 py-0.5 text-[11px] font-medium rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600">AIR 250</button>
+          <button type="button" data-preset="1250" class="preset-rank px-2 py-0.5 text-[11px] font-medium rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600">AIR 1,250</button>
+          <button type="button" data-preset="12000" class="preset-rank px-2 py-0.5 text-[11px] font-medium rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600">AIR 12,000</button>
+          <button type="button" data-preset="25000" class="preset-rank px-2 py-0.5 text-[11px] font-medium rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600">AIR 25,000</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Matching Zero-Bond Seats</div>
+        <div id="kpiZeroBond" class="mt-1 text-2xl font-bold text-slate-900 tabular-nums">0</div>
+        <div class="mt-1 text-[11px] text-slate-500">No post-PG rural/govt service obligation</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Best 3-Yr Net Cashflow</div>
+        <div id="kpiBestNet" class="mt-1 text-2xl font-bold text-emerald-600 tabular-nums">—</div>
+        <div id="kpiBestNetCollege" class="mt-1 text-[11px] text-slate-500 truncate">Stipend minus 3-yr tuition</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-slate-500">Shortlisted Choices</div>
+        <div id="kpiChoiceCount" class="mt-1 text-2xl font-bold text-indigo-600 tabular-nums">0</div>
+        <div class="mt-1 text-[11px] text-slate-500">Ready for MCC / State choice locking</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: SEAT & CUTOFF EXPLORER -->
+    <section id="tab-explorer" class="tab-panel space-y-4">
+      <!-- Filters Card -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="lg:col-span-2 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            <input id="searchInput" type="text" placeholder="Search college, city, state, or branch..."
+              class="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <select id="quotaFilter" aria-label="Quota filter"
+            class="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Quotas (AIQ / DNB / Deemed)</option>
+            <option value="AIQ">AIQ (50% Govt)</option>
+            <option value="DNB">DNB / Diploma</option>
+            <option value="Deemed">Deemed University</option>
+          </select>
+          <select id="bondFilter" aria-label="Bond filter"
+            class="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">Any Service Bond</option>
+            <option value="0">Zero Bond Only (0 yrs)</option>
+            <option value="1">Max 1 Year Bond</option>
+            <option value="3">Up to 3 Years Bond</option>
+          </select>
+          <select id="bandFilter" aria-label="Probability filter"
+            class="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Rank Bands</option>
+            <option value="Safe">Safe Only</option>
+            <option value="Target">Target Only</option>
+            <option value="Reach">Reach Only</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto scrollbar-thin">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Institute &amp; Branch</th>
+                <th class="py-3 px-3">Quota</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-indigo-600 sort-hdr" data-sort="closingAIR">Closing AIR ↕</th>
+                <th class="py-3 px-3">Match</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-indigo-600 sort-hdr" data-sort="annualFee">Fee / Yr ↕</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-indigo-600 sort-hdr" data-sort="stipendY1">Stipend (Y1) ↕</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-indigo-600 sort-hdr" data-sort="net3Y">3-Yr Net ROI ↕</th>
+                <th class="py-3 px-3">Bond &amp; Penalty</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="seatTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="hidden py-12 text-center">
+          <p class="text-sm font-semibold text-slate-700">No seats match your current filters.</p>
+          <button id="resetFiltersBtn" type="button" class="mt-2 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Reset Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NET ROI & BOND TRAP ANALYZER -->
+    <section id="tab-roi" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">3-Year Net Cashflow &amp; Bond Trap Comparison</h2>
+            <p class="text-xs text-slate-500">Compare up to 3 colleges side-by-side. Exposes the Deemed "Stipend Illusion" and State Bond Penalties.</p>
+          </div>
+          <button id="clearCompareBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+            Clear Comparison
+          </button>
+        </div>
+
+        <div id="compareCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="border-t border-slate-100 pt-4">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">3-Year Total Tuition vs Total Stipend (₹ Lakhs)</h3>
+          <div class="relative h-72">
+            <canvas id="roiChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CHOICE LIST BUILDER -->
+    <section id="tab-choices" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Your Ordered Preference List</h2>
+            <p class="text-xs text-slate-500">Arrange from highest aspiration (Rank 1) to safest backup. Avoid placing high-bond or unwanted seats above safer options.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+            <button id="exportJsonBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
+              <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
+              <span>Export JSON</span>
+            </button>
+            <button id="clearChoicesBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <div id="choiceRiskBanner" class="mb-4 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
+          <!-- Populated by JS -->
+        </div>
+
+        <div id="choiceListContainer" class="space-y-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ROUND & DEPOSIT RULES SIMULATOR -->
+    <section id="tab-rules" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">MCC AIQ &amp; Deemed Exit / Forfeiture Simulator</h2>
+          <p class="text-xs text-slate-500">Select a round to inspect exact security deposit risk, upgrade rules, and debarment traps before locking choices.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-round="R1" class="round-btn px-3.5 py-2 rounded-lg text-xs font-semibold border transition">Round 1</button>
+          <button type="button" data-round="R2" class="round-btn px-3.5 py-2 rounded-lg text-xs font-semibold border transition">Round 2</button>
+          <button type="button" data-round="R3" class="round-btn px-3.5 py-2 rounded-lg text-xs font-semibold border transition">Round 3 (Mop-Up)</button>
+          <button type="button" data-round="STRAY" class="round-btn px-3.5 py-2 rounded-lg text-xs font-semibold border transition">Stray Vacancy</button>
+        </div>
+
+        <div id="roundDetailCard" class="rounded-xl border p-4 space-y-3">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Security Deposit Quick Reference -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+          <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-slate-800">AIQ / Central / DNB Security Deposit</div>
+            <div class="mt-1 text-lg font-extrabold text-indigo-700 tabular-nums">₹25,000 <span class="text-xs font-medium text-slate-500">(₹10,000 SC/ST/OBC/PwD)</span></div>
+            <p class="mt-1 text-xs text-slate-600">Refunded to the paying bank account only after all counselling rounds conclude.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="text-xs font-bold text-slate-800">Deemed University Security Deposit</div>
+            <div class="mt-1 text-lg font-extrabold text-amber-700 tabular-nums">₹2,00,000 <span class="text-xs font-medium text-slate-500">(+ ₹5,000 non-refundable reg.)</span></div>
+            <p class="mt-1 text-xs text-slate-600">Covers AIQ + Deemed simultaneously (you pay only the higher deposit).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Import JSON/CSV Modal -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Import Custom Seat / MCC Allotment JSON</h3>
+        <button id="closeImportBtn" type="button" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600">
+        Paste a JSON array of seats (e.g. extracted from MCC or State DME PDFs) with fields: <code class="bg-slate-100 px-1 rounded">college, state, branch, degree, quota, closingAIR, annualFee, stipendY1, bondYears, bondPenalty</code>.
+      </p>
+      <textarea id="importTextarea" rows="6" placeholder='[{"college":"BMCRI Bengaluru","state":"Karnataka","branch":"MD General Medicine","degree":"MD/MS","quota":"AIQ","closingAIR":1450,"annualFee":115000,"stipendY1":55000,"bondYears":1,"bondPenalty":5000000}]'
+        class="w-full p-3 text-xs font-mono border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="cancelImportBtn" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">Cancel</button>
+        <button id="confirmImportBtn" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Add to Mednerd</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg transition"></div>
+
+  <script>
+    // Grounded 2025/2026 Indian NEET-PG Dataset
+    const INITIAL_SEATS = [
+      {
+        id: 'ipgmer-med',
+        college: 'IPGMER & SSKM Hospital',
+        city: 'Kolkata',
+        state: 'West Bengal',
+        branch: 'MD General Medicine',
+        degree: 'MD/MS',
+        quota: 'AIQ',
+        closingAIR: 283,
+        annualFee: 18000,
+        stipendY1: 61635,
+        stipendY2: 65607,
+        stipendY3: 69579,
+        bondYears: 3,
+        bondPenalty: 3000000,
+        seatLeavingPenalty: 500000,
+        sourceNote: '2026 R2 AIQ Cutoff · WB 3-yr Bond'
+      },
+      {
+        id: 'ipgmer-radio',
+        college: 'IPGMER & SSKM Hospital',
+        city: 'Kolkata',
+        state: 'West Bengal',
+        branch: 'MD Radio Diagnosis',
+        degree: 'MD/MS',
+        quota: 'AIQ',
+        closingAIR: 383,
+        annualFee: 18000,
+        stipendY1: 61635,
+        stipendY2: 65607,
+        stipendY3: 69579,
+        bondYears: 3,
+        bondPenalty: 3000000,
+        seatLeavingPenalty: 500000,
+        sourceNote: '2026 R2 AIQ Cutoff · WB 3-yr Bond'
+      },
+      {
+        id: 'mck-med',
+        college: 'Medical College, Kolkata',
+        city: 'Kolkata',
+        state: 'West Bengal',
+        branch: 'MD General Medicine',
+        degree: 'MD/MS',
+        quota: 'AIQ',
+        closingAIR: 809,
+        annualFee: 18000,
+        stipendY1: 61635,
+        stipendY2: 65607,
+        stipendY3: 69579,
+        bondYears: 3,
+        bondPenalty: 3000000,
+        seatLeavingPenalty: 500000,
+        sourceNote: 'MCC 2025 Profile · WB 3-yr Bond'
+      },
+      {
+        id: 'sgrh-dnb-med',
+        college: 'Sir Ganga Ram Hospital',
+        city: 'New Delhi',
+        state: 'Delhi',
+        branch: 'DNB General Medicine',
+        degree: 'DNB',
+        quota: 'DNB',
+        closingAIR: 91,
+        annualFee: 125000,
+        stipendY1: 120000,
+        stipendY2: 124000,
+        stipendY3: 128000,
+        bondYears: 0,
+        bondPenalty: 0,
+        seatLeavingPenalty: 0,
+        sourceNote: '2026 R1 First DNB Seat · Zero Bond'
+      },
+      {
+        id: 'vmmc-dnb-med',
+        college: 'VMMC & Safdarjung Hospital',
+        city: 'New Delhi',
+        state: 'Delhi',
+        branch: 'DNB General Medicine',
+        degree: 'DNB',
+        quota: 'DNB',
+        closingAIR: 450,
+        annualFee: 125000,
+        stipendY1: 132180,
+        stipendY2: 135000,
+        stipendY3: 138000,
+        bondYears: 1,
+        bondPenalty: 2000000,
+        seatLeavingPenalty: 500000,
+        sourceNote: '2026 Safdarjung DNB Stipend Profile'
+      },
+      {
+        id: 'mamc-ent',
+        college: 'Maulana Azad Medical College (MAMC)',
+        city: 'New Delhi',
+        state: 'Delhi',
+        branch: 'MS ENT',
+        degree: 'MD/MS',
+        quota: 'AIQ',
+        closingAIR: 1619,
+        annualFee: 35000,
+        stipendY1: 113472,
+        stipendY2: 116736,
+        stipendY3: 120535,
+        bondYears: 1,
+        bondPenalty: 2000000,
+        seatLeavingPenalty: 500000,
+        sourceNote: '2026 R1 AIQ · Delhi 1-yr Bond (2025-26)'
+      },
+      {
+        id: 'kem-ent',
+        college: 'Seth GS Medical College (KEM)',
+        city: 'Mumbai',
+        state: 'Maharashtra',
+        branch: 'MS ENT',
+        degree: 'MD/MS',
+        quota: 'AIQ',
+        closingAIR: 4800,
+        annualFee: 170000,
+        stipendY1: 94351,
+        stipendY2: 96000,
+        stipendY3: 98000,
+        bondYears: 1,
+        bondPenalty: 5000000,
+        seatLeavingPenalty: 1000000,
+        sourceNote: '2026 CutoffBridge · MH 1-yr / ₹50L Bond'
+      },
+      {
+        id: 'vmmc-ms',
+        college: 'VMMC & Safdarjung Hospital',
+        city: 'New Delhi',
+        state: 'Delhi',
+        branch: 'MD/MS Clinical (Round 2 Cutoff)',
+        degree: 'MD/MS',
+        quota: 'AIQ',
+        closingAIR: 9578,
+        annualFee: 15000,
+        stipendY1: 120965,
+        stipendY2: 124000,
+        stipendY3: 128000,
+        bondYears: 1,
+        bondPenalty: 2000000,
+        seatLeavingPenalty: 500000,
+        sourceNote: '2025 R2 AIQ Cutoff · Delhi 1-yr Bond'
+      },
+      {
+        id: 'manipal-baner-dnb',
+        college: 'Manipal Hospital, Baner',
+        city: 'Pune',
+        state: 'Maharashtra',
+        branch: 'DNB General Medicine',
+        degree: 'DNB',
+        quota: 'DNB',
+        closingAIR: 8900,
+        annualFee: 125000,
+        stipendY1: 89500,
+        stipendY2: 92000,
+        stipendY3: 95000,
+        bondYears: 0,
+        bondPenalty: 0,
+        seatLeavingPenalty: 0,
+        sourceNote: 'MCC Profile · Zero Service Bond'
+      },
+      {
+        id: 'dnb-med-national',
+        college: 'National DNB Benchmark (Open)',
+        city: 'Pan-India',
+        state: 'Multiple',
+        branch: 'DNB General Medicine',
+        degree: 'DNB',
+        quota: 'DNB',
+        closingAIR: 12961,
+        annualFee: 125000,
+        stipendY1: 75000,
+        stipendY2: 78000,
+        stipendY3: 80000,
+        bondYears: 0,
+        bondPenalty: 0,
+        seatLeavingPenalty: 0,
+        sourceNote: '2026 R2 DNB Quota Last Rank'
+      },
+      {
+        id: 'kmc-manipal-radio',
+        college: 'Kasturba Medical College (KMC)',
+        city: 'Manipal',
+        state: 'Karnataka',
+        branch: 'MD Radio Diagnosis',
+        degree: 'MD/MS',
+        quota: 'Deemed',
+        closingAIR: 18500,
+        annualFee: 3391000,
+        stipendY1: 45000,
+        stipendY2: 50000,
+        stipendY3: 55000,
+        bondYears: 0,
+        bondPenalty: 0,
+        seatLeavingPenalty: 0,
+        sourceNote: '2026 R1 Deemed Fee ₹33.91L/yr · Zero Bond'
+      },
+      {
+        id: 'sbks-derm',
+        college: 'SBKS Medical Institute',
+        city: 'Vadodara',
+        state: 'Gujarat',
+        branch: 'MD Dermatology',
+        degree: 'MD/MS',
+        quota: 'Deemed',
+        closingAIR: 22500,
+        annualFee: 3850000,
+        stipendY1: 100000,
+        stipendY2: 100000,
+        stipendY3: 105000,
+        bondYears: 0,
+        bondPenalty: 0,
+        seatLeavingPenalty: 0,
+        sourceNote: '2026 R1 Deemed · High ₹1L/mo Stipend'
+      },
+      {
+        id: 'kims-bbsr-radio',
+        college: 'KIMS Bhubaneswar',
+        city: 'Bhubaneswar',
+        state: 'Odisha',
+        branch: 'MD Radio Diagnosis',
+        degree: 'MD/MS',
+        quota: 'Deemed',
+        closingAIR: 24000,
+        annualFee: 2600000,
+        stipendY1: 55000,
+        stipendY2: 58000,
+        stipendY3: 60000,
+        bondYears: 0,
+        bondPenalty: 0,
+        seatLeavingPenalty: 0,
+        sourceNote: '2026 R1 Deemed Fee ₹26L/yr · Zero Bond'
+      },
+      {
+        id: 'sdh-ka-fam',
+        college: 'Sub Division Hospital, Karnataka',
+        city: 'Karnataka',
+        state: 'Karnataka',
+        branch: 'Family Medicine Diploma',
+        degree: 'Diploma',
+        quota: 'DNB',
+        closingAIR: 61496,
+        annualFee: 125000,
+        stipendY1: 45000,
+        stipendY2: 45000,
+        stipendY3: 45000,
+        bondYears: 0,
+        bondPenalty: 0,
+        seatLeavingPenalty: 0,
+        sourceNote: '2025 MCC Profile · Zero Bond'
+      }
+    ];
+
+    const ROUND_RULES = {
+      R1: {
+        title: 'Round 1 — Free Exit Window',
+        badge: 'LOW RISK',
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        borderClass: 'border-emerald-200 bg-emerald-50/40',
+        summary: 'Allotted a seat in Round 1? You have a Free Exit if you do not report/join, or you can join and opt for Round 2 upgradation.',
+        points: [
+          'Not reporting = Free Exit (₹25k / ₹2L security deposit stays 100% safe).',
+          'Joined Round 1 seat can be resigned within the scheduled window without forfeiture.',
+          'Eligible to participate in Round 2 with the exact same registration.'
+        ]
+      },
+      R2: {
+        title: 'Round 2 — Deposit Forfeiture Zone',
+        badge: 'MEDIUM-HIGH RISK',
+        badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+        borderClass: 'border-amber-200 bg-amber-50/40',
+        summary: 'Once allotted in Round 2, walking away is no longer free. Your security deposit is forfeited if you do not join or if you resign.',
+        points: [
+          'Not reporting/joining after Round 2 allotment = Security Deposit Forfeited (₹25k AIQ / ₹2L Deemed).',
+          'To enter Round 3 after forfeiting, you must pay fresh registration + fresh security deposit.',
+          'Only fill choices in Round 2 that you are genuinely willing to join.'
+        ]
+      },
+      R3: {
+        title: 'Round 3 (Mop-Up) — Hard Lock-In',
+        badge: 'LOCKED · NO RESIGNATION',
+        badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
+        borderClass: 'border-rose-200 bg-rose-50/40',
+        summary: 'Joined Round 3 seats CANNOT be resigned through MCC. Not joining forfeits your deposit and eliminates you from Stray Round.',
+        points: [
+          'Must join if allotted; once joined, zero upgrade or resignation allowed.',
+          'Not joining = Security Deposit forfeited + eliminated from MCC Stray Round.',
+          'Candidates holding a State Round 3 seat are weeded out before AIQ Stray Round.'
+        ]
+      },
+      STRAY: {
+        title: 'Stray Vacancy — Strict Joining Mandate',
+        badge: 'STRICT PENALTY',
+        badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
+        borderClass: 'border-rose-200 bg-rose-50/40',
+        summary: 'Stray Round is strictly for candidates holding zero seats. Allotted candidates must report and join.',
+        points: [
+          'Must report and join the allotted seat; non-joining forfeits security deposit.',
+          'Institutional seat-leaving penalties & NEET-PG debarment rules (1–3 yrs) may apply if vacated mid-course.',
+          'Verify bond & hostel fees directly with the institute before filling Stray choices.'
+        ]
+      }
+    };
+
+    // App State
+    const state = {
+      seats: [...INITIAL_SEATS],
+      userRank: 1250,
+      userCategory: 'General',
+      activeTab: 'explorer',
+      activeRound: 'R1',
+      search: '',
+      quota: 'ALL',
+      bondMax: 'ALL',
+      band: 'ALL',
+      sortKey: 'closingAIR',
+      sortDir: 'asc',
+      compareIds: ['ipgmer-med', 'sgrh-dnb-med', 'kmc-manipal-radio'],
+      choiceIds: ['ipgmer-med', 'sgrh-dnb-med']
+    };
+
+    // Restore persisted choices safely
+    try {
+      const saved = localStorage.getItem('mednerd_choices_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) state.choiceIds = parsed;
+      }
+    } catch (_) {}
+
+    let roiChartInstance = null;
+
+    // Helpers
+    function saveChoices() {
+      try {
+        localStorage.setItem('mednerd_choices_v1', JSON.stringify(state.choiceIds));
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function formatINR(num) {
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    function formatCompactINR(num) {
+      const abs = Math.abs(num);
+      const sign = num < 0 ? '-' : '';
+      if (abs >= 10000000) return `${sign}₹${(abs / 10000000).toFixed(2)} Cr`;
+      if (abs >= 100000) return `${sign}₹${(abs / 100000).toFixed(2)} L`;
+      return `${sign}₹${Math.round(abs).toLocaleString('en-IN')}`;
+    }
+
+    function computeMetrics(seat) {
+      // Category adjustment factor (illustrative scaling for non-General when base is General)
+      const catMult = { General: 1, EWS: 1.15, OBC: 1.18, SC: 2.6, ST: 4.5 }[state.userCategory] || 1;
+      const effectiveClosing = Math.round(seat.closingAIR * catMult);
+      const ratio = state.userRank / Math.max(1, effectiveClosing);
+      let band = 'Reach';
+      if (ratio <= 0.85) band = 'Safe';
+      else if (ratio <= 1.15) band = 'Target';
+
+      const totalTuition3Y = seat.annualFee * 3;
+      const s1 = seat.stipendY1 || 0;
+      const s2 = seat.stipendY2 || s1;
+      const s3 = seat.stipendY3 || s2;
+      const totalStipend3Y = (s1 + s2 + s3) * 12;
+      const net3Y = totalStipend3Y - totalTuition3Y;
+
+      return { effectiveClosing, band, totalTuition3Y, totalStipend3Y, net3Y };
+    }
+
+    function getFilteredSeats() {
+      const q = state.search.trim().toLowerCase();
+      return state.seats
+        .map(s => ({ ...s, ...computeMetrics(s) }))
+        .filter(s => {
+          if (q) {
+            const hay = `${s.college} ${s.city} ${s.state} ${s.branch} ${s.quota}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          if (state.quota !== 'ALL' && s.quota !== state.quota) return false;
+          if (state.bondMax !== 'ALL' && s.bondYears > Number(state.bondMax)) return false;
+          if (state.band !== 'ALL' && s.band !== state.band) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          const valA = a[state.sortKey];
+          const valB = b[state.sortKey];
+          return state.sortDir === 'asc' ? valA - valB : valB - valA;
+        });
+    }
+
+    function bandBadgeHtml(band) {
+      if (band === 'Safe') return '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Safe</span>';
+      if (band === 'Target') return '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200">Target</span>';
+      return '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-rose-50 text-rose-700 border border-rose-200">Reach</span>';
+    }
+
+    function renderKPIs(allEnriched) {
+      const safe = allEnriched.filter(s => s.band === 'Safe').length;
+      const target = allEnriched.filter(s => s.band === 'Target').length;
+      const zeroBond = allEnriched.filter(s => s.bondYears === 0).length;
+
+      const sortedNet = [...allEnriched].sort((a, b) => b.net3Y - a.net3Y);
+      const best = sortedNet[0];
+
+      document.getElementById('kpiSafeCount').textContent = safe;
+      document.getElementById('kpiTargetCount').textContent = target;
+      document.getElementById('kpiZeroBond').textContent = zeroBond;
+      document.getElementById('kpiChoiceCount').textContent = state.choiceIds.length;
+      document.getElementById('choiceBadge').textContent = state.choiceIds.length;
+      document.getElementById('compareBadge').textContent = `${state.compareIds.length}/3`;
+
+      if (best) {
+        document.getElementById('kpiBestNet').textContent = formatCompactINR(best.net3Y);
+        document.getElementById('kpiBestNetCollege').textContent = `${best.college} (${best.branch})`;
+      }
+    }
+
+    function renderTable() {
+      const rows = getFilteredSeats();
+      const tbody = document.getElementById('seatTableBody');
+      const empty = document.getElementById('emptyState');
+
+      if (!rows.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = rows.map(s => {
+        const inChoice = state.choiceIds.includes(s.id);
+        const inCompare = state.compareIds.includes(s.id);
+        const netColor = s.net3Y >= 0 ? 'text-emerald-700' : 'text-rose-600';
+        const bondHtml = s.bondYears === 0
+          ? '<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700">Zero Bond</span>'
+          : `<div class="text-xs font-semibold text-amber-700">${s.bondYears} yr · ${formatCompactINR(s.bondPenalty)}</div>
+             <div class="text-[10px] text-slate-400">Quit: ${formatCompactINR(s.seatLeavingPenalty || 0)}</div>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-900">${s.college}</div>
+              <div class="text-xs text-indigo-700 font-medium">${s.branch} <span class="text-slate-400">· ${s.city}, ${s.state}</span></div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${s.sourceNote}</div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-slate-700">${s.quota}</span>
+            </td>
+            <td class="py-3 px-3 font-bold text-slate-800 tabular-nums whitespace-nowrap">${s.effectiveClosing.toLocaleString('en-IN')}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${bandBadgeHtml(s.band)}</td>
+            <td class="py-3 px-3 font-medium text-slate-700 tabular-nums whitespace-nowrap">${formatCompactINR(s.annualFee)}</td>
+            <td class="py-3 px-3 font-medium text-slate-700 tabular-nums whitespace-nowrap">${formatINR(s.stipendY1)}<span class="text-[10px] text-slate-400">/mo</span></td>
+            <td class="py-3 px-3 font-bold ${netColor} tabular-nums whitespace-nowrap">${formatCompactINR(s.net3Y)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${bondHtml}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" data-action="compare" data-id="${s.id}"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${inCompare ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                  ${inCompare ? 'Comparing' : 'ROI'}
+                </button>
+                <button type="button" data-action="choice" data-id="${s.id}"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${inChoice ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50'}">
+                  ${inChoice ? '✓ Added' : '+ Choice'}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderROI() {
+      const grid = document.getElementById('compareCardsGrid');
+      const selected = state.compareIds
+        .map(id => state.seats.find(s => s.id === id))
+        .filter(Boolean)
+        .map(s => ({ ...s, ...computeMetrics(s) }));
+
+      if (!selected.length) {
+        grid.innerHTML = `<div class="md:col-span-3 p-8 text-center rounded-xl border border-dashed border-slate-300 text-sm text-slate-500">Select up to 3 seats from the Explorer tab using the <strong>ROI</strong> button to compare 3-year cashflow and bond traps.</div>`;
+      } else {
+        grid.innerHTML = selected.map(s => {
+          const netPositive = s.net3Y >= 0;
+          return `
+            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/50 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-indigo-100 text-indigo-700">${s.quota}</span>
+                    <h4 class="mt-1.5 font-bold text-sm text-slate-900">${s.college}</h4>
+                    <p class="text-xs font-medium text-indigo-700">${s.branch}</p>
+                  </div>
+                  <button type="button" data-action="remove-compare" data-id="${s.id}" class="text-xs text-slate-400 hover:text-rose-600 font-semibold">Remove</button>
+                </div>
+                <dl class="mt-3 space-y-1.5 text-xs">
+                  <div class="flex justify-between"><dt class="text-slate-500">3-Yr Tuition:</dt><dd class="font-semibold text-slate-800 tabular-nums">${formatCompactINR(s.totalTuition3Y)}</dd></div>
+                  <div class="flex justify-between"><dt class="text-slate-500">3-Yr Stipend:</dt><dd class="font-semibold text-emerald-700 tabular-nums">+${formatCompactINR(s.totalStipend3Y)}</dd></div>
+                  <div class="flex justify-between border-t border-slate-200 pt-1.5"><dt class="font-bold text-slate-700">3-Yr Net Cashflow:</dt><dd class="font-extrabold tabular-nums ${netPositive ? 'text-emerald-700' : 'text-rose-600'}">${formatCompactINR(s.net3Y)}</dd></div>
+                  <div class="flex justify-between"><dt class="text-slate-500">Service Bond:</dt><dd class="font-semibold ${s.bondYears > 0 ? 'text-amber-700' : 'text-emerald-700'}">${s.bondYears === 0 ? 'None' : `${s.bondYears} yr (${formatCompactINR(s.bondPenalty)})`}</dd></div>
+                </dl>
+              </div>
+              <div class="text-[11px] text-slate-500 bg-white rounded-lg p-2 border border-slate-200">
+                ${s.net3Y < 0 ? 'High upfront tuition. Check hostel & hidden exam fees before locking.' : 'Net cashflow positive over 3 years. Factor bond service duration into career timeline.'}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Update Chart.js
+      const ctx = document.getElementById('roiChart');
+      if (roiChartInstance) {
+        roiChartInstance.destroy();
+        roiChartInstance = null;
+      }
+      if (selected.length) {
+        roiChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: selected.map(s => `${s.college.slice(0, 20)} (${s.quota})`),
+            datasets: [
+              {
+                label: '3-Yr Total Tuition (₹ Lakhs)',
+                data: selected.map(s => +(s.totalTuition3Y / 100000).toFixed(2)),
+                backgroundColor: '#f43f5e',
+                borderRadius: 6
+              },
+              {
+                label: '3-Yr Total Stipend (₹ Lakhs)',
+                data: selected.map(s => +(s.totalStipend3Y / 100000).toFixed(2)),
+                backgroundColor: '#10b981',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } },
+            scales: {
+              y: {
+                beginAtZero: true,
+                title: { display: true, text: 'Amount (₹ Lakhs)' }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderChoices() {
+      const container = document.getElementById('choiceListContainer');
+      const banner = document.getElementById('choiceRiskBanner');
+      const items = state.choiceIds
+        .map(id => state.seats.find(s => s.id === id))
+        .filter(Boolean)
+        .map(s => ({ ...s, ...computeMetrics(s) }));
+
+      if (!items.length) {
+        banner.innerHTML = 'Your choice list is empty. Add seats from the <strong>Seat &amp; Cutoff Explorer</strong> tab.';
+        container.innerHTML = '';
+        return;
+      }
+
+      const safeN = items.filter(i => i.band === 'Safe').length;
+      const targetN = items.filter(i => i.band === 'Target').length;
+      const reachN = items.filter(i => i.band === 'Reach').length;
+      const bondedN = items.filter(i => i.bondYears >= 2).length;
+
+      banner.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <strong>Portfolio Check:</strong> ${reachN} Reach · ${targetN} Target · ${safeN} Safe
+            ${safeN === 0 ? '<span class="ml-2 text-rose-600 font-semibold">⚠ Add at least 1 Safe backup to avoid going unallotted!</span>' : ''}
+          </div>
+          <div>${bondedN > 0 ? `<span class="text-amber-700 font-semibold">${bondedN} choice(s) carry ≥2 yr service bond</span>` : '<span class="text-emerald-700 font-semibold">No heavy multi-year bonds</span>'}</div>
+        </div>
+      `;
+
+      container.innerHTML = items.map((s, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white transition">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center tabular-nums">${idx + 1}</span>
+            <div>
+              <div class="font-bold text-sm text-slate-900">${s.college} <span class="text-xs font-normal text-slate-500">(${s.quota})</span></div>
+              <div class="text-xs text-indigo-700 font-medium">${s.branch} · Closing AIR ${s.effectiveClosing.toLocaleString('en-IN')} · ${bandBadgeHtml(s.band)}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-action="move-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}
+              class="px-2 py-1 text-xs font-semibold rounded border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40">↑</button>
+            <button type="button" data-action="move-down" data-idx="${idx}" ${idx === items.length - 1 ? 'disabled' : ''}
+              class="px-2 py-1 text-xs font-semibold rounded border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40">↓</button>
+            <button type="button" data-action="remove-choice" data-id="${s.id}"
+              class="px-2.5 py-1 text-xs font-semibold rounded border border-rose-200 text-rose-600 bg-white hover:bg-rose-50">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderRules() {
+      document.querySelectorAll('.round-btn').forEach(btn => {
+        const active = btn.dataset.round === state.activeRound;
+        btn.className = `round-btn px-3.5 py-2 rounded-lg text-xs font-semibold border transition ${
+          active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+        }`;
+      });
+      const r = ROUND_RULES[state.activeRound];
+      document.getElementById('roundDetailCard').className = `rounded-xl border p-4 space-y-3 ${r.borderClass}`;
+      document.getElementById('roundDetailCard').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-900">${r.title}</h3>
+          <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${r.badgeClass}">${r.badge}</span>
+        </div>
+        <p class="text-xs text-slate-700">${r.summary}</p>
+        <ul class="space-y-1.5 text-xs text-slate-700 list-disc pl-4">
+          ${r.points.map(p => `<li>${p}</li>`).join('')}
+        </ul>
+      `;
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5 transition ${
+          active ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-800'
+        }`;
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      if (tabName === 'roi') renderROI();
+      if (tabName === 'choices') renderChoices();
+      if (tabName === 'rules') renderRules();
+    }
+
+    function renderAll() {
+      const enriched = state.seats.map(s => ({ ...s, ...computeMetrics(s) }));
+      renderKPIs(enriched);
+      renderTable();
+      if (state.activeTab === 'roi') renderROI();
+      if (state.activeTab === 'choices') renderChoices();
+      if (state.activeTab === 'rules') renderRules();
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      document.getElementById('rankInput').addEventListener('input', e => {
+        const val = parseInt(e.target.value, 10);
+        if (!Number.isNaN(val) && val > 0) {
+          state.userRank = val;
+          renderAll();
+        }
+      });
+
+      document.getElementById('categorySelect').addEventListener('change', e => {
+        state.userCategory = e.target.value;
+        renderAll();
+      });
+
+      document.querySelectorAll('.preset-rank').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.preset);
+          state.userRank = val;
+          document.getElementById('rankInput').value = val;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('searchInput').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderTable();
+      });
+      document.getElementById('quotaFilter').addEventListener('change', e => {
+        state.quota = e.target.value;
+        renderTable();
+      });
+      document.getElementById('bondFilter').addEventListener('change', e => {
+        state.bondMax = e.target.value;
+        renderTable();
+      });
+      document.getElementById('bandFilter').addEventListener('change', e => {
+        state.band = e.target.value;
+        renderTable();
+      });
+      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+        state.search = '';
+        state.quota = 'ALL';
+        state.bondMax = 'ALL';
+        state.band = 'ALL';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('quotaFilter').value = 'ALL';
+        document.getElementById('bondFilter').value = 'ALL';
+        document.getElementById('bandFilter').value = 'ALL';
+        renderTable();
+      });
+
+      document.querySelectorAll('.sort-hdr').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sort;
+          if (state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          else { state.sortKey = key; state.sortDir = 'asc'; }
+          renderTable();
+        });
+      });
+
+      // Delegated Table Actions
+      document.getElementById('seatTableBody').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        if (action === 'choice') {
+          if (state.choiceIds.includes(id)) {
+            state.choiceIds = state.choiceIds.filter(x => x !== id);
+            showToast('Removed from Choice List');
+          } else {
+            state.choiceIds.push(id);
+            showToast('Added to Choice List');
+          }
+          saveChoices();
+          renderAll();
+        } else if (action === 'compare') {
+          if (state.compareIds.includes(id)) {
+            state.compareIds = state.compareIds.filter(x => x !== id);
+          } else {
+            if (state.compareIds.length >= 3) {
+              showToast('Max 3 colleges in ROI comparison. Remove one first.');
+              return;
+            }
+            state.compareIds.push(id);
+            showToast('Added to Net ROI Comparison');
+          }
+          renderAll();
+        }
+      });
+
+      // Compare remove & clear
+      document.getElementById('compareCardsGrid').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action="remove-compare"]');
+        if (!btn) return;
+        state.compareIds = state.compareIds.filter(x => x !== btn.dataset.id);
+        renderAll();
+      });
+      document.getElementById('clearCompareBtn').addEventListener('click', () => {
+        state.compareIds = [];
+        renderAll();
+      });
+
+      // Choice List Actions
+      document.getElementById('choiceListContainer').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        if (action === 'remove-choice') {
+          state.choiceIds = state.choiceIds.filter(x => x !== btn.dataset.id);
+        } else if (action === 'move-up') {
+          const i = Number(btn.dataset.idx);
+          if (i > 0) [state.choiceIds[i - 1], state.choiceIds[i]] = [state.choiceIds[i], state.choiceIds[i - 1]];
+        } else if (action === 'move-down') {
+          const i = Number(btn.dataset.idx);
+          if (i < state.choiceIds.length - 1) [state.choiceIds[i], state.choiceIds[i + 1]] = [state.choiceIds[i + 1], state.choiceIds[i]];
+        }
+        saveChoices();
+        renderAll();
+      });
+
+      document.getElementById('clearChoicesBtn').addEventListener('click', () => {
+        state.choiceIds = [];
+        saveChoices();
+        renderAll();
+        showToast('Choice List cleared');
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        if (!state.choiceIds.length) { showToast('Add at least one choice first.'); return; }
+        const header = 'Priority,College,Branch,Quota,ClosingAIR,AnnualFee,StipendY1,BondYears\n';
+        const lines = state.choiceIds.map((id, i) => {
+          const s = state.seats.find(x => x.id === id);
+          if (!s) return '';
+          return `${i + 1},"${s.college}","${s.branch}",${s.quota},${s.closingAIR},${s.annualFee},${s.stipendY1},${s.bondYears}`;
+        }).filter(Boolean).join('\n');
+        downloadFile('mednerd_choice_list.csv', header + lines, 'text/csv');
+        showToast('Exported mednerd_choice_list.csv');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        if (!state.choiceIds.length) { showToast('Add at least one choice first.'); return; }
+        const data = state.choiceIds.map((id, i) => ({ priority: i + 1, ...state.seats.find(x => x.id === id) }));
+        downloadFile('mednerd_choice_list.json', JSON.stringify(data, null, 2), 'application/json');
+        showToast('Exported mednerd_choice_list.json');
+      });
+
+      // Round Simulator
+      document.querySelectorAll('.round-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeRound = btn.dataset.round;
+          renderRules();
+        });
+      });
+
+      // Import Modal
+      const modal = document.getElementById('importModal');
+      document.getElementById('openImportBtn').addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('closeImportBtn').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('cancelImportBtn').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('confirmImportBtn').addEventListener('click', () => {
+        const raw = document.getElementById('importTextarea').value.trim();
+        if (!raw) { showToast('Paste JSON data first.'); return; }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || !parsed.length) throw new Error('Expected a non-empty JSON array.');
+          let added = 0;
+          parsed.forEach((row, idx) => {
+            if (!row.college || !row.branch) return;
+            state.seats.unshift({
+              id: `custom-${Date.now()}-${idx}`,
+              college: String(row.college),
+              city: String(row.city || ''),
+              state: String(row.state || 'India'),
+              branch: String(row.branch),
+              degree: String(row.degree || 'MD/MS'),
+              quota: String(row.quota || 'AIQ'),
+              closingAIR: Number(row.closingAIR) || 5000,
+              annualFee: Number(row.annualFee) || 0,
+              stipendY1: Number(row.stipendY1) || 0,
+              stipendY2: Number(row.stipendY2 || row.stipendY1) || 0,
+              stipendY3: Number(row.stipendY3 || row.stipendY1) || 0,
+              bondYears: Number(row.bondYears) || 0,
+              bondPenalty: Number(row.bondPenalty) || 0,
+              seatLeavingPenalty: Number(row.seatLeavingPenalty) || 0,
+              sourceNote: 'User Imported'
+            });
+            added++;
+          });
+          if (!added) throw new Error('No valid rows found.');
+          modal.classList.add('hidden');
+          document.getElementById('importTextarea').value = '';
+          renderAll();
+          showToast(`Imported ${added} seat(s) into Mednerd`);
+        } catch (err) {
+          showToast('Invalid JSON: ' + err.message);
+        }
+      });
+
+      switchTab('explorer');
+      renderAll();
+    });
+  </script>
+</body>
+</html>
