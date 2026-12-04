@@ -21,6 +21,8 @@
     .scrollbar-thin::-webkit-scrollbar-track { background: #f1f5f9; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
   </style>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#4f46e5" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -769,7 +771,8 @@
     function computeMetrics(seat) {
       const catMult = { General: 1, EWS: 1.15, OBC: 1.18, SC: 2.6, ST: 4.5 }[state.userCategory] || 1;
       const baseClosing = seat.closingR2 || seat.closingAIR || 5000;
-      const effectiveClosing = Math.round(baseClosing * catMult);
+      const exactCat = seat.catCutoffs && seat.catCutoffs[state.userCategory];
+      const effectiveClosing = exactCat ? Number(exactCat) : Math.round(baseClosing * catMult);
       const ratio = state.userRank / Math.max(1, effectiveClosing);
       let band = 'Reach';
       if (ratio <= 0.85) band = 'Safe';
@@ -1348,19 +1351,26 @@
 
     async function loadExternalDataset() {
       try {
-        const [seatsRes, noticesRes] = await Promise.all([
+        const [seatsRes, stateRes, noticesRes] = await Promise.all([
           fetch('./data/seats.json', { cache: 'no-store' }),
+          fetch('./data/state_seats.json', { cache: 'no-store' }).catch(() => null),
           fetch('./data/notices.json', { cache: 'no-store' })
         ]);
-        if (seatsRes.ok) {
+        let combined = [];
+        if (seatsRes && seatsRes.ok) {
           const json = await seatsRes.json();
-          if (Array.isArray(json) && json.length) {
-            state.seats = json;
-            populateDynamicDropdowns();
-            renderAll();
-          }
+          if (Array.isArray(json) && json.length) combined = json;
         }
-        if (noticesRes.ok) {
+        if (stateRes && stateRes.ok) {
+          const sjson = await stateRes.json();
+          if (Array.isArray(sjson) && sjson.length) combined = combined.concat(sjson);
+        }
+        if (combined.length) {
+          state.seats = combined;
+          populateDynamicDropdowns();
+          renderAll();
+        }
+        if (noticesRes && noticesRes.ok) {
           const njson = await noticesRes.json();
           renderNotices(njson);
         }
@@ -1369,6 +1379,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
       populateDynamicDropdowns();
       loadExternalDataset();
 

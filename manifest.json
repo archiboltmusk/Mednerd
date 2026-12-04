@@ -1,0 +1,9 @@
+{
+  "name": "Mednerd — Open NEET-PG Counselling Workstation",
+  "short_name": "Mednerd",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "description": "Open-source NEET-PG, DNB, Deemed & State Quota counselling, Rank Scan, Net ROI, and Choice Builder."
+}
