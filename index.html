@@ -189,6 +189,10 @@
             <input id="seatIncreaseFilter" type="checkbox" class="rounded border-slate-300 text-emerald-600" />
             <span>New Seat Increase (+Seats)</span>
           </label>
+          <label class="inline-flex items-center gap-1.5 font-medium text-indigo-700 cursor-pointer">
+            <input id="r3VacancyFilter" type="checkbox" class="rounded border-slate-300 text-indigo-600" />
+            <span>R3 Clear Vacancies Only</span>
+          </label>
         </div>
       </div>
 
@@ -278,6 +282,15 @@
               </tbody>
             </table>
           </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Allotment Mapping &amp; Quota Distribution (Live MCC 2026 Dataset)</h3>
+          <p class="text-xs text-slate-500">Real-time breakdown of how seats in your loaded dataset distribute across AIQ, DNB, and Deemed by AIR band.</p>
+        </div>
+        <div class="relative h-64">
+          <canvas id="mappingChart"></canvas>
         </div>
       </div>
     </section>
@@ -521,6 +534,10 @@
             <input id="simTargetAir" type="number" min="1" max="200000" value="1100" class="w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-lg tabular-nums" />
           </div>
           <div id="upgradeSimOutput" class="p-3.5 rounded-xl border text-xs space-y-1.5"></div>
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <h4 class="text-xs font-bold text-slate-800">Reporting Originals Checklist</h4>
+            <div id="docChecklist" class="space-y-1.5 text-xs text-slate-700"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -602,6 +619,7 @@
       band: 'ALL',
       inServiceOnly: false,
       seatIncreaseOnly: false,
+      r3VacancyOnly: false,
       sortKey: 'closingAIR',
       sortDir: 'asc',
       visibleLimit: 150,
@@ -624,6 +642,21 @@
     } catch (_) {}
 
     let roiChartInstance = null;
+    let mappingChartInstance = null;
+    const DOC_ITEMS = [
+      'NEET-PG Admit Card & Score Card (NBEMS)',
+      'MCC Provisional Allotment Letter',
+      'MBBS Degree / Provisional Pass Certificate',
+      'MBBS Mark Sheets (1st, 2nd & Final Prof)',
+      'Internship Completion Certificate (CRRI)',
+      'Permanent / Provisional SMC or NMC Registration',
+      'Govt Photo ID, Category / EWS / PwD Certificate (if applicable)'
+    ];
+    let checkedDocs = {};
+    try {
+      const savedDocs = localStorage.getItem('mednerd_docs_v4');
+      if (savedDocs) checkedDocs = JSON.parse(savedDocs) || {};
+    } catch (_) {}
 
     function getActiveChoices() {
       return state.choiceLists[state.activeListName] || [];
@@ -705,6 +738,7 @@
           if (state.band !== 'ALL' && s.band !== state.band) return false;
           if (state.inServiceOnly && !s.inServiceEligible) return false;
           if (state.seatIncreaseOnly && !(s.seatIncrease > 0)) return false;
+          if (state.r3VacancyOnly && !(s.r3ClearVacancy > 0)) return false;
           return true;
         })
         .sort((a, b) => state.sortDir === 'asc' ? a[state.sortKey] - b[state.sortKey] : b[state.sortKey] - a[state.sortKey]);
@@ -831,6 +865,48 @@
         </div>
         <p class="text-[11px] text-indigo-800">Midpoint AIR ${estAir.toLocaleString('en-IN')} · Guidance estimate only; actual ranks depend on final normalization.</p>
       `;
+      renderAllotmentMapping();
+    }
+
+    function renderAllotmentMapping() {
+      const ctx = document.getElementById('mappingChart');
+      if (!ctx || !window.Chart) return;
+      if (mappingChartInstance) { mappingChartInstance.destroy(); mappingChartInstance = null; }
+      const bands = [
+        { label: 'Top 1k', min: 1, max: 1000 },
+        { label: '1k–5k', min: 1001, max: 5000 },
+        { label: '5k–15k', min: 5001, max: 15000 },
+        { label: '15k–35k', min: 15001, max: 35000 },
+        { label: '35k+', min: 35001, max: 9999999 }
+      ];
+      const counts = { AIQ: [0, 0, 0, 0, 0], DNB: [0, 0, 0, 0, 0], Deemed: [0, 0, 0, 0, 0] };
+      state.seats.forEach(s => {
+        const air = s.closingR2 || s.closingAIR || 5000;
+        const idx = bands.findIndex(b => air >= b.min && air <= b.max);
+        if (idx === -1) return;
+        const q = counts[s.quota] ? s.quota : 'AIQ';
+        counts[q][idx]++;
+      });
+      mappingChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: bands.map(b => b.label),
+          datasets: [
+            { label: 'AIQ (50% Govt)', data: counts.AIQ, backgroundColor: '#4f46e5', borderRadius: 4 },
+            { label: 'DNB / Diploma', data: counts.DNB, backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'Deemed Univ', data: counts.Deemed, backgroundColor: '#f59e0b', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: {
+            x: { stacked: true },
+            y: { stacked: true, beginAtZero: true, title: { display: true, text: 'Seat Records' } }
+          }
+        }
+      });
     }
 
     function renderROI() {
@@ -992,6 +1068,18 @@
       const out = document.getElementById('upgradeSimOutput');
       out.className = `p-3.5 rounded-xl border text-xs space-y-1.5 ${cls}`;
       out.innerHTML = `<div class="font-bold">Upgrade Likelihood: ${probLabel}</div><div>Your AIR: <strong>${state.userRank.toLocaleString('en-IN')}</strong> vs Target R1: <strong>${targetAir.toLocaleString('en-IN')}</strong></div><p>${tip}</p>`;
+      renderDocChecklist();
+    }
+
+    function renderDocChecklist() {
+      const box = document.getElementById('docChecklist');
+      if (!box) return;
+      box.innerHTML = DOC_ITEMS.map((item, idx) => `
+        <label class="flex items-start gap-2 cursor-pointer">
+          <input type="checkbox" data-doc-idx="${idx}" ${checkedDocs[idx] ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-indigo-600" />
+          <span class="${checkedDocs[idx] ? 'line-through text-slate-400' : 'text-slate-700'}">${item}</span>
+        </label>
+      `).join('');
     }
 
     function switchTab(tabName) {
@@ -1091,16 +1179,25 @@
       document.getElementById('bandFilter').addEventListener('change', e => { state.band = e.target.value; renderTable(); });
       document.getElementById('inServiceFilter').addEventListener('change', e => { state.inServiceOnly = e.target.checked; state.visibleLimit = 150; renderTable(); });
       document.getElementById('seatIncreaseFilter').addEventListener('change', e => { state.seatIncreaseOnly = e.target.checked; state.visibleLimit = 150; renderTable(); });
+      document.getElementById('r3VacancyFilter').addEventListener('change', e => { state.r3VacancyOnly = e.target.checked; state.visibleLimit = 150; renderTable(); });
       document.getElementById('loadMoreBtn').addEventListener('click', () => { state.visibleLimit += 150; renderTable(); });
+      document.getElementById('docChecklist').addEventListener('change', e => {
+        const cb = e.target.closest('input[data-doc-idx]');
+        if (!cb) return;
+        checkedDocs[cb.dataset.docIdx] = cb.checked;
+        try { localStorage.setItem('mednerd_docs_v4', JSON.stringify(checkedDocs)); } catch (_) {}
+        renderDocChecklist();
+      });
 
       document.getElementById('resetFiltersBtn').addEventListener('click', () => {
         state.search = ''; state.quota = 'ALL'; state.stateFilter = 'ALL'; state.branchFilter = 'ALL'; state.degreeFilter = 'ALL';
-        state.bondMax = 'ALL'; state.band = 'ALL'; state.inServiceOnly = false; state.seatIncreaseOnly = false;
+        state.bondMax = 'ALL'; state.band = 'ALL'; state.inServiceOnly = false; state.seatIncreaseOnly = false; state.r3VacancyOnly = false;
         document.getElementById('searchInput').value = ''; document.getElementById('quotaFilter').value = 'ALL';
         document.getElementById('stateFilter').value = 'ALL'; document.getElementById('branchFilter').value = 'ALL';
         document.getElementById('degreeFilter').value = 'ALL'; document.getElementById('bondFilter').value = 'ALL';
         document.getElementById('bandFilter').value = 'ALL'; document.getElementById('inServiceFilter').checked = false;
         document.getElementById('seatIncreaseFilter').checked = false;
+        document.getElementById('r3VacancyFilter').checked = false;
         renderTable();
       });
 
