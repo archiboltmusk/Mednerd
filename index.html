@@ -34,7 +34,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-lg font-bold tracking-tight text-slate-900">Mednerd</h1>
-            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">v3 · Open &amp; Free</span>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">v5 · ZyNerd Parity</span>
           </div>
           <p class="text-xs text-slate-500 hidden sm:block">NEET-PG / DNB / Deemed Counselling, Rank Scan, Seat Matrix &amp; Net ROI</p>
         </div>
@@ -68,6 +68,10 @@
       <button type="button" data-tab="explorer" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
         <i data-lucide="search" class="w-4 h-4"></i>
         <span>Seat Explorer</span>
+      </button>
+      <button type="button" data-tab="branches" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>Branch Analysis</span>
       </button>
       <button type="button" data-tab="rankscan" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
         <i data-lucide="trending-up" class="w-4 h-4"></i>
@@ -154,6 +158,7 @@
             <option value="AIQ">AIQ (50% Govt)</option>
             <option value="DNB">DNB / Diploma</option>
             <option value="Deemed">Deemed Univ</option>
+            <option value="State">State Quota (50%)</option>
           </select>
           <select id="stateFilter" aria-label="State filter" class="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="ALL">All States</option>
@@ -174,6 +179,25 @@
             <option value="MD/MS">MD / MS</option>
             <option value="DNB">DNB</option>
             <option value="Diploma">Diploma</option>
+          </select>
+          <select id="branchGroupFilter" aria-label="Branch Group filter" class="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-700">
+            <option value="ALL">All Specialties</option>
+            <option value="Medical">Medical / Allied</option>
+            <option value="Surgical">Surgical</option>
+            <option value="Diagnostic">Diagnostic / Radio</option>
+            <option value="ParaClinical">Pre / Para-Clinical</option>
+          </select>
+          <select id="feeFilter" aria-label="Annual Fee filter" class="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-700">
+            <option value="ALL">Any Annual Fee</option>
+            <option value="100000">Under ₹1L / yr</option>
+            <option value="1000000">Under ₹10L / yr</option>
+            <option value="2500000">Under ₹25L / yr</option>
+          </select>
+          <select id="stipendFilter" aria-label="Minimum Stipend filter" class="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-700">
+            <option value="ALL">Any Stipend</option>
+            <option value="50000">₹50k+ / mo</option>
+            <option value="75000">₹75k+ / mo</option>
+            <option value="100000">₹1L+ / mo</option>
           </select>
           <select id="bondFilter" aria-label="Bond filter" class="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-700">
             <option value="ALL">Any Service Bond</option>
@@ -225,6 +249,37 @@
         <div id="tableFooter" class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
           <span id="tableCountLabel">Showing 0 seats</span>
           <button id="loadMoreBtn" type="button" class="hidden px-3 py-1.5 rounded-lg font-semibold bg-white border border-slate-200 text-indigo-700 hover:bg-indigo-50">Show 150 More</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BRANCH ANALYSIS TAB -->
+    <section id="tab-branches" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Branch-Wise Closing AIR, Fee &amp; Stipend Analytics</h2>
+            <p class="text-xs text-slate-500">Compare opening, median, and closing ranks plus average annual fee and Y1 stipend across AIQ, DNB, Deemed, and State Quotas.</p>
+          </div>
+          <select id="branchAnalysisSelect" aria-label="Select branch for analysis" class="px-3 py-2 text-sm font-semibold border border-slate-200 rounded-lg bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+        <div id="branchAnalysisCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div class="overflow-x-auto scrollbar-thin pt-2 border-t border-slate-100">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+                <th class="py-2.5 px-3">Branch</th>
+                <th class="py-2.5 px-3">Seats</th>
+                <th class="py-2.5 px-3">Best AIR</th>
+                <th class="py-2.5 px-3">Median AIR</th>
+                <th class="py-2.5 px-3">Closing AIR</th>
+                <th class="py-2.5 px-3">Avg Fee / Yr</th>
+                <th class="py-2.5 px-3">Avg Stipend Y1</th>
+                <th class="py-2.5 px-3 text-right">Explore</th>
+              </tr>
+            </thead>
+            <tbody id="branchOverviewBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -331,6 +386,7 @@
               <select id="choiceListSelect" aria-label="Active choice list" class="px-2.5 py-1 text-xs font-semibold border border-slate-200 rounded-lg bg-slate-50"></select>
               <button id="newListBtn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50">+ New List</button>
               <button id="renameListBtn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50">Rename</button>
+              <button id="deleteListBtn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50">Delete</button>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -345,6 +401,10 @@
             <button id="exportJsonBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
               <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
               <span>Export JSON</span>
+            </button>
+            <button id="printChoicesBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>Print / PDF</span>
             </button>
             <button id="clearChoicesBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
               Clear All
@@ -544,6 +604,23 @@
 
   </main>
 
+  <!-- Institute & Department Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div id="detailModalBadges" class="flex flex-wrap gap-1.5 mb-1"></div>
+          <h3 id="detailModalTitle" class="text-base font-bold text-slate-900"></h3>
+          <p id="detailModalSubtitle" class="text-xs font-medium text-indigo-700"></p>
+        </div>
+        <button id="closeDetailBtn" type="button" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detailModalBody" class="space-y-4 text-xs"></div>
+    </div>
+  </div>
+
   <!-- Import JSON/CSV Modal -->
   <div id="importModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 shadow-xl space-y-4">
@@ -620,6 +697,9 @@
       inServiceOnly: false,
       seatIncreaseOnly: false,
       r3VacancyOnly: false,
+      branchGroup: 'ALL',
+      feeMax: 'ALL',
+      stipendMin: 'ALL',
       sortKey: 'closingAIR',
       sortDir: 'asc',
       visibleLimit: 150,
@@ -721,6 +801,14 @@
       revSel.innerHTML = state.seats.map(s => `<option value="${s.id}">${s.college} — ${s.branch}</option>`).join('');
     }
 
+    function getBranchGroup(branch) {
+      const b = (branch || '').toLowerCase();
+      if (b.includes('anatomy') || b.includes('physiology') || b.includes('biochem') || b.includes('pharmac') || b.includes('microbio') || b.includes('forensic') || b.includes('community') || b.includes('preventive') || b.includes('pathology')) return 'ParaClinical';
+      if (b.includes('radio') || b.includes('nuclear') || b.includes('anaesthes') || b.includes('anesthes') || b.includes('pathology')) return 'Diagnostic';
+      if (b.includes('surgery') || b.includes('ortho') || b.includes('ophthal') || b.includes('oto') || b.includes('ent') || b.includes('obstet') || b.includes('gynaec') || b.includes('urology') || b.includes('neuro surgery') || b.includes('plastic')) return 'Surgical';
+      return 'Medical';
+    }
+
     function getFilteredSeats() {
       const q = state.search.trim().toLowerCase();
       return state.seats
@@ -734,6 +822,9 @@
           if (state.stateFilter !== 'ALL' && s.state !== state.stateFilter) return false;
           if (state.branchFilter !== 'ALL' && s.branch !== state.branchFilter) return false;
           if (state.degreeFilter !== 'ALL' && s.degree !== state.degreeFilter) return false;
+          if (state.branchGroup !== 'ALL' && getBranchGroup(s.branch) !== state.branchGroup) return false;
+          if (state.feeMax !== 'ALL' && (s.annualFee || 0) > Number(state.feeMax)) return false;
+          if (state.stipendMin !== 'ALL' && (s.stipendY1 || 0) < Number(state.stipendMin)) return false;
           if (state.bondMax !== 'ALL' && s.bondYears > Number(state.bondMax)) return false;
           if (state.band !== 'ALL' && s.band !== state.band) return false;
           if (state.inServiceOnly && !s.inServiceEligible) return false;
@@ -795,6 +886,7 @@
         const netColor = s.net3Y >= 0 ? 'text-emerald-700' : 'text-rose-600';
         const seatBadge = s.seats ? `<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-slate-100 text-slate-600 font-semibold">${s.seats} seats</span>` : '';
         const incBadge = s.seatIncrease > 0 ? `<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">+${s.seatIncrease}</span>` : '';
+        const r3VacBadge = s.r3ClearVacancy > 0 ? `<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold">R3 Vac: ${s.r3ClearVacancy}</span>` : '';
         const r1 = s.closingR1 ? s.closingR1.toLocaleString('en-IN') : '—';
         const r2 = s.effectiveClosing.toLocaleString('en-IN');
         const r3 = s.closingR3 ? s.closingR3.toLocaleString('en-IN') : '—';
@@ -808,7 +900,7 @@
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-4">
-              <div class="font-semibold text-slate-900">${s.college}${seatBadge}${incBadge}</div>
+              <div class="font-semibold text-slate-900"><button type="button" data-action="details" data-id="${s.id}" class="text-left hover:text-indigo-700 hover:underline focus:outline-none">${s.college}</button>${seatBadge}${incBadge}${r3VacBadge}</div>
               <div class="text-xs text-indigo-700 font-medium">${s.branch} <span class="text-slate-400">· ${s.city}, ${s.state}</span></div>
               <div class="text-[10px] text-slate-400 mt-0.5">${s.sourceNote}</div>
             </td>
@@ -1082,6 +1174,124 @@
       `).join('');
     }
 
+    function renderBranchAnalysis() {
+      const sel = document.getElementById('branchAnalysisSelect');
+      const cards = document.getElementById('branchAnalysisCards');
+      const tbody = document.getElementById('branchOverviewBody');
+      if (!sel || !cards || !tbody) return;
+
+      const branches = [...new Set(state.seats.map(s => s.branch).filter(Boolean))].sort();
+      const prev = sel.value;
+      sel.innerHTML = branches.map(b => `<option value="${b}">${b}</option>`).join('');
+      if (branches.includes(prev)) sel.value = prev;
+      else if (branches.includes('M.D. General Medicine')) sel.value = 'M.D. General Medicine';
+      const targetBranch = sel.value || branches[0];
+
+      const quotas = ['AIQ', 'DNB', 'Deemed', 'State'];
+      cards.innerHTML = quotas.map(q => {
+        const rows = state.seats.filter(s => s.branch === targetBranch && s.quota === q);
+        if (!rows.length) {
+          return `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs text-slate-400"><div class="font-bold text-slate-600">${q}</div><div class="mt-1">No seats in dataset for this branch.</div></div>`;
+        }
+        const airs = rows.map(r => computeMetrics(r).effectiveClosing).sort((a, b) => a - b);
+        const avgFee = rows.reduce((a, b) => a + (b.annualFee || 0), 0) / rows.length;
+        const avgStip = rows.reduce((a, b) => a + (b.stipendY1 || 0), 0) / rows.length;
+        const med = airs[Math.floor(airs.length / 2)];
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-indigo-700">${q}</span>
+              <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-600">${rows.length} institutes</span>
+            </div>
+            <div class="text-slate-700">Best: <strong class="tabular-nums">${airs[0].toLocaleString('en-IN')}</strong> · Closing: <strong class="tabular-nums">${airs[airs.length - 1].toLocaleString('en-IN')}</strong></div>
+            <div class="text-slate-600">Median AIR: <strong class="tabular-nums">${med.toLocaleString('en-IN')}</strong></div>
+            <div class="pt-1 border-t border-slate-200 flex justify-between text-[11px]">
+              <span>Fee: <strong>${formatCompactINR(avgFee)}</strong></span>
+              <span>Stipend: <strong>${formatINR(avgStip)}</strong></span>
+            </div>
+          </div>`;
+      }).join('');
+
+      const grouped = {};
+      state.seats.forEach(s => {
+        if (!s.branch) return;
+        if (!grouped[s.branch]) grouped[s.branch] = [];
+        grouped[s.branch].push(s);
+      });
+      const summaryRows = Object.entries(grouped)
+        .map(([branch, list]) => {
+          const airs = list.map(x => computeMetrics(x).effectiveClosing).sort((a, b) => a - b);
+          const totalSeats = list.reduce((a, b) => a + (b.seats || 1), 0);
+          const avgFee = list.reduce((a, b) => a + (b.annualFee || 0), 0) / list.length;
+          const avgStip = list.reduce((a, b) => a + (b.stipendY1 || 0), 0) / list.length;
+          return { branch, totalSeats, best: airs[0], med: airs[Math.floor(airs.length / 2)], max: airs[airs.length - 1], avgFee, avgStip };
+        })
+        .sort((a, b) => b.totalSeats - a.totalSeats)
+        .slice(0, 30);
+
+      tbody.innerHTML = summaryRows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-semibold text-slate-800">${r.branch}</td>
+          <td class="py-2 px-3 text-slate-600">${r.totalSeats.toLocaleString('en-IN')}</td>
+          <td class="py-2 px-3 text-emerald-700 font-semibold">${r.best.toLocaleString('en-IN')}</td>
+          <td class="py-2 px-3 font-bold text-slate-800">${r.med.toLocaleString('en-IN')}</td>
+          <td class="py-2 px-3 text-slate-600">${r.max.toLocaleString('en-IN')}</td>
+          <td class="py-2 px-3 text-slate-700">${formatCompactINR(r.avgFee)}</td>
+          <td class="py-2 px-3 text-slate-700">${formatINR(r.avgStip)}/mo</td>
+          <td class="py-2 px-3 text-right"><button type="button" data-branch-jump="${r.branch}" class="px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100">Filter</button></td>
+        </tr>`).join('');
+    }
+
+    function openSeatDetailModal(id) {
+      const raw = state.seats.find(s => s.id === id);
+      if (!raw) return;
+      const s = { ...raw, ...computeMetrics(raw) };
+      const modal = document.getElementById('detailModal');
+      const inChoice = getActiveChoices().includes(s.id);
+      const inCompare = state.compareIds.includes(s.id);
+      const revList = state.reviews.filter(r => r.seatId === s.id);
+
+      document.getElementById('detailModalBadges').innerHTML = `
+        <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-indigo-100 text-indigo-700">${s.quota}</span>
+        <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-700">${s.degree}</span>
+        ${bandBadgeHtml(s.band)}
+        ${s.r3ClearVacancy > 0 ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded bg-indigo-50 text-indigo-700 border border-indigo-200">R3 Clear Vacancy: ${s.r3ClearVacancy}</span>` : ''}`;
+      document.getElementById('detailModalTitle').textContent = s.college;
+      document.getElementById('detailModalSubtitle').textContent = `${s.branch} · ${s.city ? s.city + ', ' : ''}${s.state} · ${s.seats || 1} seats`;
+
+      document.getElementById('detailModalBody').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500 uppercase font-semibold">R1 Cutoff</div><div class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">${s.closingR1 ? s.closingR1.toLocaleString('en-IN') : '—'}</div></div>
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-[10px] text-indigo-700 uppercase font-semibold">R2 Cutoff (${state.userCategory})</div><div class="text-sm font-bold text-indigo-800 tabular-nums mt-0.5">${s.effectiveClosing.toLocaleString('en-IN')}</div></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500 uppercase font-semibold">R3 Cutoff</div><div class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">${s.closingR3 ? s.closingR3.toLocaleString('en-IN') : '—'}</div></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500 uppercase font-semibold">2025 Anchor</div><div class="text-sm font-bold text-slate-900 tabular-nums mt-0.5">${s.closing2025 ? s.closing2025.toLocaleString('en-IN') : '—'}</div></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-800">3-Year Financial Breakdown</div>
+            <div class="flex justify-between"><span class="text-slate-500">Annual Tuition:</span><strong class="tabular-nums">${formatCompactINR(s.annualFee)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">3-Yr Total Tuition:</span><strong class="tabular-nums text-rose-600">-${formatCompactINR(s.totalTuition3Y)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Stipend (Y1 / Y2 / Y3):</span><strong class="tabular-nums">${formatINR(s.stipendY1)} / ${formatINR(s.stipendY2 || s.stipendY1)} / ${formatINR(s.stipendY3 || s.stipendY1)}</strong></div>
+            <div class="flex justify-between border-t border-slate-100 pt-1.5"><span class="font-bold text-slate-700">3-Yr Net Cashflow:</span><strong class="tabular-nums ${s.net3Y >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatCompactINR(s.net3Y)}</strong></div>
+          </div>
+          <div class="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-800">Bond &amp; Eligibility Rules</div>
+            <div class="flex justify-between"><span class="text-slate-500">Service Bond:</span><strong class="${s.bondYears > 0 ? 'text-amber-700' : 'text-emerald-700'}">${s.bondYears === 0 ? 'Zero Bond (0 yrs)' : s.bondYears + ' year(s)'}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Bond Penalty:</span><strong class="tabular-nums">${s.bondPenalty ? formatCompactINR(s.bondPenalty) : '₹0'}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Seat-Leaving Penalty:</span><strong class="tabular-nums">${s.seatLeavingPenalty ? formatCompactINR(s.seatLeavingPenalty) : '₹0'}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">In-Service Channel:</span><strong>${s.inServiceEligible ? 'Eligible (State Rules Apply)' : 'Not Applicable'}</strong></div>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600"><strong>Source:</strong> ${s.sourceNote || 'MCC 2026 Official Dataset'}</div>
+        ${revList.length ? `<div class="space-y-1.5"><div class="font-bold text-slate-800">Resident Reality Logs</div>${revList.map(r => `<div class="p-2.5 rounded-lg border border-slate-200 bg-white">Hands-on: <strong>${r.handsOn}/5</strong> · Toxicity: <strong>${r.toxicity}/5</strong> · ${r.hours} hrs/wk — ${r.note}</div>`).join('')}</div>` : ''}
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" data-modal-action="compare" data-id="${s.id}" class="px-3.5 py-2 rounded-lg text-xs font-semibold border ${inCompare ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}">${inCompare ? 'In ROI Compare' : 'Add to ROI Compare'}</button>
+          <button type="button" data-modal-action="choice" data-id="${s.id}" class="px-3.5 py-2 rounded-lg text-xs font-semibold ${inChoice ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">${inChoice ? '✓ In Choice List' : '+ Add to Choice List'}</button>
+        </div>`;
+
+      modal.classList.remove('hidden');
+    }
+
     function switchTab(tabName) {
       state.activeTab = tabName;
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1090,6 +1300,7 @@
       });
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      if (tabName === 'branches') renderBranchAnalysis();
       if (tabName === 'rankscan') renderRankScan();
       if (tabName === 'roi') renderROI();
       if (tabName === 'choices') renderChoices();
@@ -1102,6 +1313,7 @@
       const enriched = state.seats.map(s => ({ ...s, ...computeMetrics(s) }));
       renderKPIs(enriched);
       renderTable();
+      if (state.activeTab === 'branches') renderBranchAnalysis();
       if (state.activeTab === 'rankscan') renderRankScan();
       if (state.activeTab === 'roi') renderROI();
       if (state.activeTab === 'choices') renderChoices();
@@ -1174,9 +1386,12 @@
       document.getElementById('quotaFilter').addEventListener('change', e => { state.quota = e.target.value; renderTable(); });
       document.getElementById('stateFilter').addEventListener('change', e => { state.stateFilter = e.target.value; renderTable(); });
       document.getElementById('branchFilter').addEventListener('change', e => { state.branchFilter = e.target.value; renderTable(); });
-      document.getElementById('degreeFilter').addEventListener('change', e => { state.degreeFilter = e.target.value; renderTable(); });
-      document.getElementById('bondFilter').addEventListener('change', e => { state.bondMax = e.target.value; renderTable(); });
-      document.getElementById('bandFilter').addEventListener('change', e => { state.band = e.target.value; renderTable(); });
+      document.getElementById('degreeFilter').addEventListener('change', e => { state.degreeFilter = e.target.value; state.visibleLimit = 150; renderTable(); });
+      document.getElementById('branchGroupFilter').addEventListener('change', e => { state.branchGroup = e.target.value; state.visibleLimit = 150; renderTable(); });
+      document.getElementById('feeFilter').addEventListener('change', e => { state.feeMax = e.target.value; state.visibleLimit = 150; renderTable(); });
+      document.getElementById('stipendFilter').addEventListener('change', e => { state.stipendMin = e.target.value; state.visibleLimit = 150; renderTable(); });
+      document.getElementById('bondFilter').addEventListener('change', e => { state.bondMax = e.target.value; state.visibleLimit = 150; renderTable(); });
+      document.getElementById('bandFilter').addEventListener('change', e => { state.band = e.target.value; state.visibleLimit = 150; renderTable(); });
       document.getElementById('inServiceFilter').addEventListener('change', e => { state.inServiceOnly = e.target.checked; state.visibleLimit = 150; renderTable(); });
       document.getElementById('seatIncreaseFilter').addEventListener('change', e => { state.seatIncreaseOnly = e.target.checked; state.visibleLimit = 150; renderTable(); });
       document.getElementById('r3VacancyFilter').addEventListener('change', e => { state.r3VacancyOnly = e.target.checked; state.visibleLimit = 150; renderTable(); });
@@ -1191,10 +1406,13 @@
 
       document.getElementById('resetFiltersBtn').addEventListener('click', () => {
         state.search = ''; state.quota = 'ALL'; state.stateFilter = 'ALL'; state.branchFilter = 'ALL'; state.degreeFilter = 'ALL';
+        state.branchGroup = 'ALL'; state.feeMax = 'ALL'; state.stipendMin = 'ALL';
         state.bondMax = 'ALL'; state.band = 'ALL'; state.inServiceOnly = false; state.seatIncreaseOnly = false; state.r3VacancyOnly = false;
         document.getElementById('searchInput').value = ''; document.getElementById('quotaFilter').value = 'ALL';
         document.getElementById('stateFilter').value = 'ALL'; document.getElementById('branchFilter').value = 'ALL';
-        document.getElementById('degreeFilter').value = 'ALL'; document.getElementById('bondFilter').value = 'ALL';
+        document.getElementById('degreeFilter').value = 'ALL'; document.getElementById('branchGroupFilter').value = 'ALL';
+        document.getElementById('feeFilter').value = 'ALL'; document.getElementById('stipendFilter').value = 'ALL';
+        document.getElementById('bondFilter').value = 'ALL';
         document.getElementById('bandFilter').value = 'ALL'; document.getElementById('inServiceFilter').checked = false;
         document.getElementById('seatIncreaseFilter').checked = false;
         document.getElementById('r3VacancyFilter').checked = false;
@@ -1229,7 +1447,9 @@
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
         const id = btn.dataset.id, action = btn.dataset.action;
-        if (action === 'choice') {
+        if (action === 'details') {
+          openSeatDetailModal(id);
+        } else if (action === 'choice') {
           let list = [...getActiveChoices()];
           if (list.includes(id)) { list = list.filter(x => x !== id); showToast('Removed from Choice List'); }
           else { list.push(id); showToast(`Added to ${state.activeListName}`); }
@@ -1242,6 +1462,38 @@
           }
           renderAll();
         }
+      });
+
+      const dModal = document.getElementById('detailModal');
+      document.getElementById('closeDetailBtn').addEventListener('click', () => dModal.classList.add('hidden'));
+      dModal.addEventListener('click', e => { if (e.target === dModal) dModal.classList.add('hidden'); });
+      document.getElementById('detailModalBody').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-modal-action]');
+        if (!btn) return;
+        const id = btn.dataset.id, action = btn.dataset.modalAction;
+        if (action === 'choice') {
+          let list = [...getActiveChoices()];
+          if (list.includes(id)) { list = list.filter(x => x !== id); showToast('Removed from Choice List'); }
+          else { list.push(id); showToast(`Added to ${state.activeListName}`); }
+          setActiveChoices(list); renderAll(); openSeatDetailModal(id);
+        } else if (action === 'compare') {
+          if (state.compareIds.includes(id)) state.compareIds = state.compareIds.filter(x => x !== id);
+          else {
+            if (state.compareIds.length >= 3) { showToast('Max 3 colleges in ROI comparison.'); return; }
+            state.compareIds.push(id); showToast('Added to Net ROI Comparison');
+          }
+          renderAll(); openSeatDetailModal(id);
+        }
+      });
+
+      document.getElementById('branchAnalysisSelect').addEventListener('change', renderBranchAnalysis);
+      document.getElementById('branchOverviewBody').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-branch-jump]');
+        if (!btn) return;
+        state.branchFilter = btn.dataset.branchJump;
+        document.getElementById('branchFilter').value = state.branchFilter;
+        switchTab('explorer');
+        renderTable();
       });
 
       document.getElementById('compareCardsGrid').addEventListener('click', e => {
@@ -1269,6 +1521,14 @@
         state.activeListName = newName;
         saveChoices(); renderChoices(); showToast(`Renamed to "${newName}"`);
       });
+      document.getElementById('deleteListBtn').addEventListener('click', () => {
+        const keys = Object.keys(state.choiceLists);
+        if (keys.length <= 1) { showToast('Keep at least 1 choice list.'); return; }
+        delete state.choiceLists[state.activeListName];
+        state.activeListName = Object.keys(state.choiceLists)[0];
+        saveChoices(); renderAll(); showToast('Choice list deleted');
+      });
+      document.getElementById('printChoicesBtn').addEventListener('click', () => window.print());
 
       document.getElementById('smartSortBtn').addEventListener('click', () => {
         const bandOrder = { Reach: 0, Target: 1, Safe: 2 };

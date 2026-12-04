@@ -33,6 +33,21 @@ SOURCES = [
         "name": "NBEMS (DNB / NEET-PG)",
         "url": "https://natboard.edu.in/",
         "keywords": ["neet-pg", "dnb", "counselling", "seat", "notice", "diploma", "result"]
+    },
+    {
+        "name": "Maharashtra (CET Cell)",
+        "url": "https://cetcell.mahacet.org/",
+        "keywords": ["neet-pg", "md", "ms", "pg medical", "cap", "merit", "allotment", "notice"]
+    },
+    {
+        "name": "Karnataka (KEA PGET)",
+        "url": "https://cetonline.karnataka.gov.in/kea/",
+        "keywords": ["pget", "neet pg", "pg medical", "allotment", "seat", "mop", "schedule"]
+    },
+    {
+        "name": "Tamil Nadu (TN Health)",
+        "url": "https://tnmedicalselection.net/",
+        "keywords": ["pg", "md", "ms", "diploma", "dnb", "counselling", "allotment", "rank"]
     }
 ]
 
