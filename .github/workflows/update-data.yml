@@ -1,0 +1,34 @@
+name: Update Mednerd Seat Data
+
+on:
+  workflow_dispatch:
+    inputs:
+      pdf_path:
+        description: "Relative path to allotment PDF in repo (e.g. raw_pdfs/mcc_r2.pdf)"
+        required: true
+      round:
+        description: "Counselling round (R1, R2, R3)"
+        required: true
+        default: "R2"
+
+jobs:
+  parse-and-commit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pdfplumber
+        run: pip install pdfplumber
+      - name: Parse PDF into data/seats.json
+        run: python3 scripts/parse_mcc_pdf.py "${{ github.event.inputs.pdf_path }}" --round "${{ github.event.inputs.round }}" --out data/seats.json
+      - name: Commit updated data/seats.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/seats.json
+          git diff --staged --quiet || git commit -m "Update data/seats.json from ${{ github.event.inputs.pdf_path }}"
+          git push
