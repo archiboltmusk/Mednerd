@@ -474,6 +474,13 @@
             <div class="text-slate-500 mt-0.5">PGET allotments, private/NRI &amp; mop-up schedules</div>
           </a>
         </div>
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Live Scraped Official Notices</h3>
+            <span id="noticesUpdatedAt" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div id="noticesFeed" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs"></div>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -1006,15 +1013,39 @@
       URL.revokeObjectURL(url);
     }
 
+    function renderNotices(data) {
+      const feed = document.getElementById('noticesFeed');
+      const ts = document.getElementById('noticesUpdatedAt');
+      if (!feed || !data || !Array.isArray(data.notices)) return;
+      ts.textContent = data.updatedAt ? `Updated: ${data.updatedAt}` : '';
+      feed.innerHTML = data.notices.map(n => `
+        <a href="${n.url}" target="_blank" rel="noopener" class="p-2.5 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-slate-50 transition flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold text-indigo-700 uppercase">${n.source}</span>
+            <div class="text-slate-800 font-medium mt-0.5">${n.title}</div>
+          </div>
+          ${n.isPdf ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-rose-50 text-rose-700 border border-rose-200 shrink-0">PDF</span>' : ''}
+        </a>
+      `).join('');
+    }
+
     async function loadExternalDataset() {
       try {
-        const res = await fetch('./data/seats.json', { cache: 'no-store' });
-        if (!res.ok) return;
-        const json = await res.json();
-        if (Array.isArray(json) && json.length) {
-          state.seats = json;
-          populateDynamicDropdowns();
-          renderAll();
+        const [seatsRes, noticesRes] = await Promise.all([
+          fetch('./data/seats.json', { cache: 'no-store' }),
+          fetch('./data/notices.json', { cache: 'no-store' })
+        ]);
+        if (seatsRes.ok) {
+          const json = await seatsRes.json();
+          if (Array.isArray(json) && json.length) {
+            state.seats = json;
+            populateDynamicDropdowns();
+            renderAll();
+          }
+        }
+        if (noticesRes.ok) {
+          const njson = await noticesRes.json();
+          renderNotices(njson);
         }
       } catch (_) {}
     }

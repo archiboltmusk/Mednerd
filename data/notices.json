@@ -1,0 +1,24 @@
+{
+  "updatedAt": "Pending first GitHub Action run",
+  "count": 3,
+  "notices": [
+    {
+      "source": "MCC PG Counselling",
+      "title": "MCC PG Medical Counselling Portal (AIQ, DNB & Deemed Seat Matrix & Results)",
+      "url": "https://mcc.nic.in/pg-medical-counselling/",
+      "isPdf": false
+    },
+    {
+      "source": "WBMCC (West Bengal)",
+      "title": "WBMCC WB NEET-PG Medical Counselling Portal",
+      "url": "https://wbmcc.nic.in/",
+      "isPdf": false
+    },
+    {
+      "source": "NBEMS (DNB / NEET-PG)",
+      "title": "National Board of Examinations in Medical Sciences (NBEMS)",
+      "url": "https://natboard.edu.in/",
+      "isPdf": false
+    }
+  ]
+}
