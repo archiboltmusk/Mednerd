@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-07 06:38 UTC",
-  "count": 20,
+  "updatedAt": "2026-12-08 01:26 UTC",
+  "count": 27,
   "notices": [
     {
       "source": "MCC PG Counselling",
@@ -10,8 +10,50 @@
     },
     {
       "source": "WBMCC (West Bengal)",
-      "title": "Portal check skipped (ReadTimeout) — click to open official site",
-      "url": "https://wbmcc.nic.in/",
+      "title": "West Bengal Medical Counselling Committee Admission and eCounselling Services",
+      "url": "https://wbmcc.nic.in",
+      "isPdf": false
+    },
+    {
+      "source": "WBMCC (West Bengal)",
+      "title": "UG Medical & Dental",
+      "url": "https://wbmcc.nic.in/ug-medical-dental-counselling/",
+      "isPdf": false
+    },
+    {
+      "source": "WBMCC (West Bengal)",
+      "title": "PG Medical",
+      "url": "https://wbmcc.nic.in/pg-medical-counselling/",
+      "isPdf": false
+    },
+    {
+      "source": "WBMCC (West Bengal)",
+      "title": "PG Dental",
+      "url": "https://wbmcc.nic.in/pg-dental-counselling/",
+      "isPdf": false
+    },
+    {
+      "source": "WBMCC (West Bengal)",
+      "title": "UG AYUSH",
+      "url": "https://wbmcc.nic.in/ug-ayush-counselling/",
+      "isPdf": false
+    },
+    {
+      "source": "WBMCC (West Bengal)",
+      "title": "PG AYUSH",
+      "url": "https://wbmcc.nic.in/pg-ayush-counselling/",
+      "isPdf": false
+    },
+    {
+      "source": "WBMCC (West Bengal)",
+      "title": "Install “ Sandes “ to get counselling related messages.",
+      "url": "https://play.google.com/store/apps/details?id=in.nic.gimkerala&hl=en_IN&gl=US",
+      "isPdf": false
+    },
+    {
+      "source": "WBMCC (West Bengal)",
+      "title": "eCounselling",
+      "url": "https://ecounselling.nic.in/",
       "isPdf": false
     },
     {
