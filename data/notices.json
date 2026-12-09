@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-09 03:21 UTC",
-  "count": 27,
+  "updatedAt": "2026-12-09 20:05 UTC",
+  "count": 20,
   "notices": [
     {
       "source": "MCC PG Counselling",
@@ -118,50 +118,8 @@
     },
     {
       "source": "Tamil Nadu (TN Health)",
-      "title": "DIPLOMA IN GENERAL NURSING AND MIDWIFERY (DGNM)",
-      "url": "https://tnmedicalselection.net/Courses.aspx?cid=11",
-      "isPdf": false
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "DNB BROAD SPECIALITY",
-      "url": "https://tnmedicalselection.net/Courses.aspx?cid=17",
-      "isPdf": false
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "PARAMEDICAL CERTIFICATE/ DIPLOMA COURSES",
-      "url": "https://tnmedicalselection.net/Courses.aspx?cid=7",
-      "isPdf": false
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "PHARMACY( DIPLOMA IN PHARMACY)",
-      "url": "https://tnmedicalselection.net/Courses.aspx?cid=10",
-      "isPdf": false
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "ADDENDUM TO THE PROVISIONAL LIST OF CANDIDATES ELIGIBLE FOR NRI QUOTA OF PG MANAGEMENT QUOTA - 2026 - 2027 SESSION",
-      "url": "https://tnmedicalselection.net/news/02122026025023.pdf",
-      "isPdf": true
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "CLICK HERE TO DOWNLOAD ALLOTMENT ORDER FOR ONLINE COUNSELLING OF DIPLOMA IN MEDICAL RECORD SCIENCE COURSE SESSION :2026-2027",
-      "url": "https://counpmc1.tnmedicalonline.co.in/DMRSC26A/",
-      "isPdf": false
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "CLICK HERE TO DOWNLOAD ALLOTMENT ORDER FOR ONLINE COUNSELLING OF MULTI PURPOSE HOSPITAL WORKER COURSE SESSION :2026-2027",
-      "url": "https://counpmc1.tnmedicalonline.co.in/MPHW26A/",
-      "isPdf": false
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "CLICK HERE TO DOWNLOAD ALLOTMENT ORDER FOR ONLINE COUNSELLING OF DIPLOMA IN OPTOMETRY SESSION :2026-2027",
-      "url": "https://counpmc1.tnmedicalonline.co.in/DOPTO26A/",
+      "title": "Portal check skipped (ConnectTimeout) — click to open official site",
+      "url": "https://tnmedicalselection.net/",
       "isPdf": false
     }
   ]
