@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-11 08:57 UTC",
-  "count": 27,
+  "updatedAt": "2026-12-12 05:17 UTC",
+  "count": 20,
   "notices": [
     {
       "source": "MCC PG Counselling",
@@ -118,51 +118,9 @@
     },
     {
       "source": "Tamil Nadu (TN Health)",
-      "title": "DIPLOMA IN GENERAL NURSING AND MIDWIFERY (DGNM)",
-      "url": "https://tnmedicalselection.net/Courses.aspx?cid=11",
+      "title": "Portal check skipped (ConnectTimeout) — click to open official site",
+      "url": "https://tnmedicalselection.net/",
       "isPdf": false
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "DNB BROAD SPECIALITY",
-      "url": "https://tnmedicalselection.net/Courses.aspx?cid=17",
-      "isPdf": false
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "PARAMEDICAL CERTIFICATE/ DIPLOMA COURSES",
-      "url": "https://tnmedicalselection.net/Courses.aspx?cid=7",
-      "isPdf": false
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "PHARMACY( DIPLOMA IN PHARMACY)",
-      "url": "https://tnmedicalselection.net/Courses.aspx?cid=10",
-      "isPdf": false
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "92.5% - CLICK HERE FOR SPEICAL STRAY ROUND II ONLINE COUNSELLING OF MBBS COURSE (GOVERNMENT / MANAGEMENT QUOTA) 2026 - 2027 SESSION)",
-      "url": "https://counug.tnmedicalonline.co.in/ugmedgqstray/",
-      "isPdf": false
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "TENTATIVE VACANCY FOR MBBS DEGREE COURSE 2026-2027 IN SELF FINANCING & PRIVATE MEDICAL COLLEGES AS ON 09-12-2026",
-      "url": "https://tnmedicalselection.net/news/09122026232533.pdf",
-      "isPdf": true
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "TENTATIVE SPEICAL STRAY VACANCY ROUND II COUNSELLING SCHEDULE FOR ADMISSION TO MBBS DEGREE COURSE ALONE 2026 - 2027 SESSION",
-      "url": "https://tnmedicalselection.net/news/09122026064919.pdf",
-      "isPdf": true
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "ADDENDUM TO THE PROVISIONAL LIST OF CANDIDATES ELIGIBLE FOR NRI QUOTA OF PG MANAGEMENT QUOTA - 2026 - 2027 SESSION",
-      "url": "https://tnmedicalselection.net/news/02122026025023.pdf",
-      "isPdf": true
     }
   ]
 }
