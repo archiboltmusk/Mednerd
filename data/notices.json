@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-12 21:41 UTC",
-  "count": 20,
+  "updatedAt": "2026-12-13 11:58 UTC",
+  "count": 27,
   "notices": [
     {
       "source": "MCC PG Counselling",
@@ -118,8 +118,50 @@
     },
     {
       "source": "Tamil Nadu (TN Health)",
-      "title": "Portal check skipped (ConnectTimeout) — click to open official site",
-      "url": "https://tnmedicalselection.net/",
+      "title": "DIPLOMA IN GENERAL NURSING AND MIDWIFERY (DGNM)",
+      "url": "https://tnmedicalselection.net/Courses.aspx?cid=11",
+      "isPdf": false
+    },
+    {
+      "source": "Tamil Nadu (TN Health)",
+      "title": "DNB BROAD SPECIALITY",
+      "url": "https://tnmedicalselection.net/Courses.aspx?cid=17",
+      "isPdf": false
+    },
+    {
+      "source": "Tamil Nadu (TN Health)",
+      "title": "PARAMEDICAL CERTIFICATE/ DIPLOMA COURSES",
+      "url": "https://tnmedicalselection.net/Courses.aspx?cid=7",
+      "isPdf": false
+    },
+    {
+      "source": "Tamil Nadu (TN Health)",
+      "title": "PHARMACY( DIPLOMA IN PHARMACY)",
+      "url": "https://tnmedicalselection.net/Courses.aspx?cid=10",
+      "isPdf": false
+    },
+    {
+      "source": "Tamil Nadu (TN Health)",
+      "title": "CLICK HERE FOR ONLINE COUNSELLING OF DIPLOMA IN MEDICAL RECORD SCIENCE COURSE SESSION :2026-2027",
+      "url": "https://counpmc1.tnmedicalonline.co.in/DMRSC26A/",
+      "isPdf": false
+    },
+    {
+      "source": "Tamil Nadu (TN Health)",
+      "title": "CLICK HERE FOR ONLINE COUNSELLING OF MULTI PURPOSE HOSPITAL WORKER COURSE SESSION :2026-2027",
+      "url": "https://counpmc1.tnmedicalonline.co.in/MPHW26A/",
+      "isPdf": false
+    },
+    {
+      "source": "Tamil Nadu (TN Health)",
+      "title": "CLICK HERE FOR ONLINE COUNSELLING OF DIPLOMA IN OPTOMETRY SESSION :2026-2027",
+      "url": "https://counpmc1.tnmedicalonline.co.in/DOPTO26A/",
+      "isPdf": false
+    },
+    {
+      "source": "Tamil Nadu (TN Health)",
+      "title": "CLICK HERE FOR ONLINE COUNSELLING OF OTHER DIPLOMA/ CERTIFICATE COURSES SESSION :2026-2027",
+      "url": "https://counpmc1.tnmedicalonline.co.in/CERT26A/",
       "isPdf": false
     }
   ]
