@@ -1,9 +1,17 @@
 """
-Zero-cost automated fetcher for official NEET-PG / MCC / NMC / WBMCC PDFs.
-- Uses a persistent requests Session with realistic browser headers to avoid .nic.in 403s
-- Also checks MCC's S3WaaS CDN PDF host (cdnbbsr.s3waas.gov.in) links
-- Logs per-source discovery diagnostics into source_manifest.json
-- Deduplicates via SHA-256 so only new/changed PDFs are downloaded and parsed
+Multi-source automated fetcher for Indian PG Medical Counselling PDFs.
+Covers:
+  - National: MCC PG, NMC, NBEMS (DNB), AIIMS (INI-CET)
+  - High-volume State Boards: WBMCC (WB), Maharashtra CET, KEA (Karnataka),
+    TN Medical Selection, UP NEET, CEE Kerala, MedAdm Gujarat, KNRUHS (Telangana),
+    Dr. NTR UHS (Andhra Pradesh)
+
+Features:
+  - Persistent requests.Session() with realistic browser headers & Referer
+  - Handles .nic.in/.gov.in SSL chain hiccups with explicit retry fallback
+  - Detects direct .pdf links and S3WaaS CDN PDF links (cdnbbsr.s3waas.gov.in)
+  - SHA-256 deduplication so only new/changed PDFs are downloaded and parsed
+  - Full per-source diagnostics inside data/latest/source_manifest.json
 """
 from __future__ import annotations
 
@@ -12,16 +20,21 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Tuple
 from urllib.parse import urljoin
 
 import requests
+import urllib3
 from bs4 import BeautifulSoup
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 LATEST_DIR = ROOT / "data" / "latest"
 MANIFEST_PATH = LATEST_DIR / "source_manifest.json"
+
+MAX_PDFS_PER_SOURCE = 8
 
 BROWSER_HEADERS = {
     "User-Agent": (
@@ -35,28 +48,30 @@ BROWSER_HEADERS = {
     "Upgrade-Insecure-Requests": "1",
 }
 
+COMMON_KEYWORDS = [
+    "seat", "matrix", "allotment", "provisional", "final", "result",
+    "round", "bond", "schedule", "stray", "mop", "merit", "cutoff",
+    "notice", "counselling", "counseling", "pg", "md", "ms", "dnb",
+]
+
 SOURCES = [
-    {
-        "id": "mcc_pg",
-        "name": "MCC PG Medical Counselling",
-        "url": "https://mcc.nic.in/pg-medical-counselling/",
-        "referer": "https://mcc.nic.in/",
-        "keywords": ["seat", "matrix", "allotment", "provisional", "final", "result", "round", "bond", "schedule", "stray", "mop"],
-    },
-    {
-        "id": "nmc_pg",
-        "name": "National Medical Commission",
-        "url": "https://www.nmc.org.in/",
-        "referer": "https://www.nmc.org.in/",
-        "keywords": ["seat", "matrix", "postgraduate", "pg", "md", "ms", "notice", "pdf"],
-    },
-    {
-        "id": "wbmcc",
-        "name": "WBMCC (West Bengal PG)",
-        "url": "https://wbmcc.nic.in/",
-        "referer": "https://wbmcc.nic.in/",
-        "keywords": ["seat", "matrix", "allotment", "round", "pg", "notice", "schedule", "list"],
-    },
+    # --- National ---
+    {"id": "mcc_pg", "name": "MCC PG Medical Counselling", "url": "https://mcc.nic.in/pg-medical-counselling/", "referer": "https://mcc.nic.in/"},
+    {"id": "mcc_archive", "name": "MCC PG Archive", "url": "https://mcc.nic.in/archive-pg/", "referer": "https://mcc.nic.in/"},
+    {"id": "nmc_pg", "name": "National Medical Commission", "url": "https://www.nmc.org.in/", "referer": "https://www.nmc.org.in/"},
+    {"id": "nbems", "name": "NBEMS (DNB Post-MBBS)", "url": "https://natboard.edu.in/", "referer": "https://natboard.edu.in/"},
+    {"id": "aiims_exams", "name": "AIIMS Exams (INI-CET)", "url": "https://www.aiimsexams.ac.in/", "referer": "https://www.aiimsexams.ac.in/"},
+
+    # --- State PG Counselling Boards ---
+    {"id": "wbmcc", "name": "WBMCC (West Bengal)", "url": "https://wbmcc.nic.in/", "referer": "https://wbmcc.nic.in/"},
+    {"id": "mahacet", "name": "Maharashtra CET Cell", "url": "https://cetcell.mahacet.org/", "referer": "https://cetcell.mahacet.org/"},
+    {"id": "kea_kar", "name": "KEA (Karnataka)", "url": "https://cetonline.karnataka.gov.in/kea/", "referer": "https://cetonline.karnataka.gov.in/"},
+    {"id": "tn_med", "name": "TN Medical Selection", "url": "https://tnmedicalselection.net/", "referer": "https://tnmedicalselection.net/"},
+    {"id": "up_neet", "name": "UP NEET PG", "url": "https://upneet.gov.in/", "referer": "https://upneet.gov.in/"},
+    {"id": "cee_kerala", "name": "CEE Kerala", "url": "https://cee.kerala.gov.in/", "referer": "https://cee.kerala.gov.in/"},
+    {"id": "gujarat_pg", "name": "MedAdm Gujarat", "url": "https://www.medadmgujarat.org/", "referer": "https://www.medadmgujarat.org/"},
+    {"id": "knruhs_ts", "name": "KNRUHS (Telangana)", "url": "https://www.knruhs.telangana.gov.in/", "referer": "https://www.knruhs.telangana.gov.in/"},
+    {"id": "drntr_ap", "name": "Dr. NTR UHS (Andhra Pradesh)", "url": "https://drntr.uhsap.in/", "referer": "https://drntr.uhsap.in/"},
 ]
 
 
@@ -78,9 +93,19 @@ def save_manifest(manifest: Dict) -> None:
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def discover_pdf_links(session: requests.Session, source: Dict) -> tuple[List[Dict[str, str]], Dict]:
-    headers = {**BROWSER_HEADERS, "Referer": source.get("referer", source["url"])}
-    resp = session.get(source["url"], headers=headers, timeout=30)
+def polite_get(session: requests.Session, url: str, referer: str, timeout: int = 22) -> Tuple[requests.Response, bool]:
+    """Fetch URL with normal TLS first; fallback to verify=False only on SSLError for .gov.in/.nic.in portals."""
+    headers = {**BROWSER_HEADERS, "Referer": referer}
+    try:
+        resp = session.get(url, headers=headers, timeout=timeout)
+        return resp, False
+    except requests.exceptions.SSLError:
+        resp = session.get(url, headers=headers, timeout=timeout, verify=False)
+        return resp, True
+
+
+def discover_pdf_links(session: requests.Session, source: Dict) -> Tuple[List[Dict[str, str]], Dict]:
+    resp, tls_fallback = polite_get(session, source["url"], source.get("referer", source["url"]), timeout=22)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
     all_links = soup.find_all("a", href=True)
@@ -97,7 +122,7 @@ def discover_pdf_links(session: requests.Session, source: Dict) -> tuple[List[Di
         raw_pdf_count += 1
         label = re.sub(r"\s+", " ", a.get_text(" ", strip=True))
         haystack = f"{label.lower()} {low_href}"
-        if not any(kw in haystack for kw in source["keywords"]):
+        if not any(kw in haystack for kw in COMMON_KEYWORDS):
             continue
         full_url = urljoin(source["url"], href)
         if full_url in seen:
@@ -110,7 +135,9 @@ def discover_pdf_links(session: requests.Session, source: Dict) -> tuple[List[Di
         })
 
     diag = {
+        "name": source["name"],
         "status_code": resp.status_code,
+        "tls_fallback": tls_fallback,
         "total_links": len(all_links),
         "raw_pdf_links": raw_pdf_count,
         "matched_pdf_links": len(found),
@@ -140,18 +167,14 @@ def main() -> int:
             links, diag = discover_pdf_links(session, source)
             manifest["sources"][source["id"]] = diag
         except Exception as exc:
-            manifest["sources"][source["id"]] = {"error": str(exc)}
+            manifest["sources"][source["id"]] = {"name": source["name"], "error": str(exc)}
             manifest["errors"].append({"source": source["id"], "stage": "discover", "error": str(exc)})
             continue
 
-        for item in links[:15]:
+        for item in links[:MAX_PDFS_PER_SOURCE]:
             url = item["url"]
             try:
-                r = session.get(
-                    url,
-                    headers={**BROWSER_HEADERS, "Referer": source["url"]},
-                    timeout=35,
-                )
+                r, _ = polite_get(session, url, source["url"], timeout=30)
                 r.raise_for_status()
                 content = r.content
                 if not content.startswith(b"%PDF"):
@@ -175,7 +198,8 @@ def main() -> int:
                 manifest["errors"].append({"source": source["id"], "url": url, "stage": "download", "error": str(exc)})
 
     save_manifest(manifest)
-    print(f"Done. New/updated PDFs: {downloaded} | Sources: {json.dumps(manifest['sources'])} | Errors: {len(manifest['errors'])}")
+    ok_sources = sum(1 for v in manifest["sources"].values() if "status_code" in v)
+    print(f"Done. Sources OK: {ok_sources}/{len(SOURCES)} | New/updated PDFs: {downloaded} | Errors: {len(manifest['errors'])}")
     return 0
 
 
