@@ -1,0 +1,43 @@
+name: Mednerd Auto-Scrape & Normalize
+
+on:
+  schedule:
+    # Twice daily: 08:30 IST & 20:30 IST (03:00 & 15:00 UTC)
+    - cron: '0 3,15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r scraper/requirements.txt
+
+      - name: Fetch official PDFs (deduplicated by SHA-256)
+        run: python scraper/fetch_official_pdfs.py
+
+      - name: Parse & normalize closing ranks
+        run: python scraper/parse_and_normalize.py
+
+      - name: Commit updated data only if changed
+        run: |
+          git config user.name "mednerd-bot"
+          git config user.email "bot@mednerd.local"
+          git add data/latest/
+          if git diff --cached --quiet; then
+            echo "No new counselling data changes."
+          else
+            git commit -m "data: auto-update counselling closing ranks"
+            git push
+          fi
