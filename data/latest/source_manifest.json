@@ -1,0 +1,11 @@
+{
+  "last_checked_utc": "2026-12-19T21:00:03.541984+00:00",
+  "files": {},
+  "errors": [
+    {
+      "source": "mcc_pg",
+      "stage": "discover",
+      "error": "403 Client Error: Forbidden for url: https://mcc.nic.in/pg-medical-counselling/"
+    }
+  ]
+}
