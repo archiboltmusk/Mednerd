@@ -298,8 +298,13 @@ def main() -> int:
 
     for pdf_path in pdfs:
         try:
-            rows = tier1_pdfplumber(pdf_path, cfg, master_names, master_map)
+            size_mb = pdf_path.stat().st_size / (1024 * 1024)
+            print(f"[PARSE] {pdf_path.name} ({size_mb:.2f} MB)", flush=True)
+            rows: List[Dict] = []
             page_count = 0
+            # Fast-path large PDFs (> 5 MB) straight to PyMuPDF to prevent CI timeouts
+            if size_mb <= 5.0:
+                rows = tier1_pdfplumber(pdf_path, cfg, master_names, master_map)
             if not rows:
                 rows, page_count = tier2_pymupdf_text(pdf_path, cfg, master_names, master_map)
 
@@ -308,6 +313,7 @@ def main() -> int:
                 quarantined.append({
                     "file": pdf_path.name,
                     "reason": reason,
+                    "size_mb": round(size_mb, 2),
                     "page_count": page_count,
                     "checked_utc": datetime.now(timezone.utc).isoformat(),
                 })

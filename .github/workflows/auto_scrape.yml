@@ -18,30 +18,46 @@ permissions:
 jobs:
   scrape-matrix:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         region: [national, north, west, south, east]
-    if: github.event.inputs.region == '' || github.event.inputs.region == 'all' || github.event.inputs.region == matrix.region
     steps:
+      - name: Check region filter
+        id: filter
+        run: |
+          REQ="${{ github.event.inputs.region || 'all' }}"
+          if [ "$REQ" = "all" ] || [ "$REQ" = "${{ matrix.region }}" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout repository
+        if: steps.filter.outputs.run == 'true'
         uses: actions/checkout@v4
 
       - name: Set up Python
+        if: steps.filter.outputs.run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install dependencies
+        if: steps.filter.outputs.run == 'true'
         run: pip install -r scraper/requirements.txt
 
       - name: Fetch official PDFs (${{ matrix.region }})
+        if: steps.filter.outputs.run == 'true'
         run: python scraper/fetch_official_pdfs.py
 
       - name: Parse with header-fingerprinting & quarantine gate (${{ matrix.region }})
+        if: steps.filter.outputs.run == 'true'
         run: python scraper/parse_and_quarantine.py --region "${{ matrix.region }}"
 
       - name: Upload region output artifact
+        if: steps.filter.outputs.run == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: mednerd-${{ matrix.region }}
@@ -55,6 +71,7 @@ jobs:
     needs: scrape-matrix
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
