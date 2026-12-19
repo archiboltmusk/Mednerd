@@ -1,0 +1,275 @@
+# Mednerd Declarative Counselling Source Registry (41 Boards across 5 CI Regions)
+# Used by GitHub Actions parallel matrix jobs: national, north, west, south, east.
+# Note: Some state boards rotate year-specific subdomains; update only the url field if a state moves.
+
+settings:
+  burst_mode: false
+  max_pdfs_per_source: 8
+  rank_min: 1
+  rank_max: 350000
+  min_institute_len: 5
+  quarantine_on_zero_rows: true
+
+header_aliases:
+  rank:
+    - "all india rank"
+    - "air"
+    - "neet rank"
+    - "neet pg rank"
+    - "rank"
+    - "merit rank"
+    - "state rank"
+    - "cml"
+  quota:
+    - "allotted quota"
+    - "quota"
+    - "seat type"
+    - "counselling quota"
+  institute:
+    - "allotted institute"
+    - "institute"
+    - "college"
+    - "name of college"
+    - "institution"
+    - "hospital"
+  course:
+    - "course"
+    - "subject"
+    - "branch"
+    - "specialty"
+    - "speciality"
+    - "programme"
+  category:
+    - "allotted category"
+    - "category"
+    - "candidate category"
+    - "caste"
+  round:
+    - "round"
+    - "allotment round"
+
+sources:
+  # ============================================================
+  # NATIONAL & CENTRAL (9 boards)
+  # ============================================================
+  - id: mcc_pg
+    name: MCC PG Medical Counselling (AIQ / Deemed / Central / DNB)
+    region: national
+    url: https://mcc.nic.in/pg-medical-counselling/
+    mode: static_html
+  - id: mcc_archive
+    name: MCC PG Archive
+    region: national
+    url: https://mcc.nic.in/archive-pg/
+    mode: static_html
+  - id: nmc_pg
+    name: National Medical Commission (PG Seat Matrix)
+    region: national
+    url: https://www.nmc.org.in/
+    mode: static_html
+  - id: nbems_dnb
+    name: NBEMS (DNB Post-MBBS / Diploma)
+    region: national
+    url: https://natboard.edu.in/
+    mode: static_html
+  - id: aiims_inicet
+    name: AIIMS Exams (INI-CET)
+    region: national
+    url: https://www.aiimsexams.ac.in/
+    mode: static_html
+  - id: jipmer_pg
+    name: JIPMER Puducherry (PG Notices)
+    region: national
+    url: https://jipmer.edu.in/
+    mode: static_html
+  - id: pgimer_pg
+    name: PGIMER Chandigarh (PG Notices)
+    region: national
+    url: https://pgimer.edu.in/
+    mode: static_html
+  - id: nimhans_pg
+    name: NIMHANS Bengaluru (PG Notices)
+    region: national
+    url: https://nimhans.ac.in/
+    mode: static_html
+  - id: afms_pg
+    name: Armed Forces Medical Services (AFMS)
+    region: national
+    url: https://afmcdg1d.gov.in/
+    mode: static_html
+
+  # ============================================================
+  # NORTH INDIA (9 boards)
+  # ============================================================
+  - id: up_neet
+    name: UP NEET PG (DGME Uttar Pradesh)
+    region: north
+    url: https://upneet.gov.in/
+    mode: static_html
+  - id: fmsc_delhi
+    name: Delhi University (FMSC)
+    region: north
+    url: https://fmsc.ac.in/
+    mode: static_html
+  - id: ipu_delhi
+    name: GGSIPU Delhi (PG Medical)
+    region: north
+    url: https://ipu.admissions.nic.in/
+    mode: static_html
+  - id: uhsr_haryana
+    name: Pt. B.D. Sharma UHSR (Haryana PG)
+    region: north
+    url: https://uhsr.ac.in/
+    mode: static_html
+  - id: bfuhs_punjab
+    name: BFUHS (Punjab PG)
+    region: north
+    url: https://bfuhs.ac.in/
+    mode: static_html
+  - id: amru_hp
+    name: AMRU (Himachal Pradesh PG)
+    region: north
+    url: https://amruhp.ac.in/
+    mode: static_html
+  - id: jkbopee
+    name: JKBOPEE (J&K / Ladakh PG)
+    region: north
+    url: https://www.jkbopee.gov.in/
+    mode: static_html
+  - id: hnbumu_uk
+    name: HNBUMU (Uttarakhand PG)
+    region: north
+    url: https://www.hnbumu.ac.in/
+    mode: static_html
+  - id: gmch_chd
+    name: GMCH Chandigarh (State Quota)
+    region: north
+    url: https://gmch.gov.in/
+    mode: static_html
+
+  # ============================================================
+  # WEST & CENTRAL INDIA (6 boards)
+  # ============================================================
+  - id: mahacet
+    name: Maharashtra CET Cell (NEET PG)
+    region: west
+    url: https://cetcell.mahacet.org/
+    mode: static_html
+  - id: gujarat_pg
+    name: ACPPGMEC / MedAdm Gujarat
+    region: west
+    url: https://www.medadmgujarat.org/
+    mode: static_html
+  - id: rajasthan_pg
+    name: Rajasthan Medical Education (PG)
+    region: west
+    url: https://education.rajasthan.gov.in/
+    mode: static_html
+  - id: dme_mp
+    name: DME Madhya Pradesh
+    region: west
+    url: https://dme.mponline.gov.in/
+    mode: static_html
+  - id: cgdme_cg
+    name: CGDME Chhattisgarh
+    region: west
+    url: https://cgdme.in/
+    mode: static_html
+  - id: dte_goa
+    name: DTE Goa (PG Medical)
+    region: west
+    url: https://dte.goa.gov.in/
+    mode: static_html
+
+  # ============================================================
+  # SOUTH INDIA (6 boards)
+  # ============================================================
+  - id: kea_kar
+    name: KEA Karnataka (PG Medical)
+    region: south
+    url: https://cetonline.karnataka.gov.in/kea/
+    mode: static_html
+  - id: tn_med
+    name: TN Medical Selection (Tamil Nadu PG)
+    region: south
+    url: https://tnmedicalselection.net/
+    mode: static_html
+  - id: cee_kerala
+    name: CEE Kerala (PG Medical)
+    region: south
+    url: https://cee.kerala.gov.in/
+    mode: static_html
+  - id: knruhs_ts
+    name: KNRUHS Telangana (PG Medical)
+    region: south
+    url: https://www.knruhs.telangana.gov.in/
+    mode: static_html
+  - id: drntr_ap
+    name: Dr. NTR UHS Andhra Pradesh (PG Medical)
+    region: south
+    url: https://drntr.uhsap.in/
+    mode: static_html
+  - id: centac_py
+    name: CENTAC Puducherry (PG Medical)
+    region: south
+    url: https://www.centacpuducherry.in/
+    mode: static_html
+
+  # ============================================================
+  # EAST & NORTHEAST INDIA (11 boards)
+  # ============================================================
+  - id: wbmcc
+    name: WBMCC (West Bengal PG)
+    region: east
+    url: https://wbmcc.nic.in/
+    mode: static_html
+  - id: bcece_bihar
+    name: BCECEB (Bihar PGMAC)
+    region: east
+    url: https://bceceboard.bihar.gov.in/
+    mode: static_html
+  - id: dmet_odisha
+    name: DMET Odisha (PG Medical)
+    region: east
+    url: https://dmetodisha.gov.in/
+    mode: static_html
+  - id: jceceb_jh
+    name: JCECEB (Jharkhand PG)
+    region: east
+    url: https://jceceb.jharkhand.gov.in/
+    mode: static_html
+  - id: dme_assam
+    name: DME Assam (PG Medical)
+    region: east
+    url: https://dme.assam.gov.in/
+    mode: static_html
+  - id: dme_tripura
+    name: DME Tripura (PG Medical)
+    region: east
+    url: https://dme.tripura.gov.in/
+    mode: static_html
+  - id: manipur_health
+    name: Manipur Health Directorate (PG)
+    region: east
+    url: https://manipurhealthdirectorate.mn.gov.in/
+    mode: static_html
+  - id: meghalaya_health
+    name: Meghalaya Health (PG Notices)
+    region: east
+    url: https://meghealth.gov.in/
+    mode: static_html
+  - id: dte_arunachal
+    name: DTE Arunachal Pradesh
+    region: east
+    url: https://apdhte.nic.in/
+    mode: static_html
+  - id: mizoram_dte
+    name: Mizoram Technical Education
+    region: east
+    url: https://dte.mizoram.gov.in/
+    mode: static_html
+  - id: sikkim_hfw
+    name: Sikkim Health & Family Welfare
+    region: east
+    url: https://sikkim.gov.in/departments/health-family-welfare-department
+    mode: static_html

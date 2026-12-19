@@ -1,17 +1,28 @@
-name: Mednerd Auto-Scrape & Normalize
+name: Mednerd Auto-Scrape & Normalize (41-Board Matrix)
 
 on:
   schedule:
-    # Twice daily: 08:30 IST & 20:30 IST (03:00 & 15:00 UTC)
+    # Twice daily off-season: 08:30 IST & 20:30 IST (03:00 & 15:00 UTC)
+    # Switch to '*/15 * * * *' during active MCC counselling rounds (burst mode)
     - cron: '0 3,15 * * *'
   workflow_dispatch:
+    inputs:
+      region:
+        description: 'Region to run (all, national, north, west, south, east)'
+        required: false
+        default: 'all'
 
 permissions:
   contents: write
 
 jobs:
-  update-data:
+  scrape-matrix:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        region: [national, north, west, south, east]
+    if: github.event.inputs.region == '' || github.event.inputs.region == 'all' || github.event.inputs.region == matrix.region
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,20 +35,99 @@ jobs:
       - name: Install dependencies
         run: pip install -r scraper/requirements.txt
 
-      - name: Fetch official PDFs (deduplicated by SHA-256)
+      - name: Fetch official PDFs (${{ matrix.region }})
         run: python scraper/fetch_official_pdfs.py
 
-      - name: Parse & normalize closing ranks
-        run: python scraper/parse_and_normalize.py
+      - name: Parse with header-fingerprinting & quarantine gate (${{ matrix.region }})
+        run: python scraper/parse_and_quarantine.py --region "${{ matrix.region }}"
 
-      - name: Commit updated data only if changed
+      - name: Upload region output artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mednerd-${{ matrix.region }}
+          path: |
+            data/live/2026/
+            data/quarantine/
+            data/latest/source_manifest.json
+          if-no-files-found: ignore
+
+  consolidate:
+    needs: scrape-matrix
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all region artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/mednerd_artifacts
+
+      - name: Merge verified data & quarantine reports
+        run: |
+          python3 - << 'PY'
+          import json
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          art_root = Path("/tmp/mednerd_artifacts")
+          live_out = Path("data/live/2026")
+          q_out = Path("data/quarantine")
+          live_out.mkdir(parents=True, exist_ok=True)
+          q_out.mkdir(parents=True, exist_ok=True)
+
+          seen_keys = set()
+          merged_records = []
+          merged_quarantine = []
+
+          for cr_file in sorted(art_root.rglob("closing_ranks.json")):
+              try:
+                  d = json.loads(cr_file.read_text(encoding="utf-8"))
+              except Exception:
+                  continue
+              for r in d.get("records", []):
+                  k = (r.get("institute"), r.get("course"), r.get("quota"), r.get("category"), r.get("round"), r.get("opening_rank"), r.get("closing_rank"))
+                  if k not in seen_keys:
+                      seen_keys.add(k)
+                      merged_records.append(r)
+
+          seen_q = set()
+          for q_file in sorted(art_root.rglob("quarantine_report.json")):
+              try:
+                  d = json.loads(q_file.read_text(encoding="utf-8"))
+              except Exception:
+                  continue
+              for item in d.get("items", []):
+                  fn = item.get("file")
+                  if fn and fn not in seen_q:
+                      seen_q.add(fn)
+                      merged_quarantine.append(item)
+
+          (live_out / "closing_ranks.json").write_text(json.dumps({
+              "updated_utc": datetime.now(timezone.utc).isoformat(),
+              "total_records": len(merged_records),
+              "quarantined_files": len(merged_quarantine),
+              "records": merged_records,
+          }, indent=2, ensure_ascii=False), encoding="utf-8")
+
+          (q_out / "quarantine_report.json").write_text(json.dumps({
+              "updated_utc": datetime.now(timezone.utc).isoformat(),
+              "count": len(merged_quarantine),
+              "items": merged_quarantine,
+          }, indent=2, ensure_ascii=False), encoding="utf-8")
+
+          print(f"Consolidated {len(merged_records)} records, {len(merged_quarantine)} quarantined files.")
+          PY
+
+      - name: Commit updated verified data only if changed
         run: |
           git config user.name "mednerd-bot"
           git config user.email "bot@mednerd.local"
-          git add data/latest/
+          git add data/live/ data/quarantine/
           if git diff --cached --quiet; then
-            echo "No new counselling data changes."
+            echo "No new verified counselling data changes."
           else
-            git commit -m "data: auto-update counselling closing ranks"
+            git commit -m "data: auto-update verified counselling ranks & quarantine log"
             git push
           fi
