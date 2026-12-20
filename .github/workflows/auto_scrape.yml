@@ -104,6 +104,18 @@ jobs:
           merged_records = []
           merged_quarantine = []
 
+          # Seed from existing repo files so single-region runs never wipe other regions
+          existing_cr = live_out / "closing_ranks.json"
+          if existing_cr.exists():
+              try:
+                  for r in json.loads(existing_cr.read_text(encoding="utf-8")).get("records", []):
+                      k = (r.get("institute"), r.get("course"), r.get("quota"), r.get("category"), r.get("round"), r.get("opening_rank"), r.get("closing_rank"))
+                      if k not in seen_keys:
+                          seen_keys.add(k)
+                          merged_records.append(r)
+              except Exception:
+                  pass
+
           for cr_file in sorted(art_root.rglob("closing_ranks.json")):
               try:
                   d = json.loads(cr_file.read_text(encoding="utf-8"))
@@ -116,6 +128,17 @@ jobs:
                       merged_records.append(r)
 
           seen_q = set()
+          existing_q = q_out / "quarantine_report.json"
+          if existing_q.exists():
+              try:
+                  for item in json.loads(existing_q.read_text(encoding="utf-8")).get("items", []):
+                      fn = item.get("file")
+                      if fn and fn not in seen_q:
+                          seen_q.add(fn)
+                          merged_quarantine.append(item)
+              except Exception:
+                  pass
+
           for q_file in sorted(art_root.rglob("quarantine_report.json")):
               try:
                   d = json.loads(q_file.read_text(encoding="utf-8"))
@@ -136,6 +159,17 @@ jobs:
 
           seen_v = set()
           merged_vacancies = []
+          existing_v = live_out / "vacancies.json"
+          if existing_v.exists():
+              try:
+                  for v in json.loads(existing_v.read_text(encoding="utf-8")).get("records", []):
+                      vk = (v.get("institute"), v.get("mcc_id"), v.get("branch"), v.get("quota"), v.get("category"), v.get("vacancy_type"), v.get("round"))
+                      if vk not in seen_v:
+                          seen_v.add(vk)
+                          merged_vacancies.append(v)
+              except Exception:
+                  pass
+
           for v_file in sorted(art_root.rglob("vacancies.json")):
               try:
                   d = json.loads(v_file.read_text(encoding="utf-8"))
