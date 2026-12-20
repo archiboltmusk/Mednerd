@@ -939,7 +939,7 @@
     "name": "ARARIA, Bihar-854311, Sadar Hospital, Near zero Road Araria (904326)",
     "nmc_id": "904326",
     "clean_name": "ARARIA, Bihar-854311, Sadar Hospital, Near zero Road Araria",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "AREA, SECTOR-3, ROHINI, Delhi (NCT), 110085 (700636)",
@@ -1533,19 +1533,19 @@
     "name": "Bihar-841226, Sadar Hospital, more, Siwan (904315)",
     "nmc_id": "904315",
     "clean_name": "Bihar-841226, Sadar Hospital, more, Siwan",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "Bihar-841428, SADAR HOSPITAL GOPALGANJ BIHAR PIN-841428 (903286)",
     "nmc_id": "903286",
     "clean_name": "Bihar-841428, SADAR HOSPITAL GOPALGANJ BIHAR",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "Bihar-842001, Sadar hospital (842001) (904320)",
     "nmc_id": "842001",
     "clean_name": "Bihar-842001, Sadar hospital (842001)",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "Block A and B, 9A Vallabai Road, Nadu-625002, Registered Office - 15, Madurai - 625002. 9A, Vallabhai Tamil Nadu, 625002 (701131)",
@@ -2211,7 +2211,7 @@
     "name": "Centre,Mumbai, Tata Memorial Hospital Wadia Road, Parel, Mumbai-400012 (700501)",
     "nmc_id": "700501",
     "clean_name": "Centre,Mumbai, Tata Memorial Hospital Wadia Road, Parel, Mumbai",
-    "ownership": "Govt (State)"
+    "ownership": "Central / INI"
   },
   {
     "name": "Chalasani Hospitals Pvt. Ltd.) , Gurudwara Lane, Andhra Pradesh, 530013 (700568)",
@@ -3939,7 +3939,7 @@
     "name": "HOSPITAL, SAHARANPUR SAHARANPUR , Uttar Pradesh- District Women Hospital, Pradesh, 247001 (902772) HOSPITAL, DEEN DAYAL BALRAMPUR, HARRA KI AZAMGARH, Uttar Pradesh",
     "nmc_id": "902772",
     "clean_name": "HOSPITAL, SAHARANPUR SAHARANPUR , Uttar Pradesh- District Women Hospital, Pradesh, 247001 (902772) HOSPITAL, DEEN DAYAL BALRAMPUR, HARRA KI AZAMGARH, Uttar Pradesh",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "HOSPITAL, SECTOR-6, UKKUNAGARAM, LIMITED, VISAKHAPATNAM, Andhra UKKUNAGARAM, RASHTRIYA ISPAT VISAKHAPATNAM, Andhra Pradesh-530032 (904632)",
@@ -4125,7 +4125,7 @@
     "name": "Homi Bhabha Cancer Hospital , Old Loco Colony, Uttar Pradesh, Uttar Pradesh, 221002 (701595)",
     "nmc_id": "701595",
     "clean_name": "Homi Bhabha Cancer Hospital , Old Loco Colony, Uttar Pradesh, Uttar Pradesh",
-    "ownership": "DNB"
+    "ownership": "Central / INI"
   },
   {
     "name": "Hoshiarpur Punjab , Punjab-146001, chhsp1234@gmail.com (901691)",
@@ -4695,7 +4695,7 @@
     "name": "Hospital, Patna Bauli More, Patna City, Guru Govind Singh Sadar Hospital, Patna Bihar , Bihar-800008 (905585)",
     "nmc_id": "905585",
     "clean_name": "Hospital, Patna Bauli More, Patna City, Guru Govind Singh Sadar Hospital, Patna Bihar , Bihar",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "Hospital, Perinthalmanna, Palachode Malappuram District, Kerala-679338, post kolathur via malappuram Kerala, 679338 (700870)",
@@ -7011,7 +7011,7 @@
     "name": "NEAR RAJENDRA STADIUM KALI BARI SADAR HOSPITAL KATIHAR, NEAR BARI ROAD KATIHAR, Bihar-854105 (905612)",
     "nmc_id": "905612",
     "clean_name": "NEAR RAJENDRA STADIUM KALI BARI SADAR HOSPITAL KATIHAR, NEAR BARI ROAD KATIHAR, Bihar",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "NEAR SANGAM CIRCLE DR RAJ KUMAR ROAD Karnataka, 583101 (700823)",
@@ -7479,7 +7479,7 @@
     "name": "OF PATEL MAIDAN, KASHIPUR, SADAR HOSPITAL SAMASTIPUR, WEST SAMASTIPUR, BIHAR, PIN-848101, 848101 (902685)",
     "nmc_id": "902685",
     "clean_name": "OF PATEL MAIDAN, KASHIPUR, SADAR HOSPITAL SAMASTIPUR, WEST SAMASTIPUR, BIHAR, PIN-848101",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "OF SPORTS, PATIALA, NETAJI SUBHAS NATIONAL MOTIBAGH, PATIALA, Punjab, 147001 (700344)",
@@ -7779,13 +7779,13 @@
     "name": "PRAKASH NARAYAN ,SADAR ,NEAR GHANTAGHAR , BIHAR (904319) Madhepura, Main Road, Near Madhepura, Bihar-852113",
     "nmc_id": "904319",
     "clean_name": "PRAKASH NARAYAN ,SADAR ,NEAR GHANTAGHAR , BIHAR (904319) Madhepura, Main Road, Near Madhepura, Bihar",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "PRASAD SADAR HOSPITAL, NEAR ARWAL JEHANABAD, Bihar-804408, Near Arwal Jehanabad Pin Code-804408 (904191)",
     "nmc_id": "904191",
     "clean_name": "PRASAD SADAR HOSPITAL, NEAR ARWAL JEHANABAD, Bihar-804408, Near Arwal Jehanabad Pin Code",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "PRAYAGRAJ, TELIYARGANJ PRAYAGRAJ, Uttar TB Hospital Teliyarganj (904249)",
@@ -8409,7 +8409,7 @@
     "name": "ROAD, NAWADA Bihar , Bihar-805110, Sadar Hospital Road Nawada (904314)",
     "nmc_id": "904314",
     "clean_name": "ROAD, NAWADA Bihar , Bihar-805110, Sadar Hospital Road Nawada",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "ROAD, OPP TO PRC BUS DEPOT, SEENIVASA NAGAR, EYE HOSPITAL, OPP TO PRC BUS DEPOT, SEENIVASA ROAD, SIVAKASI (904607)",
@@ -9057,7 +9057,7 @@
     "name": "SADAR HOSPITAL BHOJPUR BIHAR802301, Bihar, 802301 (903289)",
     "nmc_id": "903289",
     "clean_name": "SADAR HOSPITAL BHOJPUR BIHAR802301, Bihar",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "SAGAR MISHRA COMBINED BKT LUCKNOW, Uttar Pradesh-226201 (905608) MISHRA COMBINED HOSPITAL, LUCKNOW, Uttar Pradesh",
@@ -9291,7 +9291,7 @@
     "name": "Sadar Hospital Main Road Begusarasi, Bihar, Bihar, 851101 (903288)",
     "nmc_id": "903288",
     "clean_name": "Sadar Hospital Main Road Begusarasi, Bihar, Bihar",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "Sadaramangala Industrial area , Whitefield main road. Karnataka (904206)",
@@ -9621,7 +9621,7 @@
     "name": "Society and S.N.M District Hospital, , DAULATTAPUR FIROZABAD, Uttar Pradesh, 283203 (701244)",
     "nmc_id": "701244",
     "clean_name": "Society and S.N.M District Hospital, , DAULATTAPUR FIROZABAD, Uttar Pradesh",
-    "ownership": "Private"
+    "ownership": "Govt (State)"
   },
   {
     "name": "Society, , 10-1-673 1 Veernagar Khairatabad, Telangana, 500004 (701193)",
@@ -10665,7 +10665,7 @@
     "name": "Uttar Pradesh , DISTRICT COMBINED HOSPITAL SANJAY Uttar Pradesh, 201002 (903332)",
     "nmc_id": "903332",
     "clean_name": "Uttar Pradesh , DISTRICT COMBINED HOSPITAL SANJAY Uttar Pradesh",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "Uttar Pradesh, 117-Q 40A-41 Sharda Nagar, Kanpur Uttar Pradesh, 208025 (701578)",
@@ -11439,7 +11439,7 @@
     "name": "office, lakhisarai, Bihar-811311, Sadar Hospital, Jamui office Lakhisarai (904544)",
     "nmc_id": "904544",
     "clean_name": "office, lakhisarai, Bihar-811311, Sadar Hospital, Jamui office Lakhisarai",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "padmanabhapuram ,Tamil Nadu, Nagercoil trivandrum , Tamil Nadu-629175 (901713)",
@@ -11487,7 +11487,7 @@
     "name": "road Madhubani , Bihar-847211, At- Sadar Hospital Madhubani (904321)",
     "nmc_id": "904321",
     "clean_name": "road Madhubani , Bihar-847211, At- Sadar Hospital Madhubani",
-    "ownership": "DNB"
+    "ownership": "Govt (State)"
   },
   {
     "name": "road Nampally Hyderabad Telangana, Telangana, 500001 (701165)",

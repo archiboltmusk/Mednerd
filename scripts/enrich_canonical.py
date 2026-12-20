@@ -120,7 +120,7 @@ _CENTRAL_RE = re.compile(
     r"Vardhman Mahavir|Safdarjung|ABVIMS|RML Hospital|Ram Manohar Lohia|"
     r"Lady Hardinge|Maulana Azad|\bUCMS\b|University College of Medical Sciences|"
     r"Regional Institute of Medical Sciences|RIMS Imphal|NEIGRIHMS|"
-    r"Chittaranjan National Cancer|Central Institute of Psychiatry|"
+    r"Chittaranjan National Cancer|Central Institute of Psychiatry|Tata Memorial|Homi Bhabha Cancer|Bhopal Memorial|"
     r"All India Institute of Hygiene|National Institute of Tuberculosis|"
     r"Sree Chitra Tirunal)\b",
     re.IGNORECASE,
@@ -197,6 +197,8 @@ def classify_ownership(name: str, quota: str = "", extra_blob: str = "") -> str:
         return "Central / INI"
     if q in ("Deemed", "Deemed (Minority)", "NRI") or _DEEMED_RE.search(q):
         return "Deemed"
+    if re.search(r"\b(Civil Hospital|District(?:\s+Combined|\s+Headquarter|\s+Women|\s+Male)?\s+Hospital|Sadar Hospital|Divisional District|District Headquarter)\b", blob, re.I):
+        return "Govt (State)"
     if _PRIVATE_RE.search(blob):
         return "Private"
     if _GOVT_RE.search(blob):
