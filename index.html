@@ -100,6 +100,11 @@
 
     <!-- Navigation Tabs -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-100 flex items-center gap-1 overflow-x-auto scrollbar-thin">
+      <button type="button" data-tab="chances" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+        <span>My Chances</span>
+        <span class="ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">NEW</span>
+      </button>
       <button type="button" data-tab="explorer" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
         <i data-lucide="search" class="w-4 h-4"></i>
         <span>Seat Explorer</span>
@@ -180,6 +185,150 @@
         <div class="text-xs font-medium text-slate-500">Shortlisted Choices</div>
         <div id="kpiChoiceCount" class="mt-1 text-2xl font-bold text-indigo-600 tabular-nums">0</div>
         <div class="mt-1 text-[11px] text-slate-500">Ready for MCC / State choice locking</div>
+      </div>
+    </section>
+
+    <!-- TAB 0: MY CHANCES (ONE-SCREEN VERDICT ACROSS ALL LIVE R2 + R3 VACANCIES) -->
+    <section id="tab-chances" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">What Can I Get? — Live 2026 Verdict</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Instant Safe / Target / Reach breakdown across all <strong>10,590 verified MCC Round 2 closing ranks</strong> + live <strong>2026 Round 3 Clear Vacancies</strong>. Zero estimated multipliers.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="chancesBuildListBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">Auto-Build Choice List</button>
+            <button id="chancesSharePngBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Share Card (PNG)</button>
+            <button id="chancesCopyLinkBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">Copy Link</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
+          <div>
+            <label for="chancesAirInput" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Your AIR</label>
+            <input id="chancesAirInput" type="number" min="1" max="250000" value="50000" class="w-full px-3 py-2 text-sm font-bold text-indigo-700 rounded-lg border border-slate-300 tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="chancesCatSelect" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Category</label>
+            <select id="chancesCatSelect" class="w-full px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="UR/OPEN" selected>UR / OPEN (non-EWS)</option>
+              <option value="EWS">EWS</option>
+              <option value="OBC">OBC</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+              <option value="UR/OPEN PwD">UR / OPEN PwD</option>
+              <option value="OBC PwD">OBC PwD</option>
+              <option value="SC PwD">SC PwD</option>
+              <option value="ST PwD">ST PwD</option>
+            </select>
+          </div>
+          <div>
+            <label for="chancesQuotaSelect" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Quota / Budget Scope</label>
+            <select id="chancesQuotaSelect" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL" selected>All Quotas</option>
+              <option value="LOW_FEE">AIQ + DNB (Low Fee)</option>
+              <option value="AIQ">AIQ Only</option>
+              <option value="DNB">DNB Only</option>
+              <option value="DU_IPU">DU / IP University</option>
+              <option value="Deemed">Deemed Only</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2 flex flex-col justify-end gap-1.5">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="chancesIncludeAllCheck" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+              <span>Include unlabelled <code class="bg-slate-100 px-1 rounded">All</code>-category MCC rows</span>
+            </label>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" onclick="setChancesPreset(5000,'UR/OPEN')" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600">5k UR</button>
+              <button type="button" onclick="setChancesPreset(15000,'UR/OPEN')" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600">15k UR</button>
+              <button type="button" onclick="setChancesPreset(30000,'UR/OPEN')" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600">30k UR</button>
+              <button type="button" onclick="setChancesPreset(50000,'UR/OPEN')" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-indigo-50 text-indigo-700 border border-indigo-200">50k UR non-EWS</button>
+              <button type="button" onclick="setChancesPreset(50000,'OBC')" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600">50k OBC</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Safe Seats</div>
+          <div id="chancesSafeCount" class="mt-1 text-2xl font-extrabold text-emerald-800 tabular-nums">—</div>
+          <div class="text-[11px] text-emerald-700 mt-0.5">AIR ≤ 90% of R2 closing rank</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wide text-amber-700">Target / Borderline</div>
+          <div id="chancesTargetCount" class="mt-1 text-2xl font-extrabold text-amber-800 tabular-nums">—</div>
+          <div class="text-[11px] text-amber-700 mt-0.5">90%–112% of R2 closing rank</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wide text-rose-700">Reach (R3 Hope)</div>
+          <div id="chancesReachCount" class="mt-1 text-2xl font-extrabold text-rose-800 tabular-nums">—</div>
+          <div class="text-[11px] text-rose-700 mt-0.5">112%–125% of R2 closing rank</div>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-700">2026 R3 Clear Vac</div>
+          <div id="chancesVacSeats" class="mt-1 text-2xl font-extrabold text-indigo-800 tabular-nums">—</div>
+          <div class="text-[11px] text-indigo-700 mt-0.5">Live seats in Safe/Target branches</div>
+        </div>
+      </div>
+
+      <div id="chancesAdvisorBox" class="bg-white rounded-xl border border-indigo-200 p-4 shadow-sm text-xs sm:text-sm text-slate-700">
+        Loading live 2026 MCC data to compute your rank verdict...
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Branch Odds Leaderboard</h3>
+              <p class="text-[11px] text-slate-500">Click any specialty to inspect exact colleges →</p>
+            </div>
+            <span id="chancesBranchMeta" class="text-[11px] font-semibold text-slate-500"></span>
+          </div>
+          <div class="overflow-x-auto max-h-[520px] overflow-y-auto scrollbar-thin">
+            <table class="min-w-full divide-y divide-slate-100 text-xs">
+              <thead class="bg-slate-50 sticky top-0 text-[10px] uppercase font-semibold text-slate-500">
+                <tr>
+                  <th class="px-3 py-2 text-left">Specialty</th>
+                  <th class="px-2 py-2 text-right text-emerald-700">Safe</th>
+                  <th class="px-2 py-2 text-right text-amber-700">Target</th>
+                  <th class="px-2 py-2 text-right text-rose-700">Reach</th>
+                  <th class="px-2 py-2 text-right">Best Close</th>
+                  <th class="px-3 py-2 text-right text-indigo-700">R3 Vac</th>
+                </tr>
+              </thead>
+              <tbody id="chancesBranchBody" class="divide-y divide-slate-100 tabular-nums">
+                <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Loading branches...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <h3 id="chancesCollegesTitle" class="text-sm font-bold text-slate-900">Colleges for Selected Branch</h3>
+              <p class="text-[11px] text-slate-500">Sorted by closeness to your AIR • Click any college for full IMDb-style profile</p>
+            </div>
+            <span id="chancesCollegesMeta" class="text-[11px] font-semibold text-indigo-700"></span>
+          </div>
+          <div class="overflow-x-auto max-h-[520px] overflow-y-auto scrollbar-thin">
+            <table class="min-w-full divide-y divide-slate-100 text-xs">
+              <thead class="bg-slate-50 sticky top-0 text-[10px] uppercase font-semibold text-slate-500">
+                <tr>
+                  <th class="px-3 py-2 text-left">Institute</th>
+                  <th class="px-2 py-2 text-left">Quota</th>
+                  <th class="px-2 py-2 text-right">Close AIR</th>
+                  <th class="px-2 py-2 text-center">Odds</th>
+                  <th class="px-3 py-2 text-right">R3 Vac</th>
+                </tr>
+              </thead>
+              <tbody id="chancesCollegesBody" class="divide-y divide-slate-100 tabular-nums">
+                <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Select a branch on the left.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1514,6 +1663,7 @@
       if (tabName === 'eligibility') renderEligibility();
       if (tabName === 'reality') renderReality();
       if (tabName === 'rules') renderRules();
+      if (tabName === 'chances') loadAndRenderChances();
       if (tabName === 'live') loadAndRenderLiveCutoffs();
     }
 
@@ -2371,9 +2521,345 @@
       });
     });
 
-    if (window.location.hash === '#live') {
-      document.addEventListener('DOMContentLoaded', () => setTimeout(() => switchTab('live'), 60));
+    // --- My Chances (One-Screen Live Verdict + Branch Odds + R3 Vacancies) ---
+    const chancesState = {
+      loaded: false, loading: false,
+      cr: [], vac: [], vacByBranch: {}, vacByInstBranch: {},
+      selectedBranch: null, branchList: [], currentMatches: [], currentAir: 50000, currentCat: 'UR/OPEN'
+    };
+
+    function normBranchKey(s) {
+      return String(s || '').toLowerCase().replace(/\(nbems(?:-diploma)?\)/g, 'dnb').replace(/[^a-z0-9]+/g, ' ').trim();
     }
+
+    function setChancesPreset(air, cat) {
+      const aEl = document.getElementById('chancesAirInput');
+      const cEl = document.getElementById('chancesCatSelect');
+      if (aEl) aEl.value = String(air);
+      if (cEl) cEl.value = cat;
+      state.userRank = air;
+      const topAir = document.getElementById('rankInput');
+      if (topAir) topAir.value = String(air);
+      try { localStorage.setItem('mednerd_user_air', String(air)); } catch (_) {}
+      renderChancesVerdict();
+    }
+
+    async function loadAndRenderChances() {
+      if (chancesState.loaded) { renderChancesVerdict(); return; }
+      if (chancesState.loading) return;
+      chancesState.loading = true;
+      try {
+        const [crRes, vacRes] = await Promise.all([
+          fetch('./data/live/2026/closing_ranks.json'),
+          fetch('./data/live/2026/vacancies.json').catch(() => null)
+        ]);
+        if (!crRes.ok) throw new Error('HTTP ' + crRes.status);
+        const crJson = await crRes.json();
+        chancesState.cr = (Array.isArray(crJson.records) ? crJson.records : []).map(r => ({
+          ...r,
+          course: cleanCourseDisplay(r.course)
+        }));
+        if (vacRes && vacRes.ok) {
+          const vacJson = await vacRes.json();
+          const vacArr = Array.isArray(vacJson.records) ? vacJson.records : [];
+          chancesState.vac = vacArr.filter(v => String(v.year || '2026') === '2026' && v.vacancy_type === 'Clear Vacancy');
+          const byB = {};
+          const byIB = {};
+          chancesState.vac.forEach(v => {
+            const bk = normBranchKey(v.branch);
+            const ik = normBranchKey(String(v.institute || '').slice(0, 32));
+            const seats = Number(v.total_seats || 0);
+            byB[bk] = (byB[bk] || 0) + seats;
+            const k = `${ik}||${bk}`;
+            byIB[k] = (byIB[k] || 0) + seats;
+          });
+          chancesState.vacByBranch = byB;
+          chancesState.vacByInstBranch = byIB;
+        }
+        chancesState.loaded = true;
+
+        ['chancesAirInput', 'chancesCatSelect', 'chancesQuotaSelect', 'chancesIncludeAllCheck'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener(el.tagName === 'INPUT' && el.type === 'number' ? 'input' : 'change', () => {
+            if (id === 'chancesAirInput') {
+              const v = Number(el.value || 0);
+              if (v > 0) {
+                state.userRank = v;
+                const topAir = document.getElementById('rankInput');
+                if (topAir) topAir.value = String(v);
+                try { localStorage.setItem('mednerd_user_air', String(v)); } catch (_) {}
+              }
+            }
+            renderChancesVerdict();
+          });
+        });
+
+        const buildBtn = document.getElementById('chancesBuildListBtn');
+        if (buildBtn) buildBtn.addEventListener('click', autoBuildChancesChoiceList);
+        const pngBtn = document.getElementById('chancesSharePngBtn');
+        if (pngBtn) pngBtn.addEventListener('click', downloadChancesShareCard);
+        const linkBtn = document.getElementById('chancesCopyLinkBtn');
+        if (linkBtn) linkBtn.addEventListener('click', async () => {
+          const u = new URL(window.location.href);
+          u.searchParams.set('air', String(chancesState.currentAir));
+          u.searchParams.set('cat', chancesState.currentCat);
+          u.hash = 'chances';
+          try { await navigator.clipboard.writeText(u.toString()); showToast('Copied shareable verdict link!'); }
+          catch (_) { showToast('Copy URL from your address bar.'); }
+        });
+
+        renderChancesVerdict();
+      } catch (err) {
+        const box = document.getElementById('chancesAdvisorBox');
+        if (box) box.innerHTML = `<span class="text-rose-600 font-semibold">Could not load live 2026 data (${escapeHtmlLive(err.message)}).</span>`;
+      } finally {
+        chancesState.loading = false;
+      }
+    }
+
+    function lookupVacForBranch(branch) {
+      const bk = normBranchKey(branch);
+      if (chancesState.vacByBranch[bk]) return chancesState.vacByBranch[bk];
+      let sum = 0;
+      const tokens = bk.split(' ').filter(t => t.length >= 4 && !['general', 'medicine', 'nbems', 'diploma'].includes(t));
+      if (!tokens.length) return 0;
+      for (const [k, v] of Object.entries(chancesState.vacByBranch)) {
+        if (k.includes(bk) || bk.includes(k)) sum += v;
+      }
+      return sum;
+    }
+
+    function lookupVacForInstBranch(inst, branch) {
+      const bk = normBranchKey(branch);
+      const ik = normBranchKey(String(inst || '').slice(0, 32));
+      const direct = chancesState.vacByInstBranch[`${ik}||${bk}`];
+      if (direct) return direct;
+      const shortIk = ik.split(' ').slice(0, 2).join(' ');
+      if (shortIk.length < 6) return 0;
+      for (const [k, v] of Object.entries(chancesState.vacByInstBranch)) {
+        const [ki, kb] = k.split('||');
+        if (ki.includes(shortIk) && (kb === bk || kb.includes(bk) || bk.includes(kb))) return v;
+      }
+      return 0;
+    }
+
+    function renderChancesVerdict() {
+      const air = Math.max(1, Number(document.getElementById('chancesAirInput')?.value || state.userRank || 50000));
+      const cat = document.getElementById('chancesCatSelect')?.value || 'UR/OPEN';
+      const quotaScope = document.getElementById('chancesQuotaSelect')?.value || 'ALL';
+      const includeAll = document.getElementById('chancesIncludeAllCheck')?.checked !== false;
+      chancesState.currentAir = air;
+      chancesState.currentCat = cat;
+
+      const filtered = chancesState.cr.filter(r => {
+        const rc = String(r.category || '');
+        const catMatch = rc === cat || (includeAll && rc === 'All' && !cat.includes('PwD'));
+        if (!catMatch) return false;
+        const rq = String(r.quota || '');
+        if (quotaScope === 'LOW_FEE' && !(rq === 'AIQ' || rq === 'DNB')) return false;
+        if (quotaScope === 'AIQ' && rq !== 'AIQ') return false;
+        if (quotaScope === 'DNB' && rq !== 'DNB') return false;
+        if (quotaScope === 'DU_IPU' && !(rq === 'DU' || rq.includes('IP'))) return false;
+        if (quotaScope === 'Deemed' && rq !== 'Deemed') return false;
+        return true;
+      });
+
+      const branchMap = new Map();
+      let safeTotal = 0, targetTotal = 0, reachTotal = 0;
+      const matches = [];
+
+      filtered.forEach(r => {
+        const close = Number(r.closing_rank || 0);
+        if (!close) return;
+        let odds = null;
+        if (air <= close * 0.90) { odds = 'Safe'; safeTotal++; }
+        else if (air <= close * 1.12) { odds = 'Target'; targetTotal++; }
+        else if (air <= close * 1.25) { odds = 'Reach'; reachTotal++; }
+        if (!odds) return;
+        const m = { ...r, odds, dist: Math.abs(close - air) };
+        matches.push(m);
+        if (!branchMap.has(r.course)) branchMap.set(r.course, { branch: r.course, safe: 0, target: 0, reach: 0, bestClose: close, rows: [] });
+        const b = branchMap.get(r.course);
+        if (odds === 'Safe') b.safe++;
+        else if (odds === 'Target') b.target++;
+        else b.reach++;
+        if (close > b.bestClose) b.bestClose = close;
+        b.rows.push(m);
+      });
+
+      chancesState.currentMatches = matches;
+      const branches = [...branchMap.values()].map(b => ({
+        ...b,
+        vac: lookupVacForBranch(b.branch),
+        score: b.safe * 3 + b.target * 2 + b.reach
+      })).sort((a, b) => b.score - a.score || b.bestClose - a.bestClose);
+      chancesState.branchList = branches;
+
+      const totalVac = branches.filter(b => b.safe > 0 || b.target > 0).reduce((a, b) => a + b.vac, 0);
+      document.getElementById('chancesSafeCount').textContent = safeTotal.toLocaleString('en-IN');
+      document.getElementById('chancesTargetCount').textContent = targetTotal.toLocaleString('en-IN');
+      document.getElementById('chancesReachCount').textContent = reachTotal.toLocaleString('en-IN');
+      document.getElementById('chancesVacSeats').textContent = totalVac.toLocaleString('en-IN');
+      document.getElementById('chancesBranchMeta').textContent = `${branches.length} specialties open`;
+
+      const advisor = document.getElementById('chancesAdvisorBox');
+      if (advisor) {
+        const topSafe = branches.filter(b => b.safe > 0).slice(0, 4).map(b => b.branch);
+        const topTarget = branches.filter(b => b.safe === 0 && b.target > 0).slice(0, 3).map(b => b.branch);
+        if (!branches.length) {
+          advisor.innerHTML = `<strong>No verified Round 2 rows match AIR ${air.toLocaleString('en-IN')} (${escapeHtmlLive(cat)}, ${escapeHtmlLive(quotaScope)}).</strong> Try turning on "Include unlabelled <code>All</code> rows", switching Quota Scope to <strong>All Quotas</strong>, or checking State Quota / Deemed counselling.`;
+        } else {
+          const clinicalHint = air > 35000 && cat === 'UR/OPEN' && quotaScope !== 'Deemed'
+            ? ' For clinical MD/MS via AIQ, UR (non-EWS) competition is tight above 35k — check <strong>Pathology, Anaesthesiology, DNB Diploma, State Quota, or Deemed</strong> options below.'
+            : ' Click any specialty below to inspect exact colleges, R2 closing AIR, and live 2026 R3 Clear Vacancy seats.';
+          advisor.innerHTML = `<strong>Verdict at AIR ${air.toLocaleString('en-IN')} · ${escapeHtmlLive(cat)}${cat === 'UR/OPEN' ? ' (non-EWS)' : ''}:</strong> You have <strong>${safeTotal.toLocaleString('en-IN')} Safe</strong>, <strong>${targetTotal.toLocaleString('en-IN')} Target</strong>, and <strong>${reachTotal.toLocaleString('en-IN')} Reach</strong> verified Round 2 options across <strong>${branches.length} specialties</strong>.`
+            + (topSafe.length ? ` <span class="text-emerald-800 font-semibold">Strongest Safe lanes:</span> ${escapeHtmlLive(topSafe.join(', '))}.` : '')
+            + (topTarget.length ? ` <span class="text-amber-800 font-semibold">Borderline Target lanes:</span> ${escapeHtmlLive(topTarget.join(', '))}.` : '')
+            + clinicalHint;
+        }
+      }
+
+      const bBody = document.getElementById('chancesBranchBody');
+      if (!branches.length) {
+        bBody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No matching branches found.</td></tr>';
+        document.getElementById('chancesCollegesBody').innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">—</td></tr>';
+        return;
+      }
+
+      if (!chancesState.selectedBranch || !branchMap.has(chancesState.selectedBranch)) {
+        chancesState.selectedBranch = branches[0].branch;
+      }
+
+      bBody.innerHTML = branches.map(b => {
+        const active = b.branch === chancesState.selectedBranch;
+        return `<tr data-chance-branch="${escapeHtmlLive(b.branch)}" class="cursor-pointer transition ${active ? 'bg-indigo-50/90 font-semibold' : 'hover:bg-slate-50'}">
+          <td class="px-3 py-2 text-slate-900">${escapeHtmlLive(b.branch)}</td>
+          <td class="px-2 py-2 text-right font-semibold text-emerald-700">${b.safe || '—'}</td>
+          <td class="px-2 py-2 text-right font-semibold text-amber-700">${b.target || '—'}</td>
+          <td class="px-2 py-2 text-right font-semibold text-rose-700">${b.reach || '—'}</td>
+          <td class="px-2 py-2 text-right font-mono text-slate-700">${Number(b.bestClose).toLocaleString('en-IN')}</td>
+          <td class="px-3 py-2 text-right font-mono text-indigo-700">${b.vac ? b.vac.toLocaleString('en-IN') : '—'}</td>
+        </tr>`;
+      }).join('');
+      bBody.querySelectorAll('tr[data-chance-branch]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          chancesState.selectedBranch = tr.dataset.chanceBranch;
+          renderChancesVerdict();
+        });
+      });
+
+      const chosen = branchMap.get(chancesState.selectedBranch);
+      document.getElementById('chancesCollegesTitle').textContent = chosen ? chosen.branch : 'Colleges';
+      const sortedRows = chosen ? [...chosen.rows].sort((a, b) => a.dist - b.dist) : [];
+      document.getElementById('chancesCollegesMeta').textContent = `${sortedRows.length} matches`;
+      document.getElementById('chancesCollegesBody').innerHTML = sortedRows.slice(0, 120).map(r => {
+        const cls = r.odds === 'Safe' ? 'bg-emerald-100 text-emerald-800' : (r.odds === 'Target' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700');
+        const vac = lookupVacForInstBranch(r.institute, r.course);
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-medium text-slate-900"><a href="./college.html?q=${encodeURIComponent(r.institute || '')}&id=${encodeURIComponent(r.nmc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(r.institute)}</a></td>
+          <td class="px-2 py-2"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtmlLive(r.quota)}</span></td>
+          <td class="px-2 py-2 text-right font-mono font-semibold text-slate-900">${Number(r.closing_rank).toLocaleString('en-IN')}</td>
+          <td class="px-2 py-2 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${cls}">${r.odds}</span></td>
+          <td class="px-3 py-2 text-right font-mono text-indigo-700">${vac || '—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function autoBuildChancesChoiceList() {
+      const air = chancesState.currentAir;
+      const cat = chancesState.currentCat;
+      const pool = chancesState.currentMatches;
+      if (!pool.length) { showToast('No matching live options to build a list from.'); return; }
+      const reach = pool.filter(r => r.odds === 'Reach').sort((a, b) => a.dist - b.dist).slice(0, 5);
+      const target = pool.filter(r => r.odds === 'Target').sort((a, b) => a.dist - b.dist).slice(0, 10);
+      const safe = pool.filter(r => r.odds === 'Safe').sort((a, b) => a.dist - b.dist).slice(0, 10);
+      const picks = [...reach, ...target, ...safe];
+      const listName = `AIR ${air.toLocaleString('en-IN')} (${cat})`;
+      const ids = [];
+      picks.forEach((r, idx) => {
+        const sid = `live-${normBranchKey(r.institute).slice(0, 20)}-${normBranchKey(r.course).slice(0, 16)}-${idx}`;
+        if (!state.seats.some(s => s.id === sid)) {
+          state.seats.push({
+            id: sid, college: r.institute, city: '', state: r.quota, branch: r.course,
+            degree: r.course.toUpperCase().includes('DNB') ? 'DNB' : 'MD/MS',
+            quota: r.quota, seats: r.allotments || 1, seatIncrease: 0,
+            closingR1: null, closingR2: r.closing_rank, closingR3: null, closing2025: null,
+            closingAIR: r.closing_rank, annualFee: 0, stipendY1: 0, stipendY2: 0, stipendY3: 0,
+            bondYears: 0, bondPenalty: 0, seatLeavingPenalty: 0, inServiceEligible: false,
+            sourceNote: `Live 2026 R2 (${r.category})`
+          });
+        }
+        ids.push(sid);
+      });
+      state.choiceLists[listName] = ids;
+      state.activeListName = listName;
+      saveChoices();
+      renderAll();
+      switchTab('choices');
+      showToast(`Built "${listName}" with ${ids.length} live choices!`);
+    }
+
+    function downloadChancesShareCard() {
+      const air = chancesState.currentAir;
+      const cat = chancesState.currentCat;
+      const top = chancesState.branchList.slice(0, 6);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200; canvas.height = 675;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 1200, 675);
+      ctx.fillStyle = '#4f46e5'; ctx.fillRect(0, 0, 14, 675);
+      ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.roundRect(64, 48, 280, 38, 19); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 17px system-ui, -apple-system, sans-serif';
+      ctx.fillText('MEDNERD MY CHANCES 2026', 82, 73);
+      ctx.font = 'bold 42px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`AIR ${air.toLocaleString('en-IN')}  •  ${cat}`, 64, 140);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '21px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`${document.getElementById('chancesSafeCount').textContent} Safe  •  ${document.getElementById('chancesTargetCount').textContent} Target  •  ${document.getElementById('chancesReachCount').textContent} Reach`, 64, 178);
+      let y = 222;
+      top.forEach((b, i) => {
+        ctx.fillStyle = i % 2 === 0 ? '#1e293b' : '#172033';
+        ctx.beginPath(); ctx.roundRect(64, y, 1072, 58, 12); ctx.fill();
+        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 21px system-ui, -apple-system, sans-serif';
+        ctx.fillText(String(b.branch).slice(0, 44), 88, y + 36);
+        ctx.fillStyle = '#34d399'; ctx.font = 'bold 19px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${b.safe} Safe  |  ${b.target} Target  |  ${b.reach} Reach`, 1110, y + 36);
+        ctx.textAlign = 'left';
+        y += 66;
+      });
+      ctx.fillStyle = '#818cf8'; ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
+      ctx.fillText('archiboltmusk.github.io/Mednerd#chances', 64, 636);
+      ctx.fillStyle = '#64748b'; ctx.font = '18px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'right'; ctx.fillText('Verified MCC Round 2 Data • Zero Multipliers', 1136, 636);
+      const a = document.createElement('a');
+      a.download = `mednerd-chances-air-${air}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('Downloaded My Chances card!');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const sp = new URLSearchParams(window.location.search);
+      const qAir = Number(sp.get('air') || 0);
+      const qCat = sp.get('cat') || '';
+      if (qAir > 0) {
+        const aEl = document.getElementById('chancesAirInput');
+        if (aEl) aEl.value = String(qAir);
+        state.userRank = qAir;
+        const topAir = document.getElementById('rankInput');
+        if (topAir) topAir.value = String(qAir);
+      }
+      if (qCat) {
+        const cEl = document.getElementById('chancesCatSelect');
+        if (cEl && [...cEl.options].some(o => o.value === qCat)) cEl.value = qCat;
+      }
+      if (window.location.hash === '#live') {
+        setTimeout(() => switchTab('live'), 60);
+      } else {
+        setTimeout(() => switchTab('chances'), 60);
+      }
+    });
   </script>
 </body>
 </html>

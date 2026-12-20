@@ -415,7 +415,11 @@ def extract_fast_text_rows(doc, round_label: str, source_file: str, rank_min: in
 
             raw_inst = clean_institute(raw_inst)
             course_clean = normalize_course(course_raw)
-            if len(raw_inst) < 5 or "quota" in course_clean.lower() or re.match(r"^\(NBEMS\)\s*(?:Open|OBC|EWS|SC|ST|UR|GN|General\s+Category)\b", course_clean, re.I):
+            if (
+                len(raw_inst) < 5
+                or "quota" in course_clean.lower()
+                or re.search(r"(?:\b(?:SC|ST|OBC|EWS|UR|OPEN|PWD)\s+(?:SC|ST|OBC|EWS|UR|OPEN|PWD)\b|\(NBEMS\)\s*(?:Not|Open|OBC|EWS|SC|ST|UR|GN|General\s+Category)\b|^(?:M\.D\.|M\.S\.|DNB)\s*(?:SC|ST|OBC|EWS|UR|OPEN|All|Not)\b)", course_clean, re.I)
+            ):
                 continue
             cats = cat_pat.findall(tail) if tail else []
             alloted_cat = normalize_category(cats[0]) if cats else "All"
