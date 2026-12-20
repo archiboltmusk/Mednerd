@@ -171,27 +171,63 @@ def extract_round_from_text(text: str, fallback: str) -> str:
     return fallback
 
 
+def _group_words_by_axis(items: List[Tuple[float, float, str]], row_tol: float = 3.0) -> List[str]:
+    """Group (row_coord, col_coord, text) tuples into left-to-right lines."""
+    if not items:
+        return []
+    items.sort(key=lambda t: (round(t[0] / row_tol), t[1]))
+    lines: List[str] = []
+    cur_r: Optional[float] = None
+    cur_tokens: List[str] = []
+    for r, _c, txt in items:
+        if cur_r is None or abs(r - cur_r) <= row_tol:
+            if cur_r is None:
+                cur_r = r
+            cur_tokens.append(txt)
+        else:
+            lines.append(" ".join(cur_tokens))
+            cur_r = r
+            cur_tokens = [txt]
+    if cur_tokens:
+        lines.append(" ".join(cur_tokens))
+    return lines
+
+
 def reconstruct_visual_lines(page, y_tol: float = 3.0) -> List[str]:
-    """Group PyMuPDF word tuples by visual baseline y-coordinate (pure C, ultra fast)."""
+    """
+    Group PyMuPDF word tuples into true visual reading lines (pure C, ultra fast).
+    Handles landscape/90°-rotated MCC allotment tables automatically:
+      1) Checks page.rotation and applies rotation_matrix if non-zero.
+      2) Falls back to pivoting (row=x, col=-y) if text columns were flattened horizontally
+         (e.g. 'Remarks Retained Retained...' or 'option 0 0 0...').
+    """
     words = page.get_text("words") or []
     if not words:
         return []
-    words.sort(key=lambda w: (round(w[1] / y_tol), w[0]))
-    lines: List[str] = []
-    cur_y: Optional[float] = None
-    cur_tokens: List[str] = []
-    for w in words:
-        y = w[1]
-        if cur_y is None or abs(y - cur_y) <= y_tol:
-            if cur_y is None:
-                cur_y = y
-            cur_tokens.append(w[4])
-        else:
-            lines.append(" ".join(cur_tokens))
-            cur_y = y
-            cur_tokens = [w[4]]
-    if cur_tokens:
-        lines.append(" ".join(cur_tokens))
+
+    rot = getattr(page, "rotation", 0) or 0
+    if rot and pymupdf is not None:
+        try:
+            rmat = page.rotation_matrix
+            transformed = []
+            for w in words:
+                pt = pymupdf.Point(w[0], w[1]) * rmat
+                transformed.append((pt.y, pt.x, w[4]))
+            return _group_words_by_axis(transformed, y_tol)
+        except Exception:
+            pass
+
+    lines = _group_words_by_axis([(w[1], w[0], w[4]) for w in words], y_tol)
+    # Detect 90°/270° rotated content stream where page.rotation reports 0
+    probe = " ".join(lines[:15]).lower()
+    if (
+        re.search(r"\bremarks\s+retained\s+retained\b", probe)
+        or re.search(r"\boption\s+0\s+0\s+0\b", probe)
+        or re.search(r"\bgeneral\s+general\s+general\b", probe)
+        or re.search(r"\bopen\s+open\s+open\b", probe)
+    ):
+        # Pivot: x0 is the row coordinate, -y0 reads left-to-right (SNo -> Rank -> ... -> Remarks)
+        return _group_words_by_axis([(w[0], -w[1], w[4]) for w in words], y_tol)
     return lines
 
 
@@ -328,7 +364,8 @@ def parse_pdf(pdf_path: Path, cfg: Dict, master_names: List[str], master_map: Di
         if sp is not None:
             vlines = reconstruct_visual_lines(sp)
             joined_v = " | ".join(re.sub(r"\s+", " ", ln).strip() for ln in vlines[:18] if ln.strip())
-            sample_text = (joined_v or re.sub(r"\s+", " ", sp.get_text("text") or "").strip())[:1600]
+            rot_tag = f"[rot={getattr(sp, 'rotation', 0)}] "
+            sample_text = (rot_tag + (joined_v or re.sub(r"\s+", " ", sp.get_text("text") or "").strip()))[:1600]
         if page_count > 0:
             p0_text = re.sub(r"\s+", " ", doc[0].get_text("text") or "").strip()[:800]
             if NON_PG_CONTENT_PAT.search(p0_text) or NON_PG_CONTENT_PAT.search(sample_text):
