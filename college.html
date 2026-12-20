@@ -305,7 +305,9 @@
 
       const badges = [];
       if (queryId || (profile && profile.id)) badges.push(`<span class="pill id">ID: ${esc(queryId || profile.id)}</span>`);
-      if (profile) badges.push(`<span class="pill type">${esc(profile.type)}</span>`);
+      const liveOwn = (crRows && crRows.find(r => r.ownership && r.ownership !== "Unknown") || {}).ownership;
+      if (profile && profile.type) badges.push(`<span class="pill type">${esc(profile.type)}</span>`);
+      else if (liveOwn) badges.push(`<span class="pill type">${esc(liveOwn)}</span>`);
       if (queryAir > 0) badges.push(`<span class="pill id">AIR ${queryAir.toLocaleString('en-IN')} • ${esc(queryCat)}</span>`);
       if (metaData && metaData.updated_utc) {
         const ageHrs = (Date.now() - new Date(metaData.updated_utc).getTime()) / 36e5;

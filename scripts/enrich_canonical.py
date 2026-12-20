@@ -3,17 +3,14 @@
 Hybrid ₹0 design:
   1. Deterministic exact map for all known MCC/NBEMS branch strings (never guesses bare fragments).
   2. Rule-based college name cleaner & ownership classifier backed by verified MCC/vacancies signals.
-  3. Optional cached AI enrichment (only when GEMINI_API_KEY is set in env) that runs ONLY on
-     unseen raw strings not yet cached in `data/master/alias_cache.json`.
+  3. Strictly ₹0 rule/alias cache (`data/master/alias_cache.json`) with zero paid API dependencies.
      Low-confidence (<0.85) or unresolved items stay `Unknown` and are logged to
      `data/quarantine/review_names.json` for audit.
 """
 from __future__ import annotations
 
 import json
-import os
 import re
-import urllib.request
 from collections import Counter
 from pathlib import Path
 
@@ -225,31 +222,6 @@ def save_cache(cache: dict) -> None:
     CACHE_PATH.write_text(json.dumps(cache, indent=2, ensure_ascii=False, sort_keys=True), encoding="utf-8")
 
 
-def _ai_enrich_batch(names: list[str]) -> dict[str, dict]:
-    """Optional free-tier Gemini call ONLY for unseen raw strings when GEMINI_API_KEY is set."""
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key or not names:
-        return {}
-    prompt = (
-        "Normalize these raw Indian medical college names from MCC NEET-PG PDFs. "
-        "For each exact input string, return a JSON object mapping the exact input string to "
-        '{"clean_name": string, "ownership": one of ["Govt (State)","Central / INI","ESIC","Railway","Armed Forces","Deemed","Private","DNB","Unknown"], "confidence": number 0..1}. '
-        "If unsure of ownership, use \"Unknown\" and lower confidence. Return JSON only.\n\n"
-        + json.dumps(names, ensure_ascii=False)
-    )
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
-    payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}}).encode("utf-8")
-    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-        txt = body["candidates"][0]["content"]["parts"][0]["text"]
-        parsed = json.loads(txt)
-        return parsed if isinstance(parsed, dict) else {}
-    except Exception:
-        return {}
-
-
 def main() -> int:
     cache = load_cache()
     aliases: dict[str, dict] = cache.setdefault("aliases", {})
@@ -302,21 +274,12 @@ def main() -> int:
             if r.get("ownership") != own:
                 r["ownership"] = own
                 cr_changed += 1
+            if not r.get("year"):
+                r["year"] = "2026"
+                cr_changed += 1
 
             if own == "Unknown" and raw_i and raw_i not in aliases and len(unseen_for_ai) < 40:
                 unseen_for_ai.append(raw_i)
-
-        # Optional AI pass only on unseen Unknown names when GEMINI_API_KEY is set
-        if unseen_for_ai and os.environ.get("GEMINI_API_KEY"):
-            ai_res = _ai_enrich_batch(sorted(set(unseen_for_ai)))
-            for raw_k, val in ai_res.items():
-                if isinstance(val, dict) and val.get("clean_name"):
-                    aliases[raw_k] = {
-                        "clean_name": str(val["clean_name"]).strip(),
-                        "ownership": str(val.get("ownership", "Unknown")).strip(),
-                        "confidence": float(val.get("confidence", 0.0) or 0.0),
-                    }
-            save_cache(cache)
 
         if cr_changed:
             CR_PATH.write_text(json.dumps(cr_data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
