@@ -103,7 +103,7 @@ def draw_footer(d: ImageDraw.ImageDraw, source_note: str, dark: bool = False):
     d.text((PAD, H - 82), "MEDNERD · FREE & OPEN DATA", font=load_font(21, bold=True), fill=fg)
     date_str = datetime.now(timezone.utc).strftime("%d %b %Y")
     d.text((PAD, H - 50), f"{source_note} · Updated {date_str}", font=load_font(18), fill=sub)
-    d.text((W - PAD - 245, H - 72), "Zero Paywall • ₹0", font=load_font(22, bold=True), fill=ACCENT_EMERALD)
+    d.text((W - PAD - 245, H - 72), "Zero Paywall • Free", font=load_font(22, bold=True), fill=ACCENT_EMERALD)
 
 
 def make_specialties_card() -> None:
@@ -142,7 +142,7 @@ def make_specialties_card() -> None:
     bar_x = 460
     bar_max_w = 340
     for c, cnt, best, med in rows:
-        d.text((PAD, y + 6), c[:26], font=load_font(24, bold=True), fill=INK)
+        d.text((PAD, y + 6), c.replace("Obstetrics & Gynaecology", "Obst. & Gynae")[:28], font=load_font(24, bold=True), fill=INK)
         d.text((PAD, y + 36), f"n={cnt} · Best {best:,}", font=load_font(18), fill=MUTED)
         # Background track
         d.rounded_rectangle([bar_x, y + 20, bar_x + bar_max_w, y + 40], radius=10, fill=RULE)
@@ -226,16 +226,16 @@ def make_bond_stipend_card() -> None:
     y = 286
     max_s = max((r[1] for r in chosen), default=1)
     for st, stip, byr, pen in chosen:
-        bond_txt = f"{byr} yr bond" if byr is not None else "Check brochure"
+        sub_txt = (f"{byr} yr bond · {pen.replace(chr(8377), 'Rs. ')}" if byr is not None else "Verify bond terms in state brochure")
         d.text((PAD, y + 8), st[:22], font=load_font(27, bold=True), fill=WHITE)
-        d.text((PAD, y + 42), f"{bond_txt} · {pen[:24]}", font=load_font(18), fill=SLATE_LIGHT)
+        d.text((PAD, y + 42), sub_txt[:38], font=load_font(18), fill=SLATE_LIGHT)
         bar_x = 460
         bar_max_w = 340
         d.rounded_rectangle([bar_x, y + 26, bar_x + bar_max_w, y + 50], radius=12, fill=NAVY_CARD)
         bw = max(24, int(bar_max_w * (stip / max_s)))
         col = ACCENT_EMERALD if (byr is not None and byr <= 1) else ACCENT_ROSE if (byr is not None and byr >= 3) else (129, 140, 248)
         d.rounded_rectangle([bar_x, y + 26, bar_x + bw, y + 50], radius=12, fill=col)
-        d.text((bar_x + bar_max_w + 22, y + 18), f"₹{round(stip/1000)}k/mo", font=load_font(28, bold=True), fill=WHITE)
+        d.text((bar_x + bar_max_w + 22, y + 18), f"Rs. {round(stip/1000)}k/mo", font=load_font(28, bold=True), fill=WHITE)
         d.line([(PAD, y + 88), (W - PAD, y + 88)], fill=NAVY_RULE, width=1)
         y += 108
 
