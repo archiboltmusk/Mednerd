@@ -67,6 +67,46 @@ QUOTA_ALIASES = {
     "state": "State",
 }
 
+COURSE_PREFIX_CANON = [
+    (re.compile(r"^M\.D\.\s*General$", re.I), "M.D. General Medicine"),
+    (re.compile(r"^M\.S\.\s*General$", re.I), "M.S. General Surgery"),
+    (re.compile(r"^M\.S\.\s*Obstetrics(?:\s+and)?$", re.I), "M.S. Obstetrics & Gynaecology"),
+    (re.compile(r"^M\.D\.\s*Community$", re.I), "M.D. Community Medicine"),
+    (re.compile(r"^M\.D\.\s*Dermatology,?$", re.I), "M.D. Dermatology, Venereology & Leprosy"),
+    (re.compile(r"^M\.D\.\s*Emergency$", re.I), "M.D. Emergency Medicine"),
+    (re.compile(r"^M\.D\.\s*Forensic$", re.I), "M.D. Forensic Medicine"),
+    (re.compile(r"^M\.D\.\s*Physical$", re.I), "M.D. Physical Medicine & Rehabilitation"),
+    (re.compile(r"^M\.D\.\s*Respiratory$", re.I), "M.D. Respiratory Medicine"),
+    (re.compile(r"^M\.D\.\s*Radiation$", re.I), "M.D. Radiation Oncology"),
+    (re.compile(r"^M\.D\.\s*Nuclear$", re.I), "M.D. Nuclear Medicine"),
+    (re.compile(r"^M\.D\.\s*Transfusion$", re.I), "M.D. Transfusion Medicine"),
+    (re.compile(r"^M\.D\.\s*Hospital$", re.I), "M.D. Hospital Administration"),
+    (re.compile(r"^M\.D\.\s*Family$", re.I), "M.D. Family Medicine"),
+    (re.compile(r"^M\.D\.\s*Palliative$", re.I), "M.D. Palliative Medicine"),
+    (re.compile(r"^M\.D\.\s*Immuno(?:\s+Haematology)?$", re.I), "M.D. Immuno Haematology & Blood Transfusion"),
+]
+
+
+def normalize_course(raw: str) -> str:
+    c = re.sub(r"\s+", " ", (raw or "")).strip(" ,.-")
+    c = re.sub(r"\s+(?:Reported|Not\s+Reported|Upgraded|Retained|Did\s+not).*$", "", c, flags=re.I).strip(" ,.-")
+    for pat, full in COURSE_PREFIX_CANON:
+        if pat.match(c):
+            return full
+    return c
+
+
+def clean_institute(raw: str) -> str:
+    s = re.sub(r"\s+", " ", (raw or "")).strip(" ,.-")
+    s = re.sub(r"^(?:DNB\s+)?Quota\s+", "", s, flags=re.I).strip(" ,.-")
+    # If an earlier Round 1 block bled in before "Reported All India / DNB Quota / Deemed", keep the rightmost part
+    if re.search(r"\b(?:Reported|Upgraded|Retained|Did\s+not\s+opt)\b", s, re.I):
+        parts = re.split(r"\b(?:All\s+India(?:\s+Quota)?|DNB\s+(?:Post\s+MBBS\s+)?Quota|Deemed(?:/Paid\s+Seats\s+Quota)?|Delhi\s+University\s+Quota|IP\s+University(?:\s+Quota)?)\b", s, flags=re.I)
+        if len(parts) >= 2 and len(parts[-1].strip(" ,.-")) >= 5:
+            s = parts[-1].strip(" ,.-")
+    s = re.sub(r"\s+(?:Reported|Not\s+Reported|Upgraded|Retained)$", "", s, flags=re.I).strip(" ,.-")
+    return s
+
 
 def load_config() -> Dict:
     return yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
@@ -241,21 +281,22 @@ def extract_fast_text_rows(doc, round_label: str, source_file: str, rank_min: in
 
     quota_group = (
         r"(All\s+India(?:\s+Quota)?|AIQ|"
-        r"DNB(?:\s+Post\s+MBBS)?|"
+        r"DNB\s+(?:Post\s+MBBS\s+)?Quota|DNB(?:\s+Post\s+MBBS)?|"
         r"Deemed(?:/Paid\s+Seats\s+Quota|\s+University)?|"
         r"Management(?:/Paid\s+Seats\s+Quota)?|MNG|"
         r"Delhi\s+University(?:\s+Quota)?|DU\s+Quota|DU|"
         r"Banaras\s+Hindu\s+University|BHU|"
         r"Aligarh\s+Muslim\s+University|AMU|"
-        r"IP\s+University|IPU|"
-        r"ESIC(?:\s+Quota)?|AFMS|Armed\s+Forces|"
+        r"IP\s+University(?:\s+Quota)?|IPU|"
+        r"ESIC(?:\s+Quota)?|AFMS|Armed\s+Forces(?:\s+Medical\s+Services)?|"
         r"Open\s+Seat(?:\s+Quota)?|"
         r"Non[- ]Resident\s+Indian(?:\s+Quota)?|NRI(?:\s+Quota)?|"
         r"Internal\s+PG\s+Quota|State\s+Quota|State)"
     )
     course_group = (
-        r"((?:M\.?D\.?|M\.?S\.?|DNB|DIPLOMA)\s*"
-        r"(?:\([^)]+\)|[A-Za-z][A-Za-z0-9 &/\-\.,]{2,65}?))"
+        r"(\(NBEMS\)\s*[A-Za-z][A-Za-z0-9 &/\-\.,]{2,55}?|"
+        r"(?:M\.?D\.?|M\.?S\.?|DIPLOMA)\s*(?:\([^)]+\)|[A-Za-z][A-Za-z0-9 &/\-\.,]{2,65}?)|"
+        r"DNB(?!\s+Quota)\s+(?:\([^)]+\)|[A-Za-z][A-Za-z0-9 &/\-\.,]{2,55}?))"
     )
     # Matches: [SNo] Rank [RollNo] Quota Institute Course [trailing remarks/categories...]
     line_pat = re.compile(
@@ -324,7 +365,9 @@ def extract_fast_text_rows(doc, round_label: str, source_file: str, rank_min: in
                     course_raw = upg_m.group(3).strip()
                     tail = (upg_m.group(4) or "").strip()
 
-            if len(raw_inst) < 5:
+            raw_inst = clean_institute(raw_inst)
+            course_clean = normalize_course(course_raw)
+            if len(raw_inst) < 5 or "quota" in course_clean.lower():
                 continue
             cats = cat_pat.findall(tail) if tail else []
             alloted_cat = cats[0].upper() if cats else "All"
@@ -336,7 +379,7 @@ def extract_fast_text_rows(doc, round_label: str, source_file: str, rank_min: in
                 "quota": canonical_quota(quota_raw),
                 "institute": canon_inst,
                 "nmc_id": nmc_id,
-                "course": re.sub(r"\s+", " ", course_raw).strip(),
+                "course": course_clean,
                 "category": alloted_cat,
                 "source_file": source_file,
                 "tier": "pymupdf_fast_words",
