@@ -101,6 +101,11 @@
         <i data-lucide="calendar-clock" class="w-4 h-4"></i>
         <span>Timeline &amp; Rules</span>
       </button>
+      <button type="button" data-tab="live" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>Live 2026 Cutoffs</span>
+        <span id="liveTabBadge" class="ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">LIVE</span>
+      </button>
     </div>
   </header>
 
@@ -600,6 +605,74 @@
             <h4 class="text-xs font-bold text-slate-800">Reporting Originals Checklist</h4>
             <div id="docChecklist" class="space-y-1.5 text-xs text-slate-700"></div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: LIVE 2026 CUTOFFS -->
+    <section id="tab-live" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Live 2026 MCC Counselling Cutoffs</h2>
+            <span id="liveRecordCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Loading...</span>
+          </div>
+          <p id="liveMetaText" class="text-xs text-slate-500 mt-1">Zero-trust verified pipeline pulling directly from official MCC allotment PDFs via GitHub Actions.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="./data/live/2026/closing_ranks.csv" download class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-700 transition">Download CSV</a>
+          <a href="./data/quarantine/quarantine_report.json" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">Quarantine Log</a>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Search College or Specialty</label>
+          <input id="liveSearchInput" type="text" placeholder="e.g. Maulana Azad, Radio-Diagnosis, Sir Ganga Ram..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Quota</label>
+          <select id="liveQuotaFilter" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">All Quotas</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Category</label>
+          <select id="liveCategoryFilter" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Your AIR (optional)</label>
+          <input id="liveRankInput" type="number" min="1" placeholder="e.g. 4500" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] font-semibold tracking-wide">
+              <tr>
+                <th class="px-3 py-2.5 text-left">Institute</th>
+                <th class="px-3 py-2.5 text-left">Specialty</th>
+                <th class="px-3 py-2.5 text-left">Quota</th>
+                <th class="px-3 py-2.5 text-left">Cat</th>
+                <th class="px-3 py-2.5 text-left">Rnd</th>
+                <th class="px-3 py-2.5 text-right">Open AIR</th>
+                <th class="px-3 py-2.5 text-right">Close AIR</th>
+                <th class="px-3 py-2.5 text-right">Seats</th>
+                <th class="px-3 py-2.5 text-center">Fit</th>
+              </tr>
+            </thead>
+            <tbody id="liveCutoffsBody" class="divide-y divide-slate-100 bg-white">
+              <tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">Click filters or wait for live 2026 data to load...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+          <span id="liveShowingText" class="text-xs text-slate-600">0 rows shown</span>
+          <button id="liveLoadMoreBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Show 150 more</button>
         </div>
       </div>
     </section>
@@ -1310,6 +1383,7 @@
       if (tabName === 'eligibility') renderEligibility();
       if (tabName === 'reality') renderReality();
       if (tabName === 'rules') renderRules();
+      if (tabName === 'live') loadAndRenderLiveCutoffs();
     }
 
     function renderAll() {
@@ -1634,6 +1708,139 @@
       switchTab('explorer');
       renderAll();
     });
+
+    // --- Live 2026 MCC Cutoffs Loader ---
+    const liveState = { loaded: false, loading: false, records: [], filtered: [], limit: 150, updatedUtc: null, quarantined: 0 };
+
+    function escapeHtmlLive(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function cleanCourseDisplay(c) {
+      const s = String(c || '').trim();
+      const map = {
+        '(NBEMS) GENERAL': 'DNB General Medicine',
+        '(NBEMS) RADIO': 'DNB Radio-Diagnosis',
+        '(NBEMS) RESPIRATORY': 'DNB Respiratory Medicine',
+        '(NBEMS) NUCLEAR': 'DNB Nuclear Medicine',
+        '(NBEMS) OBSTETRICS': 'DNB Obstetrics & Gynaecology',
+        '(NBEMS) ORTHOPAEDICS': 'DNB Orthopaedics',
+        '(NBEMS) PAEDIATRICS': 'DNB Paediatrics',
+        '(NBEMS) ANAESTHESIOLOGY': 'DNB Anaesthesiology',
+        '(NBEMS) DERMATOLOGY': 'DNB Dermatology',
+        '(NBEMS) OPHTHALMOLOGY': 'DNB Ophthalmology',
+        '(NBEMS) PATHOLOGY': 'DNB Pathology',
+        '(NBEMS) PSYCHIATRY': 'DNB Psychiatry',
+        '(NBEMS) EMERGENCY': 'DNB Emergency Medicine'
+      };
+      return map[s.toUpperCase()] || s;
+    }
+
+    async function loadAndRenderLiveCutoffs() {
+      if (liveState.loaded) { applyLiveFilters(); return; }
+      if (liveState.loading) return;
+      liveState.loading = true;
+      const body = document.getElementById('liveCutoffsBody');
+      if (body) body.innerHTML = '<tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">Loading verified 2026 MCC closing ranks...</td></tr>';
+
+      try {
+        const resp = await fetch('./data/live/2026/closing_ranks.json?v=' + Date.now());
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        const raw = Array.isArray(data.records) ? data.records : [];
+        // Guard against any leaked category token after (NBEMS)
+        liveState.records = raw.filter(r => !/^\(NBEMS\)\s*(?:Open|OBC|EWS|SC|ST|UR|GN)\b/i.test(String(r.course || '')))
+          .map(r => ({ ...r, course: cleanCourseDisplay(r.course) }));
+        liveState.updatedUtc = data.updated_utc || null;
+        liveState.quarantined = data.quarantined_files || 0;
+        liveState.loaded = true;
+
+        const badge = document.getElementById('liveTabBadge');
+        if (badge) badge.textContent = (liveState.records.length / 1000).toFixed(1) + 'k';
+        const cnt = document.getElementById('liveRecordCount');
+        if (cnt) cnt.textContent = liveState.records.length.toLocaleString('en-IN') + ' verified rows';
+        const meta = document.getElementById('liveMetaText');
+        if (meta && liveState.updatedUtc) {
+          const dt = new Date(liveState.updatedUtc);
+          meta.textContent = `Last synced ${isNaN(dt) ? liveState.updatedUtc : dt.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} • Source: official MCC PDFs • ${liveState.quarantined} non-table/noise PDFs quarantined`;
+        }
+
+        const qSel = document.getElementById('liveQuotaFilter');
+        const cSel = document.getElementById('liveCategoryFilter');
+        const quotas = [...new Set(liveState.records.map(r => r.quota).filter(Boolean))].sort();
+        const cats = [...new Set(liveState.records.map(r => r.category).filter(Boolean))].sort();
+        if (qSel && qSel.options.length === 1) quotas.forEach(q => { const o = document.createElement('option'); o.value = q; o.textContent = q; qSel.appendChild(o); });
+        if (cSel && cSel.options.length === 1) cats.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; cSel.appendChild(o); });
+
+        ['liveSearchInput', 'liveQuotaFilter', 'liveCategoryFilter', 'liveRankInput'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { liveState.limit = 150; applyLiveFilters(); });
+        });
+        const moreBtn = document.getElementById('liveLoadMoreBtn');
+        if (moreBtn) moreBtn.addEventListener('click', () => { liveState.limit += 150; renderLiveRows(); });
+
+        applyLiveFilters();
+      } catch (err) {
+        if (body) body.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-rose-600">Could not load live closing ranks (${escapeHtmlLive(err.message)}). If viewing locally via file://, serve over HTTP or open GitHub Pages.</td></tr>`;
+      } finally {
+        liveState.loading = false;
+      }
+    }
+
+    function applyLiveFilters() {
+      const q = (document.getElementById('liveSearchInput')?.value || '').trim().toLowerCase();
+      const quota = document.getElementById('liveQuotaFilter')?.value || '';
+      const cat = document.getElementById('liveCategoryFilter')?.value || '';
+      const myRank = Number(document.getElementById('liveRankInput')?.value || 0);
+
+      liveState.filtered = liveState.records.filter(r => {
+        if (quota && r.quota !== quota) return false;
+        if (cat && r.category !== cat) return false;
+        if (q && !(String(r.institute || '').toLowerCase().includes(q) || String(r.course || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+      if (myRank > 0) {
+        liveState.filtered.sort((a, b) => Math.abs(a.closing_rank - myRank) - Math.abs(b.closing_rank - myRank));
+      } else {
+        liveState.filtered.sort((a, b) => a.closing_rank - b.closing_rank);
+      }
+      renderLiveRows();
+    }
+
+    function renderLiveRows() {
+      const body = document.getElementById('liveCutoffsBody');
+      const showing = document.getElementById('liveShowingText');
+      const moreBtn = document.getElementById('liveLoadMoreBtn');
+      const myRank = Number(document.getElementById('liveRankInput')?.value || 0);
+      if (!body) return;
+
+      const slice = liveState.filtered.slice(0, liveState.limit);
+      if (!slice.length) {
+        body.innerHTML = '<tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">No matching live cutoffs found.</td></tr>';
+      } else {
+        body.innerHTML = slice.map(r => {
+          let fit = '<span class="text-slate-400">—</span>';
+          if (myRank > 0) {
+            if (myRank <= r.closing_rank * 0.9) fit = '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Safe</span>';
+            else if (myRank <= r.closing_rank * 1.15) fit = '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Reach</span>';
+            else fit = '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">Tough</span>';
+          }
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-medium text-slate-900">${escapeHtmlLive(r.institute)}</td>
+            <td class="px-3 py-2 text-slate-700">${escapeHtmlLive(r.course)}</td>
+            <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtmlLive(r.quota)}</span></td>
+            <td class="px-3 py-2 text-slate-600">${escapeHtmlLive(r.category)}</td>
+            <td class="px-3 py-2 text-slate-600">${escapeHtmlLive(r.round)}</td>
+            <td class="px-3 py-2 text-right font-mono text-slate-600">${Number(r.opening_rank).toLocaleString('en-IN')}</td>
+            <td class="px-3 py-2 text-right font-mono font-semibold text-slate-900">${Number(r.closing_rank).toLocaleString('en-IN')}</td>
+            <td class="px-3 py-2 text-right text-slate-500">${Number(r.allotments || 1)}</td>
+            <td class="px-3 py-2 text-center">${fit}</td>
+          </tr>`;
+        }).join('');
+      }
+      if (showing) showing.textContent = `Showing ${slice.length.toLocaleString('en-IN')} of ${liveState.filtered.length.toLocaleString('en-IN')} matching rows`;
+      if (moreBtn) moreBtn.classList.toggle('hidden', slice.length >= liveState.filtered.length);
+    }
   </script>
 </body>
 </html>

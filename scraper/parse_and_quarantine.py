@@ -84,6 +84,19 @@ COURSE_PREFIX_CANON = [
     (re.compile(r"^M\.D\.\s*Family$", re.I), "M.D. Family Medicine"),
     (re.compile(r"^M\.D\.\s*Palliative$", re.I), "M.D. Palliative Medicine"),
     (re.compile(r"^M\.D\.\s*Immuno(?:\s+Haematology)?$", re.I), "M.D. Immuno Haematology & Blood Transfusion"),
+    (re.compile(r"^\(NBEMS\)\s*GENERAL$", re.I), "DNB General Medicine"),
+    (re.compile(r"^\(NBEMS\)\s*RADIO$", re.I), "DNB Radio-Diagnosis"),
+    (re.compile(r"^\(NBEMS\)\s*RESPIRATORY$", re.I), "DNB Respiratory Medicine"),
+    (re.compile(r"^\(NBEMS\)\s*NUCLEAR$", re.I), "DNB Nuclear Medicine"),
+    (re.compile(r"^\(NBEMS\)\s*OBSTETRICS$", re.I), "DNB Obstetrics & Gynaecology"),
+    (re.compile(r"^\(NBEMS\)\s*ORTHOPAEDICS$", re.I), "DNB Orthopaedics"),
+    (re.compile(r"^\(NBEMS\)\s*PAEDIATRICS$", re.I), "DNB Paediatrics"),
+    (re.compile(r"^\(NBEMS\)\s*ANAESTHESIOLOGY$", re.I), "DNB Anaesthesiology"),
+    (re.compile(r"^\(NBEMS\)\s*DERMATOLOGY$", re.I), "DNB Dermatology"),
+    (re.compile(r"^\(NBEMS\)\s*OPHTHALMOLOGY$", re.I), "DNB Ophthalmology"),
+    (re.compile(r"^\(NBEMS\)\s*PATHOLOGY$", re.I), "DNB Pathology"),
+    (re.compile(r"^\(NBEMS\)\s*PSYCHIATRY$", re.I), "DNB Psychiatry"),
+    (re.compile(r"^\(NBEMS\)\s*EMERGENCY$", re.I), "DNB Emergency Medicine"),
 ]
 
 
@@ -367,7 +380,7 @@ def extract_fast_text_rows(doc, round_label: str, source_file: str, rank_min: in
 
             raw_inst = clean_institute(raw_inst)
             course_clean = normalize_course(course_raw)
-            if len(raw_inst) < 5 or "quota" in course_clean.lower():
+            if len(raw_inst) < 5 or "quota" in course_clean.lower() or re.match(r"^\(NBEMS\)\s*(?:Open|OBC|EWS|SC|ST|UR|GN|General\s+Category)\b", course_clean, re.I):
                 continue
             cats = cat_pat.findall(tail) if tail else []
             alloted_cat = cats[0].upper() if cats else "All"
