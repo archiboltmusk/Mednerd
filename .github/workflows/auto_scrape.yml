@@ -2,9 +2,9 @@ name: Mednerd Auto-Scrape & Normalize (41-Board Matrix)
 
 on:
   schedule:
-    # Twice daily off-season: 08:30 IST & 20:30 IST (03:00 & 15:00 UTC)
-    # Switch to '*/15 * * * *' during active MCC counselling rounds (burst mode)
-    - cron: '0 3,15 * * *'
+    # Fast counselling-season burst mode: every 30 min (48x/day, free on public repos)
+    # Switch back to '0 3,15 * * *' off-season if desired
+    - cron: '*/30 * * * *'
   workflow_dispatch:
     inputs:
       region:
@@ -41,12 +41,16 @@ jobs:
       - name: Checkout repository
         if: steps.filter.outputs.run == 'true'
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Set up Python
         if: steps.filter.outputs.run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'scraper/requirements.txt'
 
       - name: Install dependencies
         if: steps.filter.outputs.run == 'true'
