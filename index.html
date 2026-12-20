@@ -273,6 +273,17 @@
         Loading live 2026 MCC data to compute your rank verdict...
       </div>
 
+      <div id="chancesRoundJourneyCard" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Round-by-Round Rank Journey (R1 → R2 → R3 → Stray)</h3>
+            <p class="text-[11px] text-slate-500">AIQ / DNB / Deemed vs. Home State Quota progression at your AIR. Zero estimated multipliers — pending rounds stay explicitly marked.</p>
+          </div>
+          <span id="chancesJourneyMeta" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">Live 2026</span>
+        </div>
+        <div id="chancesJourneyGrid" class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
@@ -2787,6 +2798,55 @@
             + (topTarget.length ? ` <span class="text-amber-800 font-semibold">Borderline Target lanes:</span> ${escapeHtmlLive(topTarget.join(', '))}.` : '')
             + clinicalHint;
         }
+      }
+
+      const jGrid = document.getElementById('chancesJourneyGrid');
+      const jMeta = document.getElementById('chancesJourneyMeta');
+      if (jGrid) {
+        const rounds = [
+          { id: 'R1', label: 'Round 1' },
+          { id: 'R2', label: 'Round 2' },
+          { id: 'R3', label: 'Round 3' },
+          { id: 'Stray', label: 'Stray Vacancy' },
+        ];
+        const aiqByRound = new Map();
+        const stateByRound = new Map();
+        filtered.forEach(r => {
+          const rnd = String(r.round || 'R2');
+          const key = rnd.toLowerCase().includes('stray') ? 'Stray' : rnd;
+          const isState = String(r.quota || '').toLowerCase().includes('state');
+          const targetMap = isState ? stateByRound : aiqByRound;
+          if (!targetMap.has(key)) targetMap.set(key, { safe: 0, target: 0, reach: 0, branches: new Set(), bestClose: 0 });
+          const st = targetMap.get(key);
+          const close = Number(r.closing_rank || 0);
+          if (!close) return;
+          if (air <= close * 0.90) { st.safe++; st.branches.add(r.course); if (close > st.bestClose) st.bestClose = close; }
+          else if (air <= close * 1.12) { st.target++; st.branches.add(r.course); if (close > st.bestClose) st.bestClose = close; }
+          else if (air <= close * 1.25) { st.reach++; st.branches.add(r.course); if (close > st.bestClose) st.bestClose = close; }
+        });
+        const activeRounds = rounds.filter(rd => aiqByRound.has(rd.id) || stateByRound.has(rd.id)).map(rd => rd.id);
+        if (jMeta) jMeta.textContent = `${activeRounds.length ? activeRounds.join(' · ') : 'No round'} live${stateScope ? ` • ${stateScope}` : ''}`;
+        jGrid.innerHTML = rounds.map(rd => {
+          const aiq = aiqByRound.get(rd.id);
+          const stq = stateByRound.get(rd.id);
+          const aiqHtml = aiq
+            ? `<div class="text-[11px] font-semibold text-emerald-700">${aiq.safe} Safe · <span class="text-amber-700">${aiq.target} Target</span> · <span class="text-rose-700">${aiq.reach} Reach</span></div><div class="text-[10px] text-slate-500 mt-0.5">${aiq.branches.size} specialties • Best close ${aiq.bestClose ? aiq.bestClose.toLocaleString('en-IN') : '—'}</div>`
+            : (rd.id === 'R3' && totalVac > 0
+                ? `<div class="text-[11px] font-semibold text-indigo-700">${totalVac.toLocaleString('en-IN')} Clear Vac live</div><div class="text-[10px] text-slate-500 mt-0.5">R3 cutoffs: awaiting official PDF</div>`
+                : `<div class="text-[11px] text-slate-400 italic">Awaiting official ${rd.id} PDF</div>`);
+          const stHtml = stq
+            ? `<div class="text-[11px] font-semibold text-emerald-700">${stq.safe} Safe · <span class="text-amber-700">${stq.target} Target</span></div>`
+            : `<div class="text-[10px] text-slate-400 italic">State PDF pending${stateScope ? ` (${escapeHtmlLive(stateScope)})` : ''}</div>`;
+          const liveBorder = (aiq || stq || (rd.id === 'R3' && totalVac > 0)) ? 'border-indigo-200 bg-indigo-50/20' : 'border-slate-200 bg-slate-50/50';
+          return `<div class="rounded-lg border ${liveBorder} p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">${rd.label}</span>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${(aiq || stq) ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${(aiq || stq) ? 'Live' : (rd.id === 'R3' && totalVac > 0 ? 'Vacancy Live' : 'Pending')}</span>
+            </div>
+            <div><div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">AIQ / DNB / Deemed</div>${aiqHtml}</div>
+            <div class="pt-1.5 border-t border-slate-200/70"><div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">State Quota</div>${stHtml}</div>
+          </div>`;
+        }).join('');
       }
 
       const bBody = document.getElementById('chancesBranchBody');
