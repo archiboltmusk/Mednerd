@@ -1,7 +1,7 @@
 {
-  "updated_utc": "2026-12-20T10:25:39.075276+00:00",
-  "total_records": 10590,
-  "quarantined_files": 74,
+  "updated_utc": "2026-12-20T10:53:17.278592+00:00",
+  "total_records": 10636,
+  "quarantined_files": 10,
   "records": [
     {
       "institute": "Arvind Eye Hospital",
@@ -37636,6 +37636,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Hamdard Institute of Medical",
+      "nmc_id": null,
+      "course": "M.D. Anaesthesiology",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 46133,
+      "closing_rank": 46133,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Shri Vasant Rao Naik Government",
       "nmc_id": null,
       "course": "M.D. Anaesthesiology",
@@ -38908,6 +38920,30 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.D. Anaesthesiology",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 83554,
+      "closing_rank": 88001,
+      "allotments": 5,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.D. Anaesthesiology",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 76116,
+      "closing_rank": 88451,
+      "allotments": 3,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Nilratan Sircar Medical College",
       "nmc_id": null,
       "course": "M.D. Anaesthesiology",
@@ -38965,6 +39001,18 @@
       "opening_rank": 112885,
       "closing_rank": 112885,
       "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "Yenepoya Medical College",
+      "nmc_id": null,
+      "course": "M.D. Anaesthesiology",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 100805,
+      "closing_rank": 119891,
+      "allotments": 2,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
@@ -45742,9 +45790,9 @@
       "quota": "AIQ",
       "category": "UR/OPEN",
       "round": "R2",
-      "opening_rank": 57411,
+      "opening_rank": 37292,
       "closing_rank": 58382,
-      "allotments": 2,
+      "allotments": 3,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
@@ -47748,6 +47796,18 @@
       "round": "R2",
       "opening_rank": 115909,
       "closing_rank": 115909,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "Hamdard Institute of Medical",
+      "nmc_id": null,
+      "course": "M.D. Community Medicine",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 117070,
+      "closing_rank": 117070,
       "allotments": 1,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
@@ -51364,6 +51424,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.D. Dermatology, Venereology & Leprosy",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 26148,
+      "closing_rank": 26930,
+      "allotments": 2,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Government Medical College",
       "nmc_id": null,
       "course": "M.D. Dermatology, Venereology & Leprosy",
@@ -51457,6 +51529,18 @@
       "opening_rank": 52553,
       "closing_rank": 52553,
       "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "Yenepoya Medical College",
+      "nmc_id": null,
+      "course": "M.D. Dermatology, Venereology & Leprosy",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 31449,
+      "closing_rank": 66230,
+      "allotments": 2,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
@@ -62476,6 +62560,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Hamdard Institute of Medical",
+      "nmc_id": null,
+      "course": "M.D. General Medicine",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 16777,
+      "closing_rank": 20130,
+      "allotments": 2,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Goa Medical College, Panaji",
       "nmc_id": null,
       "course": "M.D. General Medicine",
@@ -63508,6 +63604,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.D. General Medicine",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 31259,
+      "closing_rank": 51386,
+      "allotments": 8,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Lord Mahavir Civil Hospital (NBEMS-DIPLOMA) Seat Self-Financed Maharishi Markandeshwar",
       "nmc_id": null,
       "course": "M.D. General Medicine",
@@ -63529,6 +63637,18 @@
       "opening_rank": 53623,
       "closing_rank": 53623,
       "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "Yenepoya Medical College",
+      "nmc_id": null,
+      "course": "M.D. General Medicine",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 36804,
+      "closing_rank": 55100,
+      "allotments": 2,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
@@ -68364,6 +68484,18 @@
       "round": "R2",
       "opening_rank": 116378,
       "closing_rank": 116378,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "Hamdard Institute of Medical",
+      "nmc_id": null,
+      "course": "M.D. Microbiology",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 116868,
+      "closing_rank": 116868,
       "allotments": 1,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
@@ -75184,6 +75316,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Hamdard Institute of Medical",
+      "nmc_id": null,
+      "course": "M.D. Paediatrics",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 31055,
+      "closing_rank": 35995,
+      "allotments": 2,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Rajashree Chatrapati Shahu",
       "nmc_id": null,
       "course": "M.D. Paediatrics",
@@ -75688,6 +75832,30 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.D. Paediatrics",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 67224,
+      "closing_rank": 71398,
+      "allotments": 2,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "Yenepoya Medical College",
+      "nmc_id": null,
+      "course": "M.D. Paediatrics",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 72980,
+      "closing_rank": 72980,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Atal Bihari Vajpayee Institute of",
       "nmc_id": null,
       "course": "M.D. Paediatrics",
@@ -75696,6 +75864,30 @@
       "round": "R2",
       "opening_rank": 76034,
       "closing_rank": 76034,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.D. Paediatrics",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 43415,
+      "closing_rank": 76984,
+      "allotments": 5,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "Yenepoya Medical College",
+      "nmc_id": null,
+      "course": "M.D. Paediatrics",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 86023,
+      "closing_rank": 86023,
       "allotments": 1,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
@@ -81580,6 +81772,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Hamdard Institute of Medical",
+      "nmc_id": null,
+      "course": "M.D. Pathology",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 84391,
+      "closing_rank": 84391,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Midnapore Medical College",
       "nmc_id": null,
       "course": "M.D. Pathology",
@@ -82060,6 +82264,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.D. Pathology",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 73242,
+      "closing_rank": 111650,
+      "allotments": 2,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Nilratan Sircar Medical College",
       "nmc_id": null,
       "course": "M.D. Pathology",
@@ -82117,6 +82333,18 @@
       "opening_rank": 113971,
       "closing_rank": 113971,
       "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.D. Pathology",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 89121,
+      "closing_rank": 115667,
+      "allotments": 2,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
@@ -91420,6 +91648,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.D. Psychiatry",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 42131,
+      "closing_rank": 63051,
+      "allotments": 2,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Government Medical College",
       "nmc_id": null,
       "course": "M.D. Psychiatry",
@@ -91536,6 +91776,18 @@
       "round": "R2",
       "opening_rank": 92285,
       "closing_rank": 92285,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "Yenepoya Medical College",
+      "nmc_id": null,
+      "course": "M.D. Psychiatry",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 96864,
+      "closing_rank": 96864,
       "allotments": 1,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
@@ -98008,6 +98260,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Hamdard Institute of Medical",
+      "nmc_id": null,
+      "course": "M.D. Radio-Diagnosis",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 19891,
+      "closing_rank": 19891,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Maulana Azad Medical College",
       "nmc_id": null,
       "course": "M.D. Radio-Diagnosis",
@@ -98140,6 +98404,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.D. Radio-Diagnosis",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 32659,
+      "closing_rank": 32659,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Maulana Azad Medical College",
       "nmc_id": null,
       "course": "M.D. Radio-Diagnosis",
@@ -98161,6 +98437,18 @@
       "opening_rank": 35204,
       "closing_rank": 35204,
       "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.D. Radio-Diagnosis",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 34554,
+      "closing_rank": 35749,
+      "allotments": 3,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
@@ -98233,6 +98521,18 @@
       "opening_rank": 56432,
       "closing_rank": 56432,
       "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "Yenepoya Medical College",
+      "nmc_id": null,
+      "course": "M.D. Radio-Diagnosis",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 47542,
+      "closing_rank": 60137,
+      "allotments": 2,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
@@ -100912,6 +101212,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.D. Respiratory Medicine",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 47432,
+      "closing_rank": 93355,
+      "allotments": 2,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Stanley Medical College",
       "nmc_id": null,
       "course": "M.D. Respiratory Medicine",
@@ -101364,6 +101676,18 @@
       "round": "R2",
       "opening_rank": 35567,
       "closing_rank": 35567,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.S",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 84801,
+      "closing_rank": 84801,
       "allotments": 1,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
@@ -106888,6 +107212,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Hamdard Institute of Medical",
+      "nmc_id": null,
+      "course": "M.S. General Surgery",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 22618,
+      "closing_rank": 22618,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "LLRM Medical College, Meerut",
       "nmc_id": null,
       "course": "M.S. General Surgery",
@@ -107560,6 +107896,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Hamdard Institute of Medical",
+      "nmc_id": null,
+      "course": "M.S. General Surgery",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 31466,
+      "closing_rank": 31466,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Government Siddhartha Medical",
       "nmc_id": null,
       "course": "M.S. General Surgery",
@@ -108148,6 +108496,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.S. General Surgery",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 39983,
+      "closing_rank": 39983,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Darbhanga Medical College",
       "nmc_id": null,
       "course": "M.S. General Surgery",
@@ -108652,6 +109012,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.S. General Surgery",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 45294,
+      "closing_rank": 61111,
+      "allotments": 5,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Shyam Shah Medical College",
       "nmc_id": null,
       "course": "M.S. General Surgery",
@@ -108796,6 +109168,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Yenepoya Medical College",
+      "nmc_id": null,
+      "course": "M.S. General Surgery",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 69135,
+      "closing_rank": 69135,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "North Bengal Medical College",
       "nmc_id": null,
       "course": "M.S. General Surgery",
@@ -108828,6 +109212,18 @@
       "round": "R2",
       "opening_rank": 73580,
       "closing_rank": 73580,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "Yenepoya Medical College",
+      "nmc_id": null,
+      "course": "M.S. General Surgery",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 74311,
+      "closing_rank": 74311,
       "allotments": 1,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
@@ -114580,6 +114976,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Hamdard Institute of Medical",
+      "nmc_id": null,
+      "course": "M.S. Obstetrics & Gynaecology",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 23235,
+      "closing_rank": 23235,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Vijaynagar Institute of Medical",
       "nmc_id": null,
       "course": "M.S. Obstetrics & Gynaecology",
@@ -115068,6 +115476,18 @@
       "round": "R2",
       "opening_rank": 29215,
       "closing_rank": 29215,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "Hamdard Institute of Medical",
+      "nmc_id": null,
+      "course": "M.S. Obstetrics & Gynaecology",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 29392,
+      "closing_rank": 29392,
       "allotments": 1,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
@@ -116020,6 +116440,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Yenepoya Medical College",
+      "nmc_id": null,
+      "course": "M.S. Obstetrics & Gynaecology",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 42716,
+      "closing_rank": 42716,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Jawaharlal Nehru Medical",
       "nmc_id": null,
       "course": "M.S. Obstetrics & Gynaecology",
@@ -116272,6 +116704,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.S. Obstetrics & Gynaecology",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 51278,
+      "closing_rank": 61994,
+      "allotments": 4,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Shri Krishna Medical College",
       "nmc_id": null,
       "course": "M.S. Obstetrics & Gynaecology",
@@ -116280,6 +116724,18 @@
       "round": "R2",
       "opening_rank": 63157,
       "closing_rank": 63157,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.S. Obstetrics & Gynaecology",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 63528,
+      "closing_rank": 63528,
       "allotments": 1,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
@@ -120076,6 +120532,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Hamdard Institute of Medical",
+      "nmc_id": null,
+      "course": "M.S. Ophthalmology",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 36575,
+      "closing_rank": 36575,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Grant Medical College, Mumbai",
       "nmc_id": null,
       "course": "M.S. Ophthalmology",
@@ -120856,6 +121324,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Yenepoya Medical College",
+      "nmc_id": null,
+      "course": "M.S. Ophthalmology",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 95447,
+      "closing_rank": 95447,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Armed Forces Medical College",
       "nmc_id": null,
       "course": "M.S. Ophthalmology",
@@ -120865,6 +121345,30 @@
       "opening_rank": 105638,
       "closing_rank": 105638,
       "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.S. Ophthalmology",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 108523,
+      "closing_rank": 108523,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.S. Ophthalmology",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 75002,
+      "closing_rank": 112210,
+      "allotments": 3,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
@@ -126352,6 +126856,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Hamdard Institute of Medical",
+      "nmc_id": null,
+      "course": "M.S. Orthopaedics",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 51219,
+      "closing_rank": 51219,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Stanley Medical College",
       "nmc_id": null,
       "course": "M.S. Orthopaedics",
@@ -126712,6 +127228,18 @@
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
+      "institute": "Yenepoya Medical College",
+      "nmc_id": null,
+      "course": "M.S. Orthopaedics",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 81448,
+      "closing_rank": 97389,
+      "allotments": 2,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
       "institute": "Rangaraya Medical College",
       "nmc_id": null,
       "course": "M.S. Orthopaedics",
@@ -126721,6 +127249,30 @@
       "opening_rank": 119362,
       "closing_rank": 119362,
       "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.S. Orthopaedics",
+      "quota": "Deemed (Minority)",
+      "category": "All",
+      "round": "R2",
+      "opening_rank": 121660,
+      "closing_rank": 121660,
+      "allotments": 1,
+      "source_file": "mcc_pg__202611202051238408.pdf"
+    },
+    {
+      "institute": "SBKS Medical Instt. & Research",
+      "nmc_id": null,
+      "course": "M.S. Orthopaedics",
+      "quota": "Deemed (Minority)",
+      "category": "UR/OPEN",
+      "round": "R2",
+      "opening_rank": 121123,
+      "closing_rank": 131126,
+      "allotments": 2,
       "source_file": "mcc_pg__202611202051238408.pdf"
     },
     {
