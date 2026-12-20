@@ -54,9 +54,17 @@ COMMON_KEYWORDS = [
     "counselling", "counseling", "pg", "md", "ms", "dnb",
 ]
 
-EXCLUDE_KEYWORDS = [
-    "driver", "legal_officer", "bams", "ayurveda", "homoeo", "homeo",
-    "unani", "siddha", "bhms", "bums", "nursing", "bds", "mds", "bpt", "pharmacy",
+EXCLUDE_PATTERNS = [
+    re.compile(p, re.I) for p in [
+        r"\bug\b", r"ug[_-](?:mbbs|ayush|bds|medical|dental)",
+        r"\bmbbs\b", r"\bayush\b", r"\bbams\b", r"\bayurveda\b",
+        r"\bhomoeo", r"\bhomeo", r"\bunani\b", r"\bsiddha\b",
+        r"\bbhms\b", r"\bbums\b", r"\bnursing\b", r"\bbds\b", r"\bmds\b",
+        r"\bbpt\b", r"\bpharmacy\b", r"\bmhw\b", r"\bdmr\b",
+        r"hospital\s+worker", r"medical\s+record", r"\bbrochure\b",
+        r"\bdriver\b", r"legal[_ ]officer", r"\blegal\b", r"go-caste",
+        r"paramedical",
+    ]
 ]
 
 SOURCES = [
@@ -127,7 +135,7 @@ def discover_pdf_links(session: requests.Session, source: Dict) -> Tuple[List[Di
         raw_pdf_count += 1
         label = re.sub(r"\s+", " ", a.get_text(" ", strip=True))
         haystack = f"{label.lower()} {low_href}"
-        if any(bad in haystack for bad in EXCLUDE_KEYWORDS):
+        if any(pat.search(haystack) for pat in EXCLUDE_PATTERNS):
             continue
         if not any(kw in haystack for kw in COMMON_KEYWORDS):
             continue
