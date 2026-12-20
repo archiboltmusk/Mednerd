@@ -156,11 +156,16 @@ jobs:
           print(f"Consolidated {len(merged_records)} closing ranks, {len(merged_vacancies)} vacancies, {len(merged_quarantine)} quarantined files.")
           PY
 
+      - name: Regenerate X/Twitter editorial data cards
+        run: |
+          pip install --quiet pillow
+          python3 scripts/generate_x_cards.py || true
+
       - name: Commit updated verified data only if changed
         run: |
           git config user.name "mednerd-bot"
           git config user.email "bot@mednerd.local"
-          git add data/live/ data/quarantine/
+          git add data/live/ data/quarantine/ assets/x_cards/
           if git diff --cached --quiet; then
             echo "No new verified counselling data changes."
           else
