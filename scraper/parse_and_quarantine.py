@@ -265,13 +265,13 @@ def extract_round_from_text(text: str, fallback: str) -> str:
         return "Stray"
     if "mop-up" in low or "mop up" in low:
         return "Mop-Up"
-    m = re.search(r"allotment\s*-?\s*202\d\s*round\s*[-\s]?(\d)", low)
+    m = re.search(r"allotment\s*-?\s*202\d\s*round[\s\-]+(\d)", low)
     if m:
         return f"R{m.group(1)}"
-    m2 = re.search(r"\bround\s*[-\s]?([123])\b", low)
+    m2 = re.search(r"\bround[\s\-]+([123])\b", low)
     if m2:
         return f"R{m2.group(1)}"
-    m3 = re.search(r"\bround\s*[-\s]?(iii|ii|i)\b", low)
+    m3 = re.search(r"\bround[\s\-]+(iii|ii|i)\b", low)
     if m3:
         return {"i": "R1", "ii": "R2", "iii": "R3"}[m3.group(1)]
     m4 = re.search(r"\b(1st|2nd|3rd)\s+round\b", low)
