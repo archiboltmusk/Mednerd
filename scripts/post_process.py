@@ -136,12 +136,38 @@ def normalize_vacancy_quota(row: dict) -> str:
     return q or "Unknown"
 
 
+def _build_unique_vac_state_map() -> tuple[dict[str, str], dict[str, str]]:
+    """Build exact and 3-token prefix state maps from vacancies.json ONLY when 1 unique state exists."""
+    if not VAC_PATH.exists():
+        return {}, {}
+    from collections import defaultdict
+    vac_recs = json.loads(VAC_PATH.read_text(encoding="utf-8")).get("records", [])
+    exact_sets: dict[str, set[str]] = defaultdict(set)
+    pref_sets: dict[str, set[str]] = defaultdict(set)
+    for v in vac_recs:
+        st = canonicalize_state(v.get("state", ""))
+        if not st:
+            continue
+        nm = re.sub(r"\(\d{5,7}\)", "", str(v.get("institute") or "").lower())
+        nm = re.sub(r"[^a-z0-9]+", " ", nm).strip()
+        if len(nm) >= 12:
+            exact_sets[nm].add(st)
+            toks = nm.split()
+            if len(toks) >= 3:
+                pref_sets[" ".join(toks[:3])].add(st)
+    return (
+        {k: next(iter(v)) for k, v in exact_sets.items() if len(v) == 1},
+        {k: next(iter(v)) for k, v in pref_sets.items() if len(v) == 1},
+    )
+
+
 def post_process_closing_ranks() -> tuple[int, int, int]:
     if not CR_PATH.exists():
         return (0, 0, 0)
     data = json.loads(CR_PATH.read_text(encoding="utf-8"))
     recs = data.get("records", [])
     newly_tagged = 0
+    vac_exact, vac_pref = _build_unique_vac_state_map()
 
     for r in recs:
         existing = canonicalize_state(r.get("state", ""))
@@ -151,6 +177,15 @@ def post_process_closing_ranks() -> tuple[int, int, int]:
                 newly_tagged += 1
             continue
         inferred = canonicalize_state(r.get("institute", ""))
+        if not inferred:
+            nm = re.sub(r"\(\d{5,7}\)", "", str(r.get("institute") or "").lower())
+            nm = re.sub(r"[^a-z0-9]+", " ", nm).strip()
+            if nm in vac_exact:
+                inferred = vac_exact[nm]
+            else:
+                toks = nm.split()
+                if len(toks) >= 3 and " ".join(toks[:3]) in vac_pref:
+                    inferred = vac_pref[" ".join(toks[:3])]
         if inferred:
             r["state"] = inferred
             newly_tagged += 1
