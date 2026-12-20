@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "updated_utc": "2026-12-20T10:30:00Z",
+  "moderation_policy": "Faculty profiles accept only structured teaching/mentorship rubrics and moderated short notes. No unverified personal allegations.",
+  "allowed_tags": [
+    "Bedside teaching",
+    "High-yield rounds",
+    "Research mentor",
+    "Thesis friendly",
+    "Strict viva",
+    "Approachable",
+    "Punctual clinics",
+    "Surgical hands-on"
+  ],
+  "faculty": []
+}

@@ -1,0 +1,236 @@
+{
+  "schema_version": "1.0",
+  "updated_utc": "2026-12-20T10:30:00Z",
+  "facility_catalog": {
+    "clinical": [
+      "3T MRI",
+      "Cath Lab",
+      "Robotic OT",
+      "Level-1 Trauma",
+      "Skill / Sim Lab",
+      "High-Volume OPD"
+    ],
+    "campus": [
+      "Single Hostel Room",
+      "AC Hostel",
+      "24x7 Canteen",
+      "Night Duty Room",
+      "Gym",
+      "High-Speed Wi-Fi",
+      "Parking",
+      "24x7 Library"
+    ]
+  },
+  "profiles": [
+    {
+      "id": "700119",
+      "name": "Maulana Azad Medical College",
+      "short_name": "MAMC",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "type": "Government",
+      "match_keys": ["maulana azad medical college", "mamc"],
+      "stipend_y1": 128000,
+      "bond_years": 0,
+      "bond_penalty": 0,
+      "seat_leaving_penalty": 500000,
+      "verification_status": "reference_seed",
+      "facilities": {
+        "present": ["3T MRI", "Cath Lab", "Level-1 Trauma", "High-Volume OPD", "24x7 Library", "24x7 Canteen"],
+        "missing": ["AC Hostel"],
+        "unverified": ["Robotic OT", "Skill / Sim Lab", "Single Hostel Room", "Night Duty Room", "Gym", "High-Speed Wi-Fi", "Parking"]
+      },
+      "toxicity": {
+        "status": "pending_community_reports",
+        "avg_duty_hours": null,
+        "hierarchy_score": null,
+        "stipend_ontime_pct": null,
+        "hands_on_score": null,
+        "leave_score": null
+      },
+      "groups": [
+        { "name": "MAMC PG Residents & Freshers Hub", "platform": "Community Link", "scope": "College-wide", "status": "needs_verified_link" }
+      ]
+    },
+    {
+      "id": "700122",
+      "name": "Vardhman Mahavir Medical College & Safdarjung Hospital",
+      "short_name": "VMMC",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "type": "Government (Central)",
+      "match_keys": ["vardhman mahavir", "safdarjung hospital", "vmmc"],
+      "stipend_y1": 132180,
+      "bond_years": 1,
+      "bond_penalty": 2000000,
+      "seat_leaving_penalty": 500000,
+      "verification_status": "reference_seed",
+      "facilities": {
+        "present": ["3T MRI", "Cath Lab", "Level-1 Trauma", "High-Volume OPD", "24x7 Canteen", "24x7 Library"],
+        "missing": [],
+        "unverified": ["Robotic OT", "Skill / Sim Lab", "Single Hostel Room", "AC Hostel", "Night Duty Room", "Gym", "High-Speed Wi-Fi", "Parking"]
+      },
+      "toxicity": {
+        "status": "pending_community_reports",
+        "avg_duty_hours": null,
+        "hierarchy_score": null,
+        "stipend_ontime_pct": null,
+        "hands_on_score": null,
+        "leave_score": null
+      },
+      "groups": [
+        { "name": "VMMC / Safdarjung PG Allotment Group", "platform": "Community Link", "scope": "College-wide", "status": "needs_verified_link" }
+      ]
+    },
+    {
+      "id": "700310",
+      "name": "Seth G.S. Medical College & KEM Hospital",
+      "short_name": "KEM",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "type": "Government (Municipal)",
+      "match_keys": ["seth gordhandas", "seth g.s", "kem hospital"],
+      "stipend_y1": 89000,
+      "bond_years": 1,
+      "bond_penalty": 5000000,
+      "seat_leaving_penalty": 1000000,
+      "verification_status": "reference_seed",
+      "facilities": {
+        "present": ["3T MRI", "Cath Lab", "Level-1 Trauma", "High-Volume OPD", "24x7 Library", "24x7 Canteen"],
+        "missing": [],
+        "unverified": ["Robotic OT", "Skill / Sim Lab", "Single Hostel Room", "AC Hostel", "Night Duty Room", "Gym", "High-Speed Wi-Fi", "Parking"]
+      },
+      "toxicity": {
+        "status": "pending_community_reports",
+        "avg_duty_hours": null,
+        "hierarchy_score": null,
+        "stipend_ontime_pct": null,
+        "hands_on_score": null,
+        "leave_score": null
+      },
+      "groups": [
+        { "name": "KEM Mumbai PG Allottees", "platform": "Community Link", "scope": "College-wide", "status": "needs_verified_link" }
+      ]
+    },
+    {
+      "id": "ipgmer-kolkata",
+      "name": "IPGMER & SSKM Hospital",
+      "short_name": "SSKM / IPGMER",
+      "city": "Kolkata",
+      "state": "West Bengal",
+      "type": "Government",
+      "match_keys": ["ipgmer", "ipgme&r", "sskm hospital", "seth sukh lal"],
+      "stipend_y1": 61635,
+      "bond_years": 3,
+      "bond_penalty": 3000000,
+      "seat_leaving_penalty": 500000,
+      "verification_status": "reference_seed",
+      "facilities": {
+        "present": ["3T MRI", "Cath Lab", "High-Volume OPD", "24x7 Library", "24x7 Canteen"],
+        "missing": [],
+        "unverified": ["Robotic OT", "Level-1 Trauma", "Skill / Sim Lab", "Single Hostel Room", "AC Hostel", "Night Duty Room", "Gym", "High-Speed Wi-Fi", "Parking"]
+      },
+      "toxicity": {
+        "status": "pending_community_reports",
+        "avg_duty_hours": null,
+        "hierarchy_score": null,
+        "stipend_ontime_pct": null,
+        "hands_on_score": null,
+        "leave_score": null
+      },
+      "groups": [
+        { "name": "WBMCC / IPGMER PG Allottees", "platform": "Community Link", "scope": "College-wide", "status": "needs_verified_link" }
+      ]
+    },
+    {
+      "id": "madras-medical-college",
+      "name": "Madras Medical College",
+      "short_name": "MMC Chennai",
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "type": "Government",
+      "match_keys": ["madras medical college"],
+      "stipend_y1": 55646,
+      "bond_years": 2,
+      "bond_penalty": 4000000,
+      "seat_leaving_penalty": 1000000,
+      "verification_status": "reference_seed",
+      "facilities": {
+        "present": ["3T MRI", "Cath Lab", "Level-1 Trauma", "High-Volume OPD", "24x7 Library"],
+        "missing": [],
+        "unverified": ["Robotic OT", "Skill / Sim Lab", "Single Hostel Room", "AC Hostel", "24x7 Canteen", "Night Duty Room", "Gym", "High-Speed Wi-Fi", "Parking"]
+      },
+      "toxicity": {
+        "status": "pending_community_reports",
+        "avg_duty_hours": null,
+        "hierarchy_score": null,
+        "stipend_ontime_pct": null,
+        "hands_on_score": null,
+        "leave_score": null
+      },
+      "groups": [
+        { "name": "MMC Chennai PG Residents", "platform": "Community Link", "scope": "College-wide", "status": "needs_verified_link" }
+      ]
+    },
+    {
+      "id": "sgrh-delhi",
+      "name": "Sir Ganga Ram Hospital",
+      "short_name": "SGRH",
+      "city": "New Delhi",
+      "state": "Delhi",
+      "type": "DNB (Private Trust)",
+      "match_keys": ["sir ganga ram"],
+      "stipend_y1": 120000,
+      "bond_years": 0,
+      "bond_penalty": 0,
+      "seat_leaving_penalty": 0,
+      "verification_status": "reference_seed",
+      "facilities": {
+        "present": ["3T MRI", "Cath Lab", "Robotic OT", "High-Volume OPD", "24x7 Canteen", "24x7 Library"],
+        "missing": [],
+        "unverified": ["Level-1 Trauma", "Skill / Sim Lab", "Single Hostel Room", "AC Hostel", "Night Duty Room", "Gym", "High-Speed Wi-Fi", "Parking"]
+      },
+      "toxicity": {
+        "status": "pending_community_reports",
+        "avg_duty_hours": null,
+        "hierarchy_score": null,
+        "stipend_ontime_pct": null,
+        "hands_on_score": null,
+        "leave_score": null
+      },
+      "groups": [
+        { "name": "SGRH DNB Residents", "platform": "Community Link", "scope": "DNB", "status": "needs_verified_link" }
+      ]
+    },
+    {
+      "id": "kmc-manipal",
+      "name": "Kasturba Medical College, Manipal",
+      "short_name": "KMC Manipal",
+      "city": "Manipal",
+      "state": "Karnataka",
+      "type": "Deemed University",
+      "match_keys": ["kasturba medical college"],
+      "stipend_y1": 45000,
+      "bond_years": 0,
+      "bond_penalty": 0,
+      "seat_leaving_penalty": 0,
+      "verification_status": "reference_seed",
+      "facilities": {
+        "present": ["3T MRI", "Cath Lab", "Skill / Sim Lab", "High-Volume OPD", "24x7 Library", "Gym", "High-Speed Wi-Fi"],
+        "missing": [],
+        "unverified": ["Robotic OT", "Level-1 Trauma", "Single Hostel Room", "AC Hostel", "24x7 Canteen", "Night Duty Room", "Parking"]
+      },
+      "toxicity": {
+        "status": "pending_community_reports",
+        "avg_duty_hours": null,
+        "hierarchy_score": null,
+        "stipend_ontime_pct": null,
+        "hands_on_score": null,
+        "leave_score": null
+      },
+      "groups": [
+        { "name": "KMC Manipal PG Community", "platform": "Community Link", "scope": "Deemed", "status": "needs_verified_link" }
+      ]
+    }
+  ]
+}

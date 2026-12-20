@@ -1959,7 +1959,7 @@
             else fit = '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">Tough</span>';
           }
           return `<tr class="hover:bg-slate-50">
-            <td class="px-3 py-2 font-medium text-slate-900">${escapeHtmlLive(r.institute)}</td>
+            <td class="px-3 py-2 font-medium text-slate-900"><a href="./college.html?q=${encodeURIComponent(r.institute || '')}&id=${encodeURIComponent(r.nmc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(r.institute)}</a></td>
             <td class="px-3 py-2 text-slate-700">${escapeHtmlLive(r.course)}</td>
             <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtmlLive(r.quota)}</span></td>
             <td class="px-3 py-2 text-slate-600">${escapeHtmlLive(r.category)}</td>
@@ -2149,7 +2149,7 @@
           const tCls = r.vacancy_type === 'Clear Vacancy' ? 'bg-emerald-50 text-emerald-700' : (r.vacancy_type === 'Newly Added' ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700');
           return `<tr class="hover:bg-slate-50">
             <td class="px-3 py-2 text-slate-600 whitespace-nowrap">${escapeHtmlLive(r.state)}</td>
-            <td class="px-3 py-2 font-medium text-slate-900">${escapeHtmlLive(r.institute)}</td>
+            <td class="px-3 py-2 font-medium text-slate-900"><a href="./college.html?q=${encodeURIComponent(r.institute || '')}&id=${encodeURIComponent(r.mcc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(r.institute)}</a></td>
             <td class="px-3 py-2 text-slate-700">${escapeHtmlLive(r.branch)}</td>
             <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtmlLive(r.quota || 'Other')}</span></td>
             <td class="px-3 py-2 text-slate-600 whitespace-nowrap">${escapeHtmlLive(r.category)}</td>

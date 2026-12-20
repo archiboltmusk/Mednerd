@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "updated_utc": "2026-12-20T10:30:00Z",
+  "fests": [
+    {
+      "fest_id": "pulse-aiims-delhi",
+      "college_id": "aiims-delhi",
+      "college_name": "AIIMS New Delhi",
+      "match_keys": ["aiims", "all india institute of medical sciences"],
+      "name": "PULSE",
+      "city": "New Delhi",
+      "type": "Cultural / Sports / Literary",
+      "month_typical": "September",
+      "status": "annual_reference",
+      "notes": "One of India's largest annual inter-medical college cultural and academic festivals."
+    },
+    {
+      "fest_id": "synapse-mamc",
+      "college_id": "700119",
+      "college_name": "Maulana Azad Medical College",
+      "match_keys": ["maulana azad"],
+      "name": "Synapse",
+      "city": "New Delhi",
+      "type": "Cultural / Academic",
+      "month_typical": "February",
+      "status": "annual_reference",
+      "notes": "Annual flagship festival of Maulana Azad Medical College."
+    },
+    {
+      "fest_id": "aavishkaar-kem",
+      "college_id": "700310",
+      "college_name": "Seth G.S. Medical College & KEM Hospital",
+      "match_keys": ["seth gordhandas", "seth g.s", "kem hospital"],
+      "name": "Aavishkaar",
+      "city": "Mumbai",
+      "type": "Cultural / Academic",
+      "month_typical": "February",
+      "status": "annual_reference",
+      "notes": "Annual inter-collegiate medical festival hosted by GSMC & KEM Hospital."
+    },
+    {
+      "fest_id": "invictus-kmc-manipal",
+      "college_id": "kmc-manipal",
+      "college_name": "Kasturba Medical College, Manipal",
+      "match_keys": ["kasturba medical college"],
+      "name": "Invictus",
+      "city": "Manipal",
+      "type": "Cultural / Sports",
+      "month_typical": "March",
+      "status": "annual_reference",
+      "notes": "Annual flagship cultural and sports fest of KMC Manipal."
+    }
+  ]
+}
