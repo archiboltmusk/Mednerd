@@ -601,6 +601,10 @@
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
               <span>Export CSV</span>
             </button>
+            <button id="shareChoicesBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              <span>Share Link</span>
+            </button>
             <button id="exportJsonBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
               <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
               <span>Export JSON</span>
@@ -3024,6 +3028,25 @@
         setTimeout(() => switchTab('chances'), 60);
       }
     });
+
+    (function wireShareChoices() {
+      const btn = document.getElementById('shareChoicesBtn');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          try {
+            const listObj = (state.choiceLists || []).find(l => l.id === state.activeListId) || (state.choiceLists || [])[0];
+            const ids = listObj && Array.isArray(listObj.items) ? listObj.items.slice(0, 60) : [];
+            const url = new URL(window.location.href);
+            url.searchParams.set('choices', encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(ids))))));
+            url.hash = 'choices';
+            navigator.clipboard?.writeText(url.toString());
+            const orig = btn.innerHTML;
+            btn.textContent = ids.length ? `Copied (${ids.length} choices)!` : 'Copied Link!';
+            setTimeout(() => { btn.innerHTML = orig; }, 1800);
+          } catch {}
+        });
+      }
+    })();
   </script>
 </body>
 </html>

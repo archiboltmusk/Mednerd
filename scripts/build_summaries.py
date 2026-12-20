@@ -73,6 +73,44 @@ def main() -> int:
     sum_path = LIVE_DIR / "vacancies_summary.json"
     sum_path.write_text(json.dumps(summary, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
+    # YoY Clear Vacancy Seat Increase Diff (2026 vs 2025) grouped by official MCC trailing code
+    def branch_code(b: str) -> str:
+        m = re.findall(r"\(([A-Z0-9\-]{2,6})\)", str(b or ""))
+        return m[-1] if m else norm_key(b)
+
+    code_2025: dict[str, int] = {}
+    code_2026: dict[str, int] = {}
+    for v in vac_2025:
+        if v.get("vacancy_type") != "Clear Vacancy":
+            continue
+        seats = int(v.get("total_seats") or 0)
+        if seats > 0:
+            c = branch_code(v.get("branch", ""))
+            if c:
+                code_2025[c] = code_2025.get(c, 0) + seats
+    for v in clear_2026:
+        seats = int(v.get("total_seats") or 0)
+        if seats > 0:
+            c = branch_code(v.get("branch", ""))
+            if c:
+                code_2026[c] = code_2026.get(c, 0) + seats
+    all_codes = set(code_2026) | set(code_2025)
+    deltas = [
+        {"code": c, "seats_2025": code_2025.get(c, 0), "seats_2026": code_2026.get(c, 0), "delta": code_2026.get(c, 0) - code_2025.get(c, 0)}
+        for c in all_codes
+        if (code_2025.get(c, 0) > 0 and code_2026.get(c, 0) > 0)
+    ]
+    deltas.sort(key=lambda x: (-x["delta"], -x["seats_2026"]))
+    seat_inc_path = LIVE_DIR / "seat_increase.json"
+    seat_inc_path.write_text(json.dumps({
+        "updated_utc": datetime.now(timezone.utc).isoformat(),
+        "total_2025_clear_seats": sum(code_2025.values()),
+        "total_2026_clear_seats": sum(code_2026.values()),
+        "net_delta": sum(code_2026.values()) - sum(code_2025.values()),
+        "codes": {d["code"]: d for d in deltas},
+        "top_increases": [d for d in deltas if d["delta"] > 0][:15],
+    }, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+
     meta = {
         "updated_utc": cr_data.get("updated_utc") or datetime.now(timezone.utc).isoformat(),
         "closing_ranks_count": len(cr_recs),
