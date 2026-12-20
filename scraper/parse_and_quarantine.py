@@ -1,10 +1,10 @@
 """
-Header-fingerprinting, 3-tier extraction, and zero-trust quarantine parser
+Fast PyMuPDF table-extraction, header-fingerprinting, and zero-trust quarantine parser
 for Indian PG medical counselling PDFs (driven by scraper/sources.yaml).
 
 Outputs:
   - data/live/2026/closing_ranks.json (only verified passing parses)
-  - data/quarantine/quarantine_report.json (suspicious / zero-row / scanned PDFs)
+  - data/quarantine/quarantine_report.json (suspicious / zero-row / scanned PDFs with sample text)
 """
 from __future__ import annotations
 
@@ -19,12 +19,7 @@ from typing import Dict, List, Optional, Tuple
 import yaml
 
 try:
-    import pdfplumber
-except ImportError:
-    pdfplumber = None
-
-try:
-    import fitz  # PyMuPDF
+    import fitz  # PyMuPDF (fast C-based table finder & text extractor)
 except ImportError:
     fitz = None
 
@@ -45,6 +40,7 @@ QUOTA_ALIASES = {
     "all india": "AIQ",
     "aiq": "AIQ",
     "deemed": "Deemed",
+    "management": "Deemed",
     "mng": "Deemed",
     "dnb": "DNB",
     "du": "DU",
@@ -54,6 +50,8 @@ QUOTA_ALIASES = {
     "ipu": "IPU",
     "esic": "ESIC",
     "afms": "AFMS",
+    "non-resident": "NRI",
+    "nri": "NRI",
     "state": "State",
 }
 
@@ -101,13 +99,16 @@ def extract_round(filename: str) -> str:
     if "mop" in low:
         return "Mop-Up"
     for n in ("3", "2", "1"):
-        if f"round_{n}" in low or f"round{n}" in low or f"_r{n}" in low:
+        if f"round_{n}" in low or f"round{n}" in low or f"_r{n}" in low or f"_p{n}" in low:
             return f"R{n}"
     return "Unknown"
 
 
 def parse_rank(val: str, rank_min: int, rank_max: int) -> Optional[int]:
-    digits = re.sub(r"[^\d]", "", val or "")
+    txt = (val or "").strip()
+    if not txt or len(txt) > 10:
+        return None
+    digits = re.sub(r"[^\d]", "", txt)
     if not digits:
         return None
     n = int(digits)
@@ -145,9 +146,14 @@ def fingerprint_header(row: List[str], header_aliases: Dict[str, List[str]]) -> 
     return mapping
 
 
-def tier1_pdfplumber(pdf_path: Path, cfg: Dict, master_names: List[str], master_map: Dict[str, str]) -> List[Dict]:
-    if pdfplumber is None:
-        return []
+def parse_pdf_fast(pdf_path: Path, cfg: Dict, master_names: List[str], master_map: Dict[str, str]) -> Tuple[List[Dict], int, str]:
+    """
+    Uses PyMuPDF (fitz) fast table extraction with dynamic header fingerprinting.
+    Returns (rows, page_count, sample_text_for_diagnostics).
+    """
+    if fitz is None:
+        return [], 0, ""
+
     aliases = cfg.get("header_aliases", {})
     settings = cfg.get("settings", {})
     rank_min = int(settings.get("rank_min", 1))
@@ -155,96 +161,84 @@ def tier1_pdfplumber(pdf_path: Path, cfg: Dict, master_names: List[str], master_
     min_inst = int(settings.get("min_institute_len", 5))
     round_label = extract_round(pdf_path.name)
 
-    rows: List[Dict] = []
-    col_map: Dict[str, int] = {}
-
-    with pdfplumber.open(pdf_path) as pdf:
-        for page in pdf.pages:
-            for table in (page.extract_tables() or []):
-                for raw_row in table:
-                    if not raw_row or len(raw_row) < 3:
-                        continue
-                    cleaned = [re.sub(r"\s+", " ", (c or "")).strip() for c in raw_row]
-
-                    # Try detecting/refreshing header fingerprint
-                    candidate_map = fingerprint_header(cleaned, aliases)
-                    if "rank" in candidate_map and ("institute" in candidate_map or "course" in candidate_map):
-                        col_map = candidate_map
-                        continue
-
-                    if not col_map or "rank" not in col_map:
-                        continue
-
-                    rank_idx = col_map["rank"]
-                    if rank_idx >= len(cleaned):
-                        continue
-                    rank = parse_rank(cleaned[rank_idx], rank_min, rank_max)
-                    if rank is None:
-                        continue
-
-                    inst_idx = col_map.get("institute")
-                    raw_inst = cleaned[inst_idx] if inst_idx is not None and inst_idx < len(cleaned) else ""
-                    if len(raw_inst) < min_inst:
-                        continue
-
-                    course_idx = col_map.get("course")
-                    quota_idx = col_map.get("quota")
-                    cat_idx = col_map.get("category")
-                    rnd_idx = col_map.get("round")
-
-                    canon_inst, nmc_id = canonical_college(raw_inst, master_names, master_map)
-                    rows.append({
-                        "round": cleaned[rnd_idx] if rnd_idx is not None and rnd_idx < len(cleaned) and cleaned[rnd_idx] else round_label,
-                        "rank": rank,
-                        "quota": canonical_quota(cleaned[quota_idx]) if quota_idx is not None and quota_idx < len(cleaned) else "Unknown",
-                        "institute": canon_inst,
-                        "nmc_id": nmc_id,
-                        "course": cleaned[course_idx] if course_idx is not None and course_idx < len(cleaned) else "Unknown",
-                        "category": cleaned[cat_idx] if cat_idx is not None and cat_idx < len(cleaned) else "All",
-                        "source_file": pdf_path.name,
-                        "tier": "tier1_pdfplumber",
-                    })
-    return rows
-
-
-def tier2_pymupdf_text(pdf_path: Path, cfg: Dict, master_names: List[str], master_map: Dict[str, str]) -> Tuple[List[Dict], int]:
-    if fitz is None:
-        return [], 0
-    settings = cfg.get("settings", {})
-    rank_min = int(settings.get("rank_min", 1))
-    rank_max = int(settings.get("rank_max", 350000))
-    round_label = extract_round(pdf_path.name)
-
-    rows: List[Dict] = []
     doc = fitz.open(str(pdf_path))
     page_count = len(doc)
-    pattern = re.compile(
-        r"^\s*(\d{1,6})\s+(AIQ|DNB|Deemed|DU|BHU|AMU|IPU|ESIC|AFMS|State)\s+(.+?)\s+((?:MD|MS|DNB|Diploma)\s+[A-Za-z0-9 &/\-]+)\s*$",
-        re.I,
-    )
-    for page in doc:
-        text = page.get_text("text") or ""
-        for line in text.splitlines():
-            m = pattern.match(line)
-            if not m:
+    rows: List[Dict] = []
+    col_map: Dict[str, int] = {}
+    sample_text = ""
+
+    # Capture a short text snippet from page 1/2 to help diagnose quarantined layouts
+    try:
+        sample_page = doc[min(1, page_count - 1)] if page_count > 0 else None
+        if sample_page is not None:
+            sample_text = re.sub(r"\s+", " ", sample_page.get_text("text") or "").strip()[:420]
+    except Exception:
+        pass
+
+    for page_idx in range(page_count):
+        page = doc[page_idx]
+        # Guard against extremely slow single pages on 1,700-page PDFs by extracting tables cleanly
+        try:
+            tables = page.find_tables()
+            table_list = tables.tables if tables else []
+        except Exception:
+            table_list = []
+
+        for tbl in table_list:
+            try:
+                raw_rows = tbl.extract() or []
+            except Exception:
                 continue
-            rank = parse_rank(m.group(1), rank_min, rank_max)
-            if rank is None:
-                continue
-            canon_inst, nmc_id = canonical_college(m.group(3), master_names, master_map)
-            rows.append({
-                "round": round_label,
-                "rank": rank,
-                "quota": canonical_quota(m.group(2)),
-                "institute": canon_inst,
-                "nmc_id": nmc_id,
-                "course": m.group(4).strip(),
-                "category": "All",
-                "source_file": pdf_path.name,
-                "tier": "tier2_pymupdf",
-            })
+            for raw_row in raw_rows:
+                if not raw_row or len(raw_row) < 3:
+                    continue
+                cleaned = [re.sub(r"\s+", " ", (c or "")).strip() for c in raw_row]
+
+                # Detect header fingerprint on every table/page in case columns shift mid-PDF
+                candidate = fingerprint_header(cleaned, aliases)
+                if "rank" in candidate and ("institute" in candidate or "course" in candidate):
+                    col_map = candidate
+                    continue
+
+                if not col_map or "rank" not in col_map:
+                    continue
+
+                rank_idx = col_map["rank"]
+                if rank_idx >= len(cleaned):
+                    continue
+                rank = parse_rank(cleaned[rank_idx], rank_min, rank_max)
+                if rank is None:
+                    continue
+
+                inst_idx = col_map.get("institute")
+                raw_inst = cleaned[inst_idx] if inst_idx is not None and inst_idx < len(cleaned) else ""
+                if len(raw_inst) < min_inst:
+                    continue
+
+                course_idx = col_map.get("course")
+                quota_idx = col_map.get("quota")
+                cat_idx = col_map.get("category")
+                rnd_idx = col_map.get("round")
+
+                canon_inst, nmc_id = canonical_college(raw_inst, master_names, master_map)
+                rows.append({
+                    "round": cleaned[rnd_idx] if rnd_idx is not None and rnd_idx < len(cleaned) and cleaned[rnd_idx] else round_label,
+                    "rank": rank,
+                    "quota": canonical_quota(cleaned[quota_idx]) if quota_idx is not None and quota_idx < len(cleaned) else "Unknown",
+                    "institute": canon_inst,
+                    "nmc_id": nmc_id,
+                    "course": cleaned[course_idx] if course_idx is not None and course_idx < len(cleaned) else "Unknown",
+                    "category": cleaned[cat_idx] if cat_idx is not None and cat_idx < len(cleaned) else "All",
+                    "source_file": pdf_path.name,
+                    "tier": "pymupdf_find_tables",
+                })
+
+        # Early bailout if first 5 pages of a huge PDF yield zero recognizable headers or rows
+        if page_idx == 4 and not col_map and not rows and page_count > 10:
+            break
+
     doc.close()
-    return rows, page_count
+    return rows, page_count, sample_text
 
 
 def aggregate_closing_ranks(rows: List[Dict]) -> List[Dict]:
@@ -300,13 +294,7 @@ def main() -> int:
         try:
             size_mb = pdf_path.stat().st_size / (1024 * 1024)
             print(f"[PARSE] {pdf_path.name} ({size_mb:.2f} MB)", flush=True)
-            rows: List[Dict] = []
-            page_count = 0
-            # Fast-path large PDFs (> 5 MB) straight to PyMuPDF to prevent CI timeouts
-            if size_mb <= 5.0:
-                rows = tier1_pdfplumber(pdf_path, cfg, master_names, master_map)
-            if not rows:
-                rows, page_count = tier2_pymupdf_text(pdf_path, cfg, master_names, master_map)
+            rows, page_count, sample_text = parse_pdf_fast(pdf_path, cfg, master_names, master_map)
 
             if not rows:
                 reason = "needs_ocr_or_unknown_layout" if page_count > 1 else "zero_allotment_rows"
@@ -315,10 +303,12 @@ def main() -> int:
                     "reason": reason,
                     "size_mb": round(size_mb, 2),
                     "page_count": page_count,
+                    "sample_text": sample_text,
                     "checked_utc": datetime.now(timezone.utc).isoformat(),
                 })
                 continue
 
+            print(f"[OK] {pdf_path.name} -> {len(rows)} rows extracted", flush=True)
             verified_rows.extend(rows)
         except Exception as exc:
             quarantined.append({

@@ -49,9 +49,14 @@ BROWSER_HEADERS = {
 }
 
 COMMON_KEYWORDS = [
-    "seat", "matrix", "allotment", "provisional", "final", "result",
-    "round", "bond", "schedule", "stray", "mop", "merit", "cutoff",
-    "notice", "counselling", "counseling", "pg", "md", "ms", "dnb",
+    "seat", "matrix", "allotment", "allotted", "provisional", "final", "result",
+    "round", "bond", "stray", "mop", "merit", "cutoff", "list",
+    "counselling", "counseling", "pg", "md", "ms", "dnb",
+]
+
+EXCLUDE_KEYWORDS = [
+    "driver", "legal_officer", "bams", "ayurveda", "homoeo", "homeo",
+    "unani", "siddha", "bhms", "bums", "nursing", "bds", "mds", "bpt", "pharmacy",
 ]
 
 SOURCES = [
@@ -122,6 +127,8 @@ def discover_pdf_links(session: requests.Session, source: Dict) -> Tuple[List[Di
         raw_pdf_count += 1
         label = re.sub(r"\s+", " ", a.get_text(" ", strip=True))
         haystack = f"{label.lower()} {low_href}"
+        if any(bad in haystack for bad in EXCLUDE_KEYWORDS):
+            continue
         if not any(kw in haystack for kw in COMMON_KEYWORDS):
             continue
         full_url = urljoin(source["url"], href)
