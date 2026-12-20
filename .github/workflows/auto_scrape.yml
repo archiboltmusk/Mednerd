@@ -50,7 +50,7 @@ jobs:
 
       - name: Fetch official PDFs (${{ matrix.region }})
         if: steps.filter.outputs.run == 'true'
-        run: python scraper/fetch_official_pdfs.py
+        run: python scraper/fetch_official_pdfs.py --region "${{ matrix.region }}"
 
       - name: Parse with header-fingerprinting & quarantine gate (${{ matrix.region }})
         if: steps.filter.outputs.run == 'true'
@@ -128,13 +128,32 @@ jobs:
               "records": merged_records,
           }, indent=2, ensure_ascii=False), encoding="utf-8")
 
+          seen_v = set()
+          merged_vacancies = []
+          for v_file in sorted(art_root.rglob("vacancies.json")):
+              try:
+                  d = json.loads(v_file.read_text(encoding="utf-8"))
+              except Exception:
+                  continue
+              for v in d.get("records", []):
+                  vk = (v.get("institute"), v.get("mcc_id"), v.get("branch"), v.get("quota"), v.get("category"), v.get("vacancy_type"), v.get("round"))
+                  if vk not in seen_v:
+                      seen_v.add(vk)
+                      merged_vacancies.append(v)
+
+          (live_out / "vacancies.json").write_text(json.dumps({
+              "updated_utc": datetime.now(timezone.utc).isoformat(),
+              "total_records": len(merged_vacancies),
+              "records": merged_vacancies,
+          }, indent=2, ensure_ascii=False), encoding="utf-8")
+
           (q_out / "quarantine_report.json").write_text(json.dumps({
               "updated_utc": datetime.now(timezone.utc).isoformat(),
               "count": len(merged_quarantine),
               "items": merged_quarantine,
           }, indent=2, ensure_ascii=False), encoding="utf-8")
 
-          print(f"Consolidated {len(merged_records)} records, {len(merged_quarantine)} quarantined files.")
+          print(f"Consolidated {len(merged_records)} closing ranks, {len(merged_vacancies)} vacancies, {len(merged_quarantine)} quarantined files.")
           PY
 
       - name: Commit updated verified data only if changed

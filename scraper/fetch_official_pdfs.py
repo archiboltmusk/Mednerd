@@ -15,16 +15,18 @@ Features:
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Tuple
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import requests
 import urllib3
+import yaml
 from bs4 import BeautifulSoup
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -34,6 +36,7 @@ RAW_DIR = ROOT / "data" / "raw"
 LATEST_DIR = ROOT / "data" / "latest"
 MANIFEST_PATH = LATEST_DIR / "source_manifest.json"
 
+CONFIG_PATH = Path(__file__).resolve().parent / "sources.yaml"
 MAX_PDFS_PER_SOURCE = 8
 
 BROWSER_HEADERS = {
@@ -167,7 +170,33 @@ def safe_filename(source_id: str, url: str) -> str:
     return f"{source_id}__{slug}"
 
 
+def load_sources(region: str) -> List[Dict]:
+    if CONFIG_PATH.exists():
+        cfg = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")) or {}
+        raw_sources = cfg.get("sources", [])
+        if raw_sources:
+            out = []
+            for s in raw_sources:
+                if region != "all" and s.get("region") != region:
+                    continue
+                parsed = urlparse(s["url"])
+                out.append({
+                    "id": s["id"],
+                    "name": s.get("name", s["id"]),
+                    "region": s.get("region", "national"),
+                    "url": s["url"],
+                    "referer": s.get("referer") or f"{parsed.scheme}://{parsed.netloc}/",
+                })
+            return out
+    return SOURCES
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--region", default="all", help="Filter sources.yaml boards by region")
+    args = parser.parse_args()
+
+    sources = load_sources(args.region)
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     manifest = load_manifest()
     manifest["last_checked_utc"] = datetime.now(timezone.utc).isoformat()
@@ -177,7 +206,7 @@ def main() -> int:
     session = requests.Session()
     downloaded = 0
 
-    for source in SOURCES:
+    for source in sources:
         try:
             links, diag = discover_pdf_links(session, source)
             manifest["sources"][source["id"]] = diag
@@ -214,7 +243,7 @@ def main() -> int:
 
     save_manifest(manifest)
     ok_sources = sum(1 for v in manifest["sources"].values() if "status_code" in v)
-    print(f"Done. Sources OK: {ok_sources}/{len(SOURCES)} | New/updated PDFs: {downloaded} | Errors: {len(manifest['errors'])}")
+    print(f"Region={args.region} | Sources OK: {ok_sources}/{len(sources)} | New/updated PDFs: {downloaded} | Errors: {len(manifest['errors'])}")
     return 0
 
 

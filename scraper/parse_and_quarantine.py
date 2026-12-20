@@ -527,6 +527,92 @@ def aggregate_closing_ranks(rows: List[Dict]) -> List[Dict]:
     return sorted(grouped.values(), key=lambda x: (x["course"], x["closing_rank"]))
 
 
+
+MCC_STATES = (
+    r"Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chandigarh|Chhattisgarh|"
+    r"Dadra and Nagar Haveli|Delhi|Goa|Gujarat|Haryana|Himachal Pradesh|"
+    r"Jammu and Kashmir|Jharkhand|Karnataka|Kerala|Ladakh|Madhya Pradesh|"
+    r"Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Puducherry|"
+    r"Punjab|Rajasthan|Sikkim|Tamil Nadu|Telangana|Tripura|Uttar Pradesh|"
+    r"Uttarakhand|West Bengal"
+)
+
+VAC_ROW_PAT = re.compile(
+    rf"^({MCC_STATES})\s+(.+?)\s+"
+    rf"(All\s+India|DNB\s+Quota|DNB|Deemed(?:/Paid\s+Seats\s+Quota)?|Management(?:/Paid\s+Seats\s+Quota)?|Delhi\s+University|DU|IP\s+University|BHU|AMU|ESIC|AFMS|Internal\s+PG\s+Quota)\s+"
+    rf"((?:M\.D\.|M\.S\.|DNB|DIPLOMA).+?)\s+"
+    rf"(OP|BC|OBC|EW|EWS|SC|ST|UR)\s+(NO|PH|PWD)\s+(\d{{1,3}})$",
+    re.I,
+)
+
+
+def parse_vacancy_pdf(pdf_path: Path) -> Tuple[List[Dict], Dict[str, str]]:
+    """Parse clean horizontal MCC Clear/Virtual Vacancy PDFs and harvest numeric institute IDs."""
+    if pymupdf is None:
+        return [], {}
+    doc = pymupdf.open(str(pdf_path))
+    if len(doc) == 0:
+        doc.close()
+        return [], {}
+
+    head_txt = " ".join((doc[i].get_text("text") or "")[:1200] for i in range(min(2, len(doc))))
+    low_head = head_txt.lower()
+    if "statename" not in low_head or "totalseats" not in low_head:
+        doc.close()
+        return [], {}
+
+    vac_type = "Virtual Vacancy" if "virtual vacancy" in low_head else ("Clear Vacancy" if "clear vacancy" in low_head else "Newly Added")
+    round_lbl = extract_round_from_text(head_txt, extract_round(pdf_path.name))
+
+    vac_rows: List[Dict] = []
+    discovered_ids: Dict[str, str] = {}
+    state_start_pat = re.compile(rf"^({MCC_STATES})\b")
+
+    for page in doc:
+        lines = reconstruct_visual_lines(page)
+        merged: List[str] = []
+        buf = ""
+        for ln in lines:
+            clean = re.sub(r"\s+", " ", ln).strip()
+            if not clean or re.match(r"^(?:Page\s+\d+|StateName\s+InstituteType|VIRTUAL\s+VACANCY|CLEAR\s+VACANCY|UPDATED\s+CLEAR|NEWLY\s+ADDED)", clean, re.I):
+                continue
+            if state_start_pat.match(clean):
+                if buf:
+                    merged.append(buf)
+                buf = clean
+            elif buf:
+                buf += " " + clean
+        if buf:
+            merged.append(buf)
+
+        for rec in merged:
+            m = VAC_ROW_PAT.match(rec)
+            if not m:
+                continue
+            st, inst_blob, quota, branch, cat, pwd_flag, seats_s = m.groups()
+            mcc_id_m = re.search(r"\((\d{5,7})\)", inst_blob)
+            mcc_id = mcc_id_m.group(1) if mcc_id_m else None
+            # Strip leading InstituteType words (e.g. "All India except Central University")
+            inst_clean = re.sub(r"^(?:All\s+India(?:\s+except\s+Central\s+University)?|Deemed\s+University|DNB(?:\s+Post\s+MBBS)?|Central\s+University|ESIC|AFMS)\s+", "", inst_blob, flags=re.I).strip(" ,.-")
+            if mcc_id and len(inst_clean) >= 5:
+                discovered_ids[inst_clean] = mcc_id
+            vac_rows.append({
+                "state": st,
+                "institute": inst_clean,
+                "mcc_id": mcc_id,
+                "quota": canonical_quota(quota),
+                "branch": re.sub(r"\s+", " ", branch).strip(),
+                "category": f"{cat.upper()}{' PwD' if pwd_flag.upper() in ('PH', 'PWD') else ''}",
+                "total_seats": int(seats_s),
+                "vacancy_type": vac_type,
+                "round": round_lbl,
+                "source_file": pdf_path.name,
+            })
+
+    doc.close()
+    return vac_rows, discovered_ids
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--region", default="all", help="Filter PDFs by region prefix via sources.yaml")
@@ -549,12 +635,22 @@ def main() -> int:
         pdfs = [p for p in pdfs if p.name.split("__", 1)[0] in region_sources]
 
     verified_rows: List[Dict] = []
+    vacancy_rows: List[Dict] = []
+    discovered_master: Dict[str, str] = {}
     quarantined: List[Dict] = []
 
     for pdf_path in pdfs:
         try:
             size_mb = pdf_path.stat().st_size / (1024 * 1024)
             print(f"[PARSE] {pdf_path.name} ({size_mb:.2f} MB)", flush=True)
+            # First check if this is a clean horizontal MCC Clear/Virtual Vacancy matrix
+            v_rows, v_ids = parse_vacancy_pdf(pdf_path)
+            if v_rows:
+                print(f"[VACANCY OK] {pdf_path.name} -> {len(v_rows)} rows, {len(v_ids)} institute IDs", flush=True)
+                vacancy_rows.extend(v_rows)
+                discovered_master.update(v_ids)
+                continue
+
             rows, page_count, sample_text = parse_pdf(pdf_path, cfg, master_names, master_map)
 
             if not rows:
@@ -618,7 +714,31 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    print(f"Region={args.region} | PDFs={len(pdfs)} | VerifiedRows={len(verified_rows)} | Quarantined={len(quarantined)}")
+    if vacancy_rows:
+        (LIVE_DIR / "vacancies.json").write_text(
+            json.dumps(
+                {
+                    "updated_utc": datetime.now(timezone.utc).isoformat(),
+                    "region_filter": args.region,
+                    "total_records": len(vacancy_rows),
+                    "records": vacancy_rows,
+                },
+                indent=2,
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+    if discovered_master:
+        MASTER_COLLEGES_PATH.parent.mkdir(parents=True, exist_ok=True)
+        existing_map = {m["name"]: m.get("nmc_id") for m in master if m.get("name")}
+        for name, mid in discovered_master.items():
+            existing_map[name] = existing_map.get(name) or mid
+        MASTER_COLLEGES_PATH.write_text(
+            json.dumps([{"name": k, "nmc_id": v} for k, v in sorted(existing_map.items())], indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+
+    print(f"Region={args.region} | PDFs={len(pdfs)} | VerifiedRows={len(verified_rows)} | VacancyRows={len(vacancy_rows)} | Quarantined={len(quarantined)}")
     return 0
 
 
