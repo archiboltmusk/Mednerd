@@ -28,6 +28,18 @@
       color: #0f172a;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+    h2 { font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif; letter-spacing: -0.015em; }
+    .font-mono, td.font-mono, th.font-mono { font-family: 'SF Mono', ui-monospace, Menlo, Monaco, monospace; font-variant-numeric: tabular-nums; }
+    html.dark body { background-color: #0b1120; color: #e2e8f0; }
+    html.dark header, html.dark .bg-white { background-color: #0f172a !important; color: #e2e8f0; }
+    html.dark .bg-slate-50, html.dark .bg-slate-50\/40 { background-color: #162032 !important; }
+    html.dark .border-slate-200, html.dark .border-slate-100, html.dark .border-slate-300 { border-color: #243247 !important; }
+    html.dark .text-slate-900, html.dark .text-slate-800 { color: #f8fafc !important; }
+    html.dark .text-slate-700, html.dark .text-slate-600 { color: #cbd5e1 !important; }
+    html.dark .text-slate-500 { color: #94a3b8 !important; }
+    html.dark input, html.dark select, html.dark textarea { background-color: #162032 !important; color: #f8fafc !important; border-color: #334155 !important; }
+    html.dark tr:hover { background-color: #1e293b !important; }
+    html.dark thead { background-color: #162032 !important; }
     .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
     .scrollbar-thin::-webkit-scrollbar-track { background: #f1f5f9; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -89,6 +101,8 @@
           <option value="SC PwD">SC PwD</option>
           <option value="ST PwD">ST PwD</option>
         </select>
+        <button id="themeToggleBtn" type="button" title="Toggle Dark Mode" aria-label="Toggle dark mode"
+          class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">☾</button>
         <button id="openCmdKBtn" type="button" title="Global Search (Cmd+K / Ctrl+K)"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-700 transition">
           <span>Search</span>
@@ -3044,6 +3058,24 @@
             btn.textContent = ids.length ? `Copied (${ids.length} choices)!` : 'Copied Link!';
             setTimeout(() => { btn.innerHTML = orig; }, 1800);
           } catch {}
+        });
+      }
+    })();
+
+    (function wireThemeToggle() {
+      const btn = document.getElementById('themeToggleBtn');
+      const apply = (dark) => {
+        document.documentElement.classList.toggle('dark', dark);
+        if (btn) btn.textContent = dark ? '☀' : '☾';
+      };
+      let dark = false;
+      try { dark = localStorage.getItem('mednerd_theme') === 'dark'; } catch {}
+      apply(dark);
+      if (btn) {
+        btn.addEventListener('click', () => {
+          dark = !document.documentElement.classList.contains('dark');
+          apply(dark);
+          try { localStorage.setItem('mednerd_theme', dark ? 'dark' : 'light'); } catch {}
         });
       }
     })();
