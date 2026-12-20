@@ -15,6 +15,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: mednerd-data-write
+  cancel-in-progress: false
+
 jobs:
   scrape-matrix:
     runs-on: ubuntu-latest
@@ -63,6 +67,7 @@ jobs:
           name: mednerd-${{ matrix.region }}
           path: |
             data/live/2026/
+            data/master/
             data/quarantine/
             data/latest/source_manifest.json
           if-no-files-found: ignore
@@ -90,8 +95,10 @@ jobs:
 
           art_root = Path("/tmp/mednerd_artifacts")
           live_out = Path("data/live/2026")
+          master_out = Path("data/master")
           q_out = Path("data/quarantine")
           live_out.mkdir(parents=True, exist_ok=True)
+          master_out.mkdir(parents=True, exist_ok=True)
           q_out.mkdir(parents=True, exist_ok=True)
 
           seen_keys = set()
@@ -147,13 +154,35 @@ jobs:
               "records": merged_vacancies,
           }, indent=2, ensure_ascii=False), encoding="utf-8")
 
+          master_map = {}
+          existing_master = master_out / "colleges_master.json"
+          if existing_master.exists():
+              try:
+                  for m in json.loads(existing_master.read_text(encoding="utf-8")):
+                      if m.get("name"):
+                          master_map[m["name"]] = m.get("nmc_id")
+              except Exception:
+                  pass
+          for m_file in sorted(art_root.rglob("colleges_master.json")):
+              try:
+                  for m in json.loads(m_file.read_text(encoding="utf-8")):
+                      if m.get("name"):
+                          master_map[m["name"]] = master_map.get(m["name"]) or m.get("nmc_id")
+              except Exception:
+                  continue
+          if master_map:
+              existing_master.write_text(
+                  json.dumps([{"name": k, "nmc_id": v} for k, v in sorted(master_map.items())], indent=2, ensure_ascii=False),
+                  encoding="utf-8",
+              )
+
           (q_out / "quarantine_report.json").write_text(json.dumps({
               "updated_utc": datetime.now(timezone.utc).isoformat(),
               "count": len(merged_quarantine),
               "items": merged_quarantine,
           }, indent=2, ensure_ascii=False), encoding="utf-8")
 
-          print(f"Consolidated {len(merged_records)} closing ranks, {len(merged_vacancies)} vacancies, {len(merged_quarantine)} quarantined files.")
+          print(f"Consolidated {len(merged_records)} closing ranks, {len(merged_vacancies)} vacancies, {len(master_map)} master colleges, {len(merged_quarantine)} quarantined files.")
           PY
 
       - name: Regenerate X/Twitter editorial data cards
@@ -165,10 +194,15 @@ jobs:
         run: |
           git config user.name "mednerd-bot"
           git config user.email "bot@mednerd.local"
-          git add data/live/ data/quarantine/ assets/x_cards/
+          git add data/live/ data/master/ data/quarantine/ assets/x_cards/
           if git diff --cached --quiet; then
             echo "No new verified counselling data changes."
           else
             git commit -m "data: auto-update verified counselling ranks & quarantine log"
-            git push
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main && git push && exit 0
+              echo "Push attempt $i failed; retrying..."
+              sleep 3
+            done
+            exit 1
           fi
