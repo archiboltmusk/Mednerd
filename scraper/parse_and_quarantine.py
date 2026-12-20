@@ -427,10 +427,31 @@ def extract_fast_text_rows(doc, round_label: str, source_file: str, rank_min: in
             course_raw = m.group(4).strip()
             tail = (m.group(5) or "").strip()
 
-            # Check if tail contains a second allotment (e.g. Round 2 upgraded seat)
+            # Check if tail contains a second allotment (e.g. Round 2 upgraded seat).
+            # Emit BOTH the earlier Round 1 allotment AND the upgraded Round 2 seat so
+            # Mednerd can show real R1 -> R2 rank progression with zero extra PDFs.
+            prev_seat = None
             if tail:
-                upg_m = re.search(rf"{quota_group}\s+(.{{5,160}}?)\s+{course_group}(?:\s+(.*))?$", tail, re.I)
+                upg_m = re.search(rf"{quota_group}\s+(.{{5,240}}?)\s+{course_group}(?:\s+(.*))?$", tail, re.I)
                 if upg_m:
+                    prev_inst_clean = clean_institute(raw_inst)
+                    prev_course_clean = normalize_course(course_raw)
+                    bad_course_rx = r"(?:\b(?:SC|ST|OBC|EWS|UR|OPEN|PWD)\s+(?:SC|ST|OBC|EWS|UR|OPEN|PWD)\b|\(NBEMS\)\s*(?:Not|Open|OBC|EWS|SC|ST|UR|GN|General\s+Category)\b|^(?:M\.D\.|M\.S\.|DNB)\s*(?:SC|ST|OBC|EWS|UR|OPEN|All|Not)\b)"
+                    if len(prev_inst_clean) >= 5 and "quota" not in prev_course_clean.lower() and not re.search(bad_course_rx, prev_course_clean, re.I):
+                        prev_canon, prev_id = canonical_college(prev_inst_clean, master_names, master_map)
+                        prev_round = "R1" if round_label == "R2" else ("R2" if round_label == "R3" else "Prev")
+                        if prev_round in ("R1", "R2"):
+                            prev_seat = (prev_canon, prev_course_clean)
+                            rows.append({
+                                "round": prev_round,
+                                "rank": rank,
+                                "quota": canonical_quota(quota_raw),
+                                "institute": prev_canon,
+                                "nmc_id": prev_id,
+                                "course": prev_course_clean,
+                                "category": "All",
+                                "source_file": source_file,
+                            })
                     quota_raw = upg_m.group(1)
                     raw_inst = upg_m.group(2).strip(" ,.-")
                     course_raw = upg_m.group(3).strip()
