@@ -232,6 +232,18 @@
             </div>
           </div>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+          <div>
+            <label for="chancesBranchFilter" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Filter Subject / Branch (optional)</label>
+            <input id="chancesBranchFilter" type="text" placeholder="e.g. Medicine, Surgery, Radiology, Anaesthesia, DNB..." class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="chancesStateFilter" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Filter State / UT (4,418 tagged rows)</label>
+            <select id="chancesStateFilter" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">All States / UTs</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -811,6 +823,12 @@
             <option value="">All Quotas</option>
           </select>
         </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">State / UT</label>
+            <select id="liveStateFilter" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">All States</option>
+            </select>
+          </div>
         <div>
           <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Category</label>
           <select id="liveCategoryFilter" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -2091,7 +2109,19 @@
         if (qSel && qSel.options.length === 1) quotas.forEach(q => { const o = document.createElement('option'); o.value = q; o.textContent = q; qSel.appendChild(o); });
         if (cSel && cSel.options.length === 1) cats.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; cSel.appendChild(o); });
 
-        ['liveSearchInput', 'liveQuotaFilter', 'liveCategoryFilter', 'liveRankInput'].forEach(id => {
+        const stSelLive = document.getElementById('liveStateFilter');
+        if (stSelLive && stSelLive.options.length === 1) {
+          [...new Set(liveState.records.map(r => r.state).filter(Boolean))].sort().forEach(s => {
+            const o = document.createElement('option'); o.value = s; o.textContent = s; stSelLive.appendChild(o);
+          });
+        }
+        const stSelCh = document.getElementById('chancesStateFilter');
+        if (stSelCh && stSelCh.options.length === 1) {
+          [...new Set(liveState.records.map(r => r.state).filter(Boolean))].sort().forEach(s => {
+            const o = document.createElement('option'); o.value = s; o.textContent = s; stSelCh.appendChild(o);
+          });
+        }
+        ['liveSearchInput', 'liveQuotaFilter', 'liveStateFilter', 'liveCategoryFilter', 'liveRankInput'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { liveState.limit = 150; applyLiveFilters(); });
         });
@@ -2130,11 +2160,13 @@
     function applyLiveFilters() {
       const q = (document.getElementById('liveSearchInput')?.value || '').trim().toLowerCase();
       const quota = document.getElementById('liveQuotaFilter')?.value || '';
+      const stateFilter = document.getElementById('liveStateFilter')?.value || '';
       const cat = document.getElementById('liveCategoryFilter')?.value || '';
       const myRank = Number(document.getElementById('liveRankInput')?.value || 0);
 
       liveState.filtered = liveState.records.filter(r => {
         if (quota && r.quota !== quota) return false;
+        if (stateFilter && r.state !== stateFilter) return false;
         if (cat && r.category !== cat) return false;
         if (q && !(String(r.institute || '').toLowerCase().includes(q) || String(r.course || '').toLowerCase().includes(q))) return false;
         return true;
@@ -2596,7 +2628,13 @@
         }
         chancesState.loaded = true;
 
-        ['chancesAirInput', 'chancesCatSelect', 'chancesQuotaSelect', 'chancesIncludeAllCheck'].forEach(id => {
+        const stChInit = document.getElementById('chancesStateFilter');
+      if (stChInit && stChInit.options.length === 1 && chancesState.cr.length) {
+        [...new Set(chancesState.cr.map(r => r.state).filter(Boolean))].sort().forEach(s => {
+          const o = document.createElement('option'); o.value = s; o.textContent = s; stChInit.appendChild(o);
+        });
+      }
+      ['chancesAirInput', 'chancesCatSelect', 'chancesQuotaSelect', 'chancesBranchFilter', 'chancesStateFilter', 'chancesIncludeAllCheck'].forEach(id => {
           const el = document.getElementById(id);
           if (!el) return;
           el.addEventListener(el.tagName === 'INPUT' && el.type === 'number' ? 'input' : 'change', () => {
@@ -2673,11 +2711,15 @@
       const air = Math.max(1, Number(document.getElementById('chancesAirInput')?.value || state.userRank || 50000));
       const cat = document.getElementById('chancesCatSelect')?.value || 'UR/OPEN';
       const quotaScope = document.getElementById('chancesQuotaSelect')?.value || 'ALL';
+      const branchQuery = (document.getElementById('chancesBranchFilter')?.value || '').trim().toLowerCase();
+      const stateScope = document.getElementById('chancesStateFilter')?.value || '';
       const includeAll = document.getElementById('chancesIncludeAllCheck')?.checked !== false;
       chancesState.currentAir = air;
       chancesState.currentCat = cat;
 
       const filtered = chancesState.cr.filter(r => {
+        if (stateScope && r.state !== stateScope) return false;
+        if (branchQuery && !String(r.course || '').toLowerCase().includes(branchQuery)) return false;
         const rc = String(r.category || '');
         const catMatch = rc === cat || (includeAll && rc === 'All' && !cat.includes('PwD'));
         if (!catMatch) return false;
