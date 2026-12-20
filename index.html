@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mednerd — Open NEET-PG Counselling, Live 2026 Cutoffs, Rank Scan &amp; ROI</title>
-  <meta name="description" content="Free, open-source NEET-PG counselling workstation with 10,590 verified 2026 MCC Round 2 closing ranks, Rank Scan, Bond/Stipend ROI, and Choice Builder." />
+  <meta name="description" content="Free, open-source NEET-PG counselling workstation with 10,636 verified 2026 MCC Round 2 closing ranks, Rank Scan, Bond/Stipend ROI, and Choice Builder." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Mednerd — Live 2026 NEET-PG Cutoffs &amp; ROI Workstation" />
-  <meta property="og:description" content="Search 10,590 verified MCC Round 2 closing ranks by branch, quota, category &amp; AIR. Free &amp; open-source forever." />
+  <meta property="og:description" content="Search 10,636 verified MCC Round 2 closing ranks by branch, quota, category &amp; AIR. Free &amp; open-source forever." />
   <meta property="og:image" content="./assets/og-mednerd.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Mednerd — Live 2026 NEET-PG Cutoffs &amp; ROI Workstation" />
-  <meta name="twitter:description" content="10,590 verified MCC Round 2 cutoffs, Rank Scan, Bond &amp; Stipend ROI — free alternative to paid counselling trackers." />
+  <meta name="twitter:description" content="10,636 verified MCC Round 2 cutoffs, Rank Scan, Bond &amp; Stipend ROI — free alternative to paid counselling trackers." />
   <meta name="twitter:image" content="./assets/og-mednerd.png" />
   <link rel="icon" type="image/png" href="./assets/icon-192.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
@@ -179,7 +179,7 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">What Can I Get? — Live 2026 Verdict</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Instant Safe / Target / Reach breakdown across all <strong>10,590 verified MCC Round 2 closing ranks</strong> + live <strong>2026 Round 3 Clear Vacancies</strong>. Zero estimated multipliers.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Instant Safe / Target / Reach breakdown across all <strong><span id="chancesTotalLiveCount">10,636</span> verified MCC Round 2 closing ranks</strong> + live <strong>2026 Round 3 Clear Vacancies</strong>. Zero estimated multipliers.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="chancesBuildListBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">Auto-Build Choice List</button>
@@ -2180,7 +2180,8 @@
           if (dist < g.sortAir) g.sortAir = dist;
           const cat = String(r.category || '').toUpperCase();
           if (cat.includes('PWD') || cat.includes('PH')) g.pwd.push(`${r.category.replace('UR/OPEN', 'UR')}: ${fmt(air)}`);
-          else if (cat === 'UR/OPEN' || cat === 'OPEN' || cat === 'UR' || cat === 'OP' || cat === 'ALL') g.ur = g.ur == null ? air : Math.max(g.ur, air);
+          else if (cat === 'UR/OPEN' || cat === 'OPEN' || cat === 'UR' || cat === 'OP') g.ur = g.ur == null ? air : Math.max(g.ur, air);
+          else if (cat === 'ALL') g.pwd.push(`All*: ${fmt(air)}`);
           else if (cat === 'OBC' || cat === 'BC') g.obc = g.obc == null ? air : Math.max(g.obc, air);
           else if (cat === 'EWS' || cat === 'EW') g.ews = g.ews == null ? air : Math.max(g.ews, air);
           else if (cat === 'SC') g.sc = g.sc == null ? air : Math.max(g.sc, air);
@@ -2432,7 +2433,7 @@
       if (cmdKState.loaded) return;
       cmdKState.loaded = true;
       const items = [
-        { type: 'Tab', title: 'Live 2026 Cutoffs', sub: 'Search 10,590 verified MCC closing ranks', action: () => { switchTab('live'); setLiveMode('cutoffs'); } },
+        { type: 'Tab', title: 'Live 2026 Cutoffs', sub: 'Search 10,636 verified MCC closing ranks', action: () => { switchTab('live'); setLiveMode('cutoffs'); } },
         { type: 'Tab', title: 'R3 Vacancies (2026)', sub: 'Filter 32,519 live 2026 Clear/Virtual/Newly Added seats', action: () => { switchTab('live'); setLiveMode('vacancies'); } },
         { type: 'Tab', title: 'Rank Scan', sub: 'Marks to AIR predictor', action: () => switchTab('rankscan') },
         { type: 'Tab', title: 'Net ROI & Bond', sub: 'Compare stipend vs tuition & bond traps', action: () => switchTab('roi') },
@@ -2653,13 +2654,19 @@
       const ik = normBranchKey(String(inst || '').slice(0, 32));
       const direct = chancesState.vacByInstBranch[`${ik}||${bk}`];
       if (direct) return direct;
-      const shortIk = ik.split(' ').slice(0, 2).join(' ');
-      if (shortIk.length < 6) return 0;
+      const stop = new Set(['medical', 'college', 'institute', 'hospital', 'government', 'govt', 'centre', 'center', 'sciences', 'science', 'research', 'national', 'india', 'state', 'general', 'super', 'specialty', 'district', 'city']);
+      const iTokens = normBranchKey(String(inst || '')).split(' ').filter(t => t.length >= 4 && !stop.has(t));
+      const bTokens = bk.split(' ').filter(t => t.length >= 4 && !['general', 'medicine', 'nbems', 'diploma'].includes(t));
+      if (!iTokens.length || !bk) return 0;
+      let total = 0;
       for (const [k, v] of Object.entries(chancesState.vacByInstBranch)) {
         const [ki, kb] = k.split('||');
-        if (ki.includes(shortIk) && (kb === bk || kb.includes(bk) || bk.includes(kb))) return v;
+        const branchOk = kb === bk || kb.includes(bk) || bk.includes(kb) || (bTokens.length && bTokens.every(t => kb.includes(t)));
+        if (!branchOk) continue;
+        const hits = iTokens.filter(t => ki.includes(t)).length;
+        if (hits >= Math.min(2, iTokens.length)) total += Number(v || 0);
       }
-      return 0;
+      return total;
     }
 
     function renderChancesVerdict() {
@@ -2720,6 +2727,8 @@
       document.getElementById('chancesReachCount').textContent = reachTotal.toLocaleString('en-IN');
       document.getElementById('chancesVacSeats').textContent = totalVac.toLocaleString('en-IN');
       document.getElementById('chancesBranchMeta').textContent = `${branches.length} specialties open`;
+      const totalLiveEl = document.getElementById('chancesTotalLiveCount');
+      if (totalLiveEl && liveState.records && liveState.records.length) totalLiveEl.textContent = liveState.records.length.toLocaleString('en-IN');
 
       const advisor = document.getElementById('chancesAdvisorBox');
       if (advisor) {
