@@ -218,6 +218,24 @@
     const params = new URLSearchParams(window.location.search);
     const queryName = (params.get('q') || '').trim();
     const queryId = (params.get('id') || '').trim();
+    const queryAir = Number(params.get('air') || 0);
+    const queryCat = (params.get('cat') || 'UR/OPEN').trim();
+    function chanceBadge(closingAir) {
+      if (!(queryAir > 0) || !(closingAir > 0)) return '';
+      const ratio = closingAir / queryAir;
+      if (ratio >= 1.0) return '<span class="tag ok">Safe</span>';
+      if (ratio >= 0.85) return '<span class="tag warn">Target</span>';
+      if (ratio >= 0.70) return '<span class="tag indigo">Reach</span>';
+      return '<span class="tag">Stretch</span>';
+    }
+    function catClosingFromGroup(g) {
+      const c = queryCat.toUpperCase();
+      if (c === 'OBC') return g.obc || g.ur;
+      if (c === 'EWS') return g.ews || g.ur;
+      if (c === 'SC') return g.sc || g.ur;
+      if (c === 'ST') return g.st || g.ur;
+      return g.ur;
+    }
 
     function esc(s) {
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -262,12 +280,13 @@
     }
 
     async function init() {
-      const [profData, facData, festData, crData, vacSummary] = await Promise.all([
+      const [profData, facData, festData, crData, vacSummary, metaData] = await Promise.all([
         loadJsonSafe('./data/colleges_profiles.json'),
         loadJsonSafe('./data/faculty.json'),
         loadJsonSafe('./data/fests.json'),
         loadJsonSafe('./data/live/2026/closing_ranks.json'),
-        loadJsonSafe('./data/live/2026/vacancies_summary.json')
+        loadJsonSafe('./data/live/2026/vacancies_summary.json'),
+        loadJsonSafe('./data/live/2026/meta.json')
       ]);
 
       const profiles = (profData && profData.profiles) || [];
@@ -288,7 +307,13 @@
       const badges = [];
       if (queryId || (profile && profile.id)) badges.push(`<span class="pill id">ID: ${esc(queryId || profile.id)}</span>`);
       if (profile) badges.push(`<span class="pill type">${esc(profile.type)}</span>`);
-      badges.push('<span class="pill">Live 2026 Sync</span>');
+      if (queryAir > 0) badges.push(`<span class="pill id">AIR ${queryAir.toLocaleString('en-IN')} • ${esc(queryCat)}</span>`);
+      if (metaData && metaData.updated_utc) {
+        const ageHrs = (Date.now() - new Date(metaData.updated_utc).getTime()) / 36e5;
+        badges.push(ageHrs > 48 ? `<span class="pill" style="background:#fef3c7;color:#92400e">Data ${Math.round(ageHrs)}h old</span>` : '<span class="pill">Live 2026 Sync</span>');
+      } else {
+        badges.push('<span class="pill">Live 2026 Sync</span>');
+      }
       document.getElementById('heroBadges').innerHTML = badges.join('');
 
       document.getElementById('kpiStipend').textContent = profile && profile.stipend_y1 ? `₹${Math.round(profile.stipend_y1 / 1000)}k` : '—';
@@ -356,14 +381,16 @@
         const meta = document.getElementById('cutoffsMeta');
         const btn = document.getElementById('cutoffsToggleBtn');
         if (btn) btn.textContent = showMatrix ? 'Show Flat Rows' : 'Show Category Matrix';
+        const hasAir = queryAir > 0;
         if (showMatrix) {
-          head.innerHTML = '<tr><th>Specialty</th><th>Quota</th><th>Rnd</th><th class="r">UR/OPEN</th><th class="r">OBC</th><th class="r">EWS</th><th class="r">SC</th><th class="r">ST</th><th class="r">PwD</th></tr>';
-          meta.textContent = `${matrixRows.length.toLocaleString('en-IN')} specialties • ${crRows.length.toLocaleString('en-IN')} category rows`;
+          head.innerHTML = `<tr><th>Specialty</th><th>Quota</th><th>Rnd</th>${hasAir ? '<th>Chance</th>' : ''}<th class="r">UR/OPEN</th><th class="r">OBC</th><th class="r">EWS</th><th class="r">SC</th><th class="r">ST</th><th class="r">PwD</th></tr>`;
+          meta.textContent = `${matrixRows.length.toLocaleString('en-IN')} specialties • ${crRows.length.toLocaleString('en-IN')} category rows${hasAir ? ` • Highlighted for AIR ${queryAir.toLocaleString('en-IN')} (${queryCat})` : ''}`;
           body.innerHTML = matrixRows.length
             ? matrixRows.slice(0, 80).map(g => `<tr>
                 <td style="font-weight:600">${esc(g.course)}</td>
                 <td><span class="tag indigo">${esc(g.quota)}</span></td>
                 <td>${esc(g.round)}</td>
+                ${hasAir ? `<td>${chanceBadge(catClosingFromGroup(g)) || '—'}</td>` : ''}
                 <td class="r mono" style="font-weight:700">${fmtAir(g.ur)}</td>
                 <td class="r mono">${fmtAir(g.obc)}</td>
                 <td class="r mono">${fmtAir(g.ews)}</td>
@@ -371,9 +398,9 @@
                 <td class="r mono">${fmtAir(g.st)}</td>
                 <td class="r mono" style="font-size:11px;color:#475569">${g.pwd.length ? esc(g.pwd.join(', ')) : '—'}</td>
               </tr>`).join('')
-            : '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:28px">No matching live 2026 closing ranks found for this name/ID.</td></tr>';
+            : `<tr><td colspan="${hasAir ? 10 : 9}" style="text-align:center;color:#64748b;padding:28px">No matching live 2026 closing ranks found for this name/ID.</td></tr>`;
         } else {
-          head.innerHTML = '<tr><th>Specialty</th><th>Quota</th><th>Cat</th><th>Round</th><th class="r">Open AIR</th><th class="r">Close AIR</th></tr>';
+          head.innerHTML = `<tr><th>Specialty</th><th>Quota</th><th>Cat</th><th>Round</th>${hasAir ? '<th>Chance</th>' : ''}<th class="r">Open AIR</th><th class="r">Close AIR</th></tr>`;
           meta.textContent = `${crRows.length.toLocaleString('en-IN')} records`;
           body.innerHTML = crRows.length
             ? crRows.slice(0, 100).map(r => `<tr>
@@ -381,10 +408,11 @@
                 <td><span class="tag indigo">${esc(r.quota)}</span></td>
                 <td>${esc(r.category)}</td>
                 <td>${esc(r.round)}</td>
+                ${hasAir ? `<td>${chanceBadge(Number(r.closing_rank)) || '—'}</td>` : ''}
                 <td class="r mono">${fmtAir(r.opening_rank)}</td>
                 <td class="r mono" style="font-weight:700">${fmtAir(r.closing_rank)}</td>
               </tr>`).join('')
-            : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:28px">No matching live 2026 closing ranks found for this name/ID.</td></tr>';
+            : `<tr><td colspan="${hasAir ? 7 : 6}" style="text-align:center;color:#64748b;padding:28px">No matching live 2026 closing ranks found for this name/ID.</td></tr>`;
         }
       }
       renderCollegeCutoffs();

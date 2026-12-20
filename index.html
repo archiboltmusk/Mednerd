@@ -2010,6 +2010,17 @@
     // --- Live 2026 MCC Cutoffs Loader ---
     const liveState = { loaded: false, loading: false, records: [], filtered: [], limit: 150, updatedUtc: null, quarantined: 0 };
 
+    function collegeHref(name, id) {
+      const qp = new URLSearchParams();
+      if (name) qp.set('q', name);
+      if (id) qp.set('id', id);
+      const airEl = document.getElementById('chancesAirInput') || document.getElementById('rankInput');
+      const air = Number((airEl && airEl.value) || (typeof state !== 'undefined' && state.userRank) || 0);
+      const cat = (typeof state !== 'undefined' && state.userCategory) || 'UR/OPEN';
+      if (air > 0) qp.set('air', String(Math.round(air)));
+      if (cat) qp.set('cat', cat);
+      return `./college.html?${qp.toString()}`;
+    }
     function escapeHtmlLive(s) {
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
@@ -2181,7 +2192,7 @@
           body.innerHTML = '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-500">No matching live cutoffs found.</td></tr>';
         } else {
           body.innerHTML = slice.map(g => `<tr class="hover:bg-slate-50">
-            <td class="px-3 py-2 font-medium text-slate-900"><a href="./college.html?q=${encodeURIComponent(g.institute || '')}&id=${encodeURIComponent(g.nmc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(g.institute)}</a></td>
+            <td class="px-3 py-2 font-medium text-slate-900"><a href="${collegeHref(g.institute || '', g.nmc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(g.institute)}</a></td>
             <td class="px-3 py-2 text-slate-700">${escapeHtmlLive(g.course)}</td>
             <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtmlLive(g.quota)}</span></td>
             <td class="px-3 py-2 text-slate-600">${escapeHtmlLive(g.round)}</td>
@@ -2211,7 +2222,7 @@
             else fit = '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">Tough</span>';
           }
           return `<tr class="hover:bg-slate-50">
-            <td class="px-3 py-2 font-medium text-slate-900"><a href="./college.html?q=${encodeURIComponent(r.institute || '')}&id=${encodeURIComponent(r.nmc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(r.institute)}</a></td>
+            <td class="px-3 py-2 font-medium text-slate-900"><a href="${collegeHref(r.institute || '', r.nmc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(r.institute)}</a></td>
             <td class="px-3 py-2 text-slate-700">${escapeHtmlLive(r.course)}</td>
             <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtmlLive(r.quota)}</span></td>
             <td class="px-3 py-2 text-slate-600">${escapeHtmlLive(r.category)}</td>
@@ -2401,7 +2412,7 @@
           const tCls = r.vacancy_type === 'Clear Vacancy' ? 'bg-emerald-50 text-emerald-700' : (r.vacancy_type === 'Newly Added' ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700');
           return `<tr class="hover:bg-slate-50">
             <td class="px-3 py-2 text-slate-600 whitespace-nowrap">${escapeHtmlLive(r.state)}</td>
-            <td class="px-3 py-2 font-medium text-slate-900"><a href="./college.html?q=${encodeURIComponent(r.institute || '')}&id=${encodeURIComponent(r.mcc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(r.institute)}</a></td>
+            <td class="px-3 py-2 font-medium text-slate-900"><a href="${collegeHref(r.institute || '', r.mcc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(r.institute)}</a></td>
             <td class="px-3 py-2 text-slate-700">${escapeHtmlLive(r.branch)}</td>
             <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtmlLive(r.quota || 'Other')}</span></td>
             <td class="px-3 py-2 text-slate-600 whitespace-nowrap">${escapeHtmlLive(r.category)}</td>
@@ -2442,7 +2453,7 @@
           title: p.name,
           sub: `${p.city}, ${p.state} • ${p.type} • ${(p.facilities && p.facilities.present || []).slice(0, 4).join(', ')}`,
           keywords: `${p.short_name || ''} ${facStr} ${(p.match_keys || []).join(' ')}`,
-          href: `./college.html?q=${encodeURIComponent(p.name)}&id=${encodeURIComponent(p.id || '')}`
+          href: collegeHref(p.name, p.id || '')
         });
       });
       ((fests && fests.fests) || []).forEach(f => {
@@ -2450,7 +2461,7 @@
           type: 'Fest',
           title: `${f.name} — ${f.college_name}`,
           sub: `${f.city} • ${f.month_typical} • ${f.type}`,
-          href: `./college.html?q=${encodeURIComponent(f.college_name)}&id=${encodeURIComponent(f.college_id || '')}`
+          href: collegeHref(f.college_name, f.college_id || '')
         });
       });
       ((fac && fac.faculty) || []).forEach(f => {
@@ -2458,7 +2469,7 @@
           type: 'Faculty',
           title: f.name,
           sub: `${f.designation} • ${f.department} @ ${f.college_name}`,
-          href: `./college.html?q=${encodeURIComponent(f.college_name)}&id=${encodeURIComponent(f.college_id || '')}`
+          href: collegeHref(f.college_name, f.college_id || '')
         });
       });
       (Array.isArray(master) ? master : []).forEach(m => {
@@ -2466,7 +2477,7 @@
           type: 'College',
           title: m.name,
           sub: `MCC ID: ${m.nmc_id}`,
-          href: `./college.html?q=${encodeURIComponent(m.name)}&id=${encodeURIComponent(m.nmc_id || '')}`
+          href: collegeHref(m.name, m.nmc_id || '')
         });
       });
       cmdKState.items = items;
@@ -2764,7 +2775,7 @@
         const cls = r.odds === 'Safe' ? 'bg-emerald-100 text-emerald-800' : (r.odds === 'Target' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700');
         const vac = lookupVacForInstBranch(r.institute, r.course);
         return `<tr class="hover:bg-slate-50">
-          <td class="px-3 py-2 font-medium text-slate-900"><a href="./college.html?q=${encodeURIComponent(r.institute || '')}&id=${encodeURIComponent(r.nmc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(r.institute)}</a></td>
+          <td class="px-3 py-2 font-medium text-slate-900"><a href="${collegeHref(r.institute || '', r.nmc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(r.institute)}</a></td>
           <td class="px-2 py-2"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtmlLive(r.quota)}</span></td>
           <td class="px-2 py-2 text-right font-mono font-semibold text-slate-900">${Number(r.closing_rank).toLocaleString('en-IN')}</td>
           <td class="px-2 py-2 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${cls}">${r.odds}</span></td>
