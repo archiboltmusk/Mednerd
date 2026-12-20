@@ -66,6 +66,10 @@ EXCLUDE_PATTERNS = [
         r"\bbpt\b", r"\bpharmacy\b", r"\bmhw\b", r"\bdmr\b",
         r"hospital\s+worker", r"medical\s+record", r"\bbrochure\b",
         r"\bdriver\b", r"legal[_ ]officer", r"\blegal\b", r"go-caste",
+        r"\bllb\b", r"\bengg\b", r"\bengineering\b", r"\btender\b",
+        r"\bvehicle\b", r"\bayurved", r"\bdmlt\b", r"\bdmrt\b",
+        r"\bgce\b", r"\bbangladesh\b", r"\bpros_pg", r"\bprospectus\b",
+        r"pgmedappform", r"pgmedicalrules", r"hiring.*vehicle", r"15_seater",
         r"paramedical",
     ]
 ]
