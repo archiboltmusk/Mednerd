@@ -244,6 +244,9 @@ jobs:
               sys.exit(1)
           PY
 
+      - name: Post-process canonical states & vacancy quotas
+        run: python3 scripts/post_process.py
+
       - name: Rebuild lightweight meta & vacancy summaries
         run: python3 scripts/build_summaries.py
 

@@ -238,7 +238,7 @@
             <input id="chancesBranchFilter" type="text" placeholder="e.g. Medicine, Surgery, Radiology, Anaesthesia, DNB..." class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div>
-            <label for="chancesStateFilter" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Filter State / UT (6,048 tagged rows)</label>
+            <label for="chancesStateFilter" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Filter State / UT (<span id="chancesStateTaggedCount">6,048</span> tagged rows)</label>
             <select id="chancesStateFilter" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="">All States / UTs</option>
             </select>
@@ -2097,6 +2097,10 @@
         if (badge) badge.textContent = (liveState.records.length / 1000).toFixed(1) + 'k';
         const cnt = document.getElementById('liveRecordCount');
         if (cnt) cnt.textContent = liveState.records.length.toLocaleString('en-IN') + ' verified rows';
+        const chTotal = document.getElementById('chancesTotalLiveCount');
+        if (chTotal) chTotal.textContent = liveState.records.length.toLocaleString('en-IN');
+        const chTagged = document.getElementById('chancesStateTaggedCount');
+        if (chTagged) chTagged.textContent = liveState.records.filter(r => r.state).length.toLocaleString('en-IN');
         const meta = document.getElementById('liveMetaText');
         let vacSummary = '';
         try {
@@ -2106,6 +2110,8 @@
             const vc = Number(md.vacancies_2026_rows || 0);
             const cs = Number(md.clear_2026_seats || 0);
             if (vc > 0) vacSummary = ` • ${vc.toLocaleString('en-IN')} 2026 R3 vacancy rows (${cs.toLocaleString('en-IN')} Clear seats)`;
+            if (md.closing_ranks_count && chTotal) chTotal.textContent = Number(md.closing_ranks_count).toLocaleString('en-IN');
+            if (md.state_tagged_count && chTagged) chTagged.textContent = Number(md.state_tagged_count).toLocaleString('en-IN');
           }
         } catch (_) {}
         if (meta && liveState.updatedUtc) {
@@ -2476,7 +2482,7 @@
       if (cmdKState.loaded) return;
       cmdKState.loaded = true;
       const items = [
-        { type: 'Tab', title: 'Live 2026 Cutoffs', sub: 'Search 15,671 verified MCC closing ranks', action: () => { switchTab('live'); setLiveMode('cutoffs'); } },
+        { type: 'Tab', title: 'Live 2026 Cutoffs', sub: `Search ${(liveState.records.length || 15671).toLocaleString('en-IN')} verified MCC closing ranks`, action: () => { switchTab('live'); setLiveMode('cutoffs'); } },
         { type: 'Tab', title: 'R3 Vacancies (2026)', sub: 'Filter 32,519 live 2026 Clear/Virtual/Newly Added seats', action: () => { switchTab('live'); setLiveMode('vacancies'); } },
         { type: 'Tab', title: 'Rank Scan', sub: 'Marks to AIR predictor', action: () => switchTab('rankscan') },
         { type: 'Tab', title: 'Net ROI & Bond', sub: 'Compare stipend vs tuition & bond traps', action: () => switchTab('roi') },

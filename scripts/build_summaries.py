@@ -76,6 +76,7 @@ def main() -> int:
     meta = {
         "updated_utc": cr_data.get("updated_utc") or datetime.now(timezone.utc).isoformat(),
         "closing_ranks_count": len(cr_recs),
+        "state_tagged_count": sum(1 for r in cr_recs if r.get("state")),
         "vacancies_total_rows": len(vac_recs),
         "vacancies_2026_rows": len(vac_2026),
         "vacancies_2025_rows": len(vac_2025),
