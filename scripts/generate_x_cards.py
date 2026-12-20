@@ -228,7 +228,7 @@ def make_bond_stipend_card() -> None:
     for st, stip, byr, pen in chosen:
         sub_txt = (f"{byr} yr bond · {pen.replace(chr(8377), 'Rs. ')}" if byr is not None else "Verify bond terms in state brochure")
         d.text((PAD, y + 8), st[:22], font=load_font(27, bold=True), fill=WHITE)
-        d.text((PAD, y + 42), sub_txt[:38], font=load_font(18), fill=SLATE_LIGHT)
+        d.text((PAD, y + 42), sub_txt.replace('unserved (Dip 2 yr)', 'unserved')[:42], font=load_font(18), fill=SLATE_LIGHT)
         bar_x = 460
         bar_max_w = 340
         d.rounded_rectangle([bar_x, y + 26, bar_x + bar_max_w, y + 50], radius=12, fill=NAVY_CARD)
