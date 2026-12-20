@@ -317,7 +317,16 @@
       }
       document.getElementById('heroBadges').innerHTML = badges.join('');
 
-      document.getElementById('kpiStipend').textContent = profile && profile.stipend_y1 ? `₹${Math.round(profile.stipend_y1 / 1000)}k` : '—';
+      const stateName = (crRows && crRows.find(r => r.state) || {}).state || '';
+      let stRef = null;
+      if (stateName && (!profile || !profile.stipend_y1 || profile.bond_years == null)) {
+        try {
+          const sr = await fetch('./data/master/state_bond_stipend.json');
+          if (sr.ok) { const sd = await sr.json(); stRef = (sd.states || {})[stateName] || null; }
+        } catch {}
+      }
+      const effStipend = (profile && profile.stipend_y1) || (stRef && stRef.stipend_monthly);
+      document.getElementById('kpiStipend').textContent = effStipend ? `₹${Math.round(effStipend / 1000)}k${profile && profile.stipend_y1 ? '' : '*'}` : '—';
       document.getElementById('kpiBond').textContent = profile ? (profile.bond_years === 0 ? 'Zero' : `${profile.bond_years} yr`) : '—';
 
       const saveKey = 'mednerd_saved_colleges';
