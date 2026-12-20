@@ -88,6 +88,7 @@ QUOTA_ALIASES = {
     "aiq": "AIQ",
     "deemed": "Deemed",
     "management": "Deemed",
+    "paid seats": "Deemed",
     "mng": "Deemed",
     "dnb": "DNB",
     "du": "DU",
@@ -99,6 +100,9 @@ QUOTA_ALIASES = {
     "afms": "AFMS",
     "non-resident": "NRI",
     "nri": "NRI",
+    "muslim minority": "Deemed (Minority)",
+    "jain minority": "Deemed (Minority)",
+    "central university": "Central Univ",
     "state": "State",
 }
 
@@ -194,12 +198,19 @@ def canonical_quota(raw: str) -> str:
 
 def extract_round(filename: str) -> str:
     low = filename.lower()
+    if "extended" in low and "stray" in low:
+        return "Ext-Stray"
+    if "special" in low and "stray" in low:
+        return "Sp-Stray"
     if "stray" in low:
         return "Stray"
     if "mop" in low:
         return "Mop-Up"
+    for tok, lbl in [("round-iii", "R3"), ("round_iii", "R3"), ("3rd", "R3"), ("round-ii", "R2"), ("round_ii", "R2"), ("2nd", "R2"), ("round-i", "R1"), ("round_i", "R1"), ("1st", "R1")]:
+        if tok in low:
+            return lbl
     for n in ("3", "2", "1"):
-        if f"round_{n}" in low or f"round{n}" in low or f"_r{n}" in low or f"_p{n}" in low:
+        if f"round_{n}" in low or f"round{n}" in low or f"round-{n}" in low or f"_r{n}" in low or f"_p{n}" in low:
             return f"R{n}"
     return "Unknown"
 
@@ -246,16 +257,26 @@ def extract_round_from_text(text: str, fallback: str) -> str:
     if fallback != "Unknown":
         return fallback
     low = (text or "").lower()
+    if "extended stray" in low or "extended-stray" in low:
+        return "Ext-Stray"
+    if "special stray" in low:
+        return "Sp-Stray"
     if "stray" in low:
         return "Stray"
     if "mop-up" in low or "mop up" in low:
         return "Mop-Up"
-    m = re.search(r"allotment\s*-?\s*202\d\s*round\s*(\d)", low)
+    m = re.search(r"allotment\s*-?\s*202\d\s*round\s*[-\s]?(\d)", low)
     if m:
         return f"R{m.group(1)}"
     m2 = re.search(r"\bround\s*[-\s]?([123])\b", low)
     if m2:
         return f"R{m2.group(1)}"
+    m3 = re.search(r"\bround\s*[-\s]?(iii|ii|i)\b", low)
+    if m3:
+        return {"i": "R1", "ii": "R2", "iii": "R3"}[m3.group(1)]
+    m4 = re.search(r"\b(1st|2nd|3rd)\s+round\b", low)
+    if m4:
+        return {"1st": "R1", "2nd": "R2", "3rd": "R3"}[m4.group(1)]
     return fallback
 
 
@@ -330,8 +351,10 @@ def extract_fast_text_rows(doc, round_label: str, source_file: str, rank_min: in
     quota_group = (
         r"(All\s+India(?:\s+Quota)?|AIQ|"
         r"DNB\s+(?:Post\s+MBBS\s+)?Quota|DNB(?:\s+Post\s+MBBS)?|"
-        r"Deemed(?:/Paid\s+Seats\s+Quota|\s+University)?|"
-        r"Management(?:/Paid\s+Seats\s+Quota)?|MNG|"
+        r"Deemed(?:/Paid\s+Seats(?:\s+Quota)?|\s+Universit(?:y|ies))?|"
+        r"Management(?:/Paid\s+Seats(?:\s+Quota)?)?|Paid\s+Seats(?:\s+Quota)?|MNG|"
+        r"Muslim\s+Minority(?:\s+Quota)?|Jain\s+Minority(?:\s+Quota)?|"
+        r"Central\s+Universit(?:y|ies)(?:\s+Quota)?|"
         r"Delhi\s+University(?:\s+Quota)?|DU\s+Quota|DU|"
         r"Banaras\s+Hindu\s+University|BHU|"
         r"Aligarh\s+Muslim\s+University|AMU|"
@@ -349,11 +372,11 @@ def extract_fast_text_rows(doc, round_label: str, source_file: str, rank_min: in
     # Matches: [SNo] Rank [RollNo] Quota Institute Course [trailing remarks/categories...]
     line_pat = re.compile(
         rf"^\s*(?:\d{{1,6}}\s+)?(\d{{1,6}})\s+(?:\d{{6,12}}\s+)?"
-        rf"{quota_group}\s+(.{{5,160}}?)\s+{course_group}"
+        rf"{quota_group}\s+(.{{5,240}}?)\s+{course_group}"
         rf"(?:\s+(.*))?$",
         re.I,
     )
-    cat_pat = re.compile(r"\b(Open(?:\s+PwD)?|UR|OBC(?:\s+PwD)?|EWS(?:\s+PwD)?|SC(?:\s+PwD)?|ST(?:\s+PwD)?|GN)\b", re.I)
+    cat_pat = re.compile(r"\b(Open(?:\s+(?:PwD|PH))?|UR(?:/OPEN)?(?:\s+(?:PwD|PH))?|OP(?:\s+(?:PwD|PH))?|OBC(?:\s+(?:PwD|PH))?|BC(?:\s+(?:PwD|PH))?|EWS(?:\s+(?:PwD|PH))?|EW(?:\s+(?:PwD|PH))?|SC(?:\s+(?:PwD|PH))?|ST(?:\s+(?:PwD|PH))?|GN)\b", re.I)
 
     # First try flat line-by-line (handles single-row PDFs) and fall back to stream-collapsed rows
     # for tables where wrapped institute names span multiple visual lines.
