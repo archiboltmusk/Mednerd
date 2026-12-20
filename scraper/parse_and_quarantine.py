@@ -326,12 +326,14 @@ def parse_pdf(pdf_path: Path, cfg: Dict, master_names: List[str], master_map: Di
     try:
         sp = doc[min(1, page_count - 1)] if page_count > 0 else None
         if sp is not None:
-            sample_text = re.sub(r"\s+", " ", sp.get_text("text") or "").strip()[:420]
+            vlines = reconstruct_visual_lines(sp)
+            joined_v = " | ".join(re.sub(r"\s+", " ", ln).strip() for ln in vlines[:18] if ln.strip())
+            sample_text = (joined_v or re.sub(r"\s+", " ", sp.get_text("text") or "").strip())[:1600]
         if page_count > 0:
             p0_text = re.sub(r"\s+", " ", doc[0].get_text("text") or "").strip()[:800]
             if NON_PG_CONTENT_PAT.search(p0_text) or NON_PG_CONTENT_PAT.search(sample_text):
                 doc.close()
-                return [], page_count, f"[NON_PG_SKIPPED] {sample_text or p0_text[:300]}"
+                return [], page_count, f"[NON_PG_SKIPPED] {sample_text[:300] or p0_text[:300]}"
     except Exception:
         pass
 
