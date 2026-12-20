@@ -139,14 +139,17 @@
       <div class="card-head">
         <div>
           <h2>Live 2026 MCC Closing Ranks</h2>
-          <p class="sub">Matched directly from Mednerd's verified closing_ranks.json dataset.</p>
+          <p class="sub">Real per-category closing AIR from verified MCC data (— means no row reported for that category).</p>
         </div>
-        <span id="cutoffsMeta" class="tag indigo"></span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button id="cutoffsToggleBtn" type="button" class="btn" style="padding:5px 10px;font-size:11px">Show Flat Rows</button>
+          <span id="cutoffsMeta" class="tag indigo"></span>
+        </div>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Specialty</th><th>Quota</th><th>Cat</th><th>Round</th><th class="r">Open AIR</th><th class="r">Close AIR</th></tr></thead>
-          <tbody id="cutoffsBody"><tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:28px">Loading cutoffs...</td></tr></tbody>
+          <thead id="cutoffsHead"><tr><th>Specialty</th><th>Quota</th><th>Rnd</th><th class="r">UR/OPEN</th><th class="r">OBC</th><th class="r">EWS</th><th class="r">SC</th><th class="r">ST</th><th class="r">PwD</th></tr></thead>
+          <tbody id="cutoffsBody"><tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:28px">Loading cutoffs...</td></tr></tbody>
         </table>
       </div>
     </section>
@@ -329,17 +332,64 @@
 
       const crRows = ((crData && crData.records) || []).filter(r => matchesCollege(r.institute, r.nmc_id, profile)).sort((a, b) => a.closing_rank - b.closing_rank);
       document.getElementById('kpiCutoffs').textContent = crRows.length.toLocaleString('en-IN');
-      document.getElementById('cutoffsMeta').textContent = `${crRows.length.toLocaleString('en-IN')} records`;
-      document.getElementById('cutoffsBody').innerHTML = crRows.length
-        ? crRows.slice(0, 80).map(r => `<tr>
-            <td style="font-weight:600">${esc(r.course)}</td>
-            <td><span class="tag indigo">${esc(r.quota)}</span></td>
-            <td>${esc(r.category)}</td>
-            <td>${esc(r.round)}</td>
-            <td class="r mono">${Number(r.opening_rank).toLocaleString('en-IN')}</td>
-            <td class="r mono" style="font-weight:700">${Number(r.closing_rank).toLocaleString('en-IN')}</td>
-          </tr>`).join('')
-        : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:28px">No matching live 2026 closing ranks found for this name/ID.</td></tr>';
+      const matrixMap = new Map();
+      function fmtAir(v) { return v != null ? Number(v).toLocaleString('en-IN') : '—'; }
+      crRows.forEach(r => {
+        const key = `${r.course}||${r.quota}||${r.round}`;
+        if (!matrixMap.has(key)) matrixMap.set(key, { course: r.course, quota: r.quota, round: r.round, ur: null, obc: null, ews: null, sc: null, st: null, pwd: [], minAir: Infinity });
+        const g = matrixMap.get(key);
+        const air = Number(r.closing_rank);
+        if (air < g.minAir) g.minAir = air;
+        const cat = String(r.category || '').toUpperCase();
+        if (cat.includes('PWD') || cat.includes('PH')) { g.pwd.push(`${r.category.replace('UR/OPEN', 'UR')}: ${fmtAir(air)}`); }
+        else if (cat === 'UR/OPEN' || cat === 'OPEN' || cat === 'UR' || cat === 'OP' || cat === 'ALL') { g.ur = g.ur == null ? air : Math.max(g.ur, air); }
+        else if (cat === 'OBC' || cat === 'BC') { g.obc = g.obc == null ? air : Math.max(g.obc, air); }
+        else if (cat === 'EWS' || cat === 'EW') { g.ews = g.ews == null ? air : Math.max(g.ews, air); }
+        else if (cat === 'SC') { g.sc = g.sc == null ? air : Math.max(g.sc, air); }
+        else if (cat === 'ST') { g.st = g.st == null ? air : Math.max(g.st, air); }
+      });
+      const matrixRows = [...matrixMap.values()].sort((a, b) => a.minAir - b.minAir);
+      let showMatrix = true;
+      function renderCollegeCutoffs() {
+        const head = document.getElementById('cutoffsHead');
+        const body = document.getElementById('cutoffsBody');
+        const meta = document.getElementById('cutoffsMeta');
+        const btn = document.getElementById('cutoffsToggleBtn');
+        if (btn) btn.textContent = showMatrix ? 'Show Flat Rows' : 'Show Category Matrix';
+        if (showMatrix) {
+          head.innerHTML = '<tr><th>Specialty</th><th>Quota</th><th>Rnd</th><th class="r">UR/OPEN</th><th class="r">OBC</th><th class="r">EWS</th><th class="r">SC</th><th class="r">ST</th><th class="r">PwD</th></tr>';
+          meta.textContent = `${matrixRows.length.toLocaleString('en-IN')} specialties • ${crRows.length.toLocaleString('en-IN')} category rows`;
+          body.innerHTML = matrixRows.length
+            ? matrixRows.slice(0, 80).map(g => `<tr>
+                <td style="font-weight:600">${esc(g.course)}</td>
+                <td><span class="tag indigo">${esc(g.quota)}</span></td>
+                <td>${esc(g.round)}</td>
+                <td class="r mono" style="font-weight:700">${fmtAir(g.ur)}</td>
+                <td class="r mono">${fmtAir(g.obc)}</td>
+                <td class="r mono">${fmtAir(g.ews)}</td>
+                <td class="r mono">${fmtAir(g.sc)}</td>
+                <td class="r mono">${fmtAir(g.st)}</td>
+                <td class="r mono" style="font-size:11px;color:#475569">${g.pwd.length ? esc(g.pwd.join(', ')) : '—'}</td>
+              </tr>`).join('')
+            : '<tr><td colspan="9" style="text-align:center;color:#64748b;padding:28px">No matching live 2026 closing ranks found for this name/ID.</td></tr>';
+        } else {
+          head.innerHTML = '<tr><th>Specialty</th><th>Quota</th><th>Cat</th><th>Round</th><th class="r">Open AIR</th><th class="r">Close AIR</th></tr>';
+          meta.textContent = `${crRows.length.toLocaleString('en-IN')} records`;
+          body.innerHTML = crRows.length
+            ? crRows.slice(0, 100).map(r => `<tr>
+                <td style="font-weight:600">${esc(r.course)}</td>
+                <td><span class="tag indigo">${esc(r.quota)}</span></td>
+                <td>${esc(r.category)}</td>
+                <td>${esc(r.round)}</td>
+                <td class="r mono">${fmtAir(r.opening_rank)}</td>
+                <td class="r mono" style="font-weight:700">${fmtAir(r.closing_rank)}</td>
+              </tr>`).join('')
+            : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:28px">No matching live 2026 closing ranks found for this name/ID.</td></tr>';
+        }
+      }
+      renderCollegeCutoffs();
+      const toggleBtn = document.getElementById('cutoffsToggleBtn');
+      if (toggleBtn) toggleBtn.addEventListener('click', () => { showMatrix = !showMatrix; renderCollegeCutoffs(); });
 
       const vacRows = ((vacData && vacData.records) || []).filter(v => String(v.year || '2026') === '2026' && matchesCollege(v.institute, v.mcc_id, profile));
       const vacSeats = vacRows.reduce((s, r) => s + Number(r.total_seats || 0), 0);

@@ -690,23 +690,31 @@
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-600 font-medium">Real per-category closing AIR from official MCC PDFs (<span class="font-mono">—</span> = no row reported for that category)</span>
+          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-semibold">
+            <button id="liveViewMatrixBtn" type="button" onclick="setLiveCutoffView('matrix')" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition">Category Matrix</button>
+            <button id="liveViewFlatBtn" type="button" onclick="setLiveCutoffView('flat')" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">Flat Rows</button>
+          </div>
+        </div>
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
-            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] font-semibold tracking-wide">
+            <thead id="liveCutoffsHead" class="bg-slate-50 text-slate-600 uppercase text-[11px] font-semibold tracking-wide">
               <tr>
                 <th class="px-3 py-2.5 text-left">Institute</th>
                 <th class="px-3 py-2.5 text-left">Specialty</th>
                 <th class="px-3 py-2.5 text-left">Quota</th>
-                <th class="px-3 py-2.5 text-left">Cat</th>
                 <th class="px-3 py-2.5 text-left">Rnd</th>
-                <th class="px-3 py-2.5 text-right">Open AIR</th>
-                <th class="px-3 py-2.5 text-right">Close AIR</th>
-                <th class="px-3 py-2.5 text-right">Seats</th>
-                <th class="px-3 py-2.5 text-center">Fit</th>
+                <th class="px-3 py-2.5 text-right">UR/OPEN</th>
+                <th class="px-3 py-2.5 text-right">OBC</th>
+                <th class="px-3 py-2.5 text-right">EWS</th>
+                <th class="px-3 py-2.5 text-right">SC</th>
+                <th class="px-3 py-2.5 text-right">ST</th>
+                <th class="px-3 py-2.5 text-right">PwD</th>
               </tr>
             </thead>
             <tbody id="liveCutoffsBody" class="divide-y divide-slate-100 bg-white">
-              <tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">Click filters or wait for live 2026 data to load...</td></tr>
+              <tr><td colspan="10" class="px-4 py-8 text-center text-slate-500">Click filters or wait for live 2026 data to load...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1960,13 +1968,69 @@
       renderLiveRows();
     }
 
+    function setLiveCutoffView(mode) {
+      liveState.viewMode = mode === 'flat' ? 'flat' : 'matrix';
+      const mBtn = document.getElementById('liveViewMatrixBtn');
+      const fBtn = document.getElementById('liveViewFlatBtn');
+      const isMat = liveState.viewMode === 'matrix';
+      if (mBtn) mBtn.className = isMat ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+      if (fBtn) fBtn.className = !isMat ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+      liveState.limit = 150;
+      renderLiveRows();
+    }
+
     function renderLiveRows() {
+      const head = document.getElementById('liveCutoffsHead');
       const body = document.getElementById('liveCutoffsBody');
       const showing = document.getElementById('liveShowingText');
       const moreBtn = document.getElementById('liveLoadMoreBtn');
       const myRank = Number(document.getElementById('liveRankInput')?.value || 0);
       if (!body) return;
 
+      const isMat = liveState.viewMode !== 'flat';
+      if (isMat) {
+        if (head) head.innerHTML = '<tr><th class="px-3 py-2.5 text-left">Institute</th><th class="px-3 py-2.5 text-left">Specialty</th><th class="px-3 py-2.5 text-left">Quota</th><th class="px-3 py-2.5 text-left">Rnd</th><th class="px-3 py-2.5 text-right">UR/OPEN</th><th class="px-3 py-2.5 text-right">OBC</th><th class="px-3 py-2.5 text-right">EWS</th><th class="px-3 py-2.5 text-right">SC</th><th class="px-3 py-2.5 text-right">ST</th><th class="px-3 py-2.5 text-right">PwD</th></tr>';
+        const map = new Map();
+        const fmt = v => v != null ? Number(v).toLocaleString('en-IN') : '—';
+        liveState.filtered.forEach(r => {
+          const key = `${r.institute}||${r.course}||${r.quota}||${r.round}`;
+          if (!map.has(key)) map.set(key, { institute: r.institute, nmc_id: r.nmc_id, course: r.course, quota: r.quota, round: r.round, ur: null, obc: null, ews: null, sc: null, st: null, pwd: [], sortAir: Infinity });
+          const g = map.get(key);
+          const air = Number(r.closing_rank);
+          const dist = myRank > 0 ? Math.abs(air - myRank) : air;
+          if (dist < g.sortAir) g.sortAir = dist;
+          const cat = String(r.category || '').toUpperCase();
+          if (cat.includes('PWD') || cat.includes('PH')) g.pwd.push(`${r.category.replace('UR/OPEN', 'UR')}: ${fmt(air)}`);
+          else if (cat === 'UR/OPEN' || cat === 'OPEN' || cat === 'UR' || cat === 'OP' || cat === 'ALL') g.ur = g.ur == null ? air : Math.max(g.ur, air);
+          else if (cat === 'OBC' || cat === 'BC') g.obc = g.obc == null ? air : Math.max(g.obc, air);
+          else if (cat === 'EWS' || cat === 'EW') g.ews = g.ews == null ? air : Math.max(g.ews, air);
+          else if (cat === 'SC') g.sc = g.sc == null ? air : Math.max(g.sc, air);
+          else if (cat === 'ST') g.st = g.st == null ? air : Math.max(g.st, air);
+        });
+        const grouped = [...map.values()].sort((a, b) => a.sortAir - b.sortAir);
+        const slice = grouped.slice(0, liveState.limit);
+        if (!slice.length) {
+          body.innerHTML = '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-500">No matching live cutoffs found.</td></tr>';
+        } else {
+          body.innerHTML = slice.map(g => `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-medium text-slate-900"><a href="./college.html?q=${encodeURIComponent(g.institute || '')}&id=${encodeURIComponent(g.nmc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(g.institute)}</a></td>
+            <td class="px-3 py-2 text-slate-700">${escapeHtmlLive(g.course)}</td>
+            <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtmlLive(g.quota)}</span></td>
+            <td class="px-3 py-2 text-slate-600">${escapeHtmlLive(g.round)}</td>
+            <td class="px-3 py-2 text-right font-mono font-semibold text-slate-900">${fmt(g.ur)}</td>
+            <td class="px-3 py-2 text-right font-mono text-slate-700">${fmt(g.obc)}</td>
+            <td class="px-3 py-2 text-right font-mono text-slate-700">${fmt(g.ews)}</td>
+            <td class="px-3 py-2 text-right font-mono text-slate-700">${fmt(g.sc)}</td>
+            <td class="px-3 py-2 text-right font-mono text-slate-700">${fmt(g.st)}</td>
+            <td class="px-3 py-2 text-right font-mono text-[11px] text-slate-500 whitespace-nowrap">${g.pwd.length ? escapeHtmlLive(g.pwd.join(', ')) : '—'}</td>
+          </tr>`).join('');
+        }
+        if (showing) showing.textContent = `Showing ${slice.length.toLocaleString('en-IN')} of ${grouped.length.toLocaleString('en-IN')} institute-specialty groups (${liveState.filtered.length.toLocaleString('en-IN')} category rows)`;
+        if (moreBtn) moreBtn.classList.toggle('hidden', slice.length >= grouped.length);
+        return;
+      }
+
+      if (head) head.innerHTML = '<tr><th class="px-3 py-2.5 text-left">Institute</th><th class="px-3 py-2.5 text-left">Specialty</th><th class="px-3 py-2.5 text-left">Quota</th><th class="px-3 py-2.5 text-left">Cat</th><th class="px-3 py-2.5 text-left">Rnd</th><th class="px-3 py-2.5 text-right">Open AIR</th><th class="px-3 py-2.5 text-right">Close AIR</th><th class="px-3 py-2.5 text-right">Seats</th><th class="px-3 py-2.5 text-center">Fit</th></tr>';
       const slice = liveState.filtered.slice(0, liveState.limit);
       if (!slice.length) {
         body.innerHTML = '<tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">No matching live cutoffs found.</td></tr>';

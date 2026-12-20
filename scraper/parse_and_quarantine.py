@@ -44,9 +44,44 @@ MASTER_COLLEGES_PATH = ROOT / "data" / "master" / "colleges_master.json"
 MAX_TABLE_PAGES = 25
 
 NON_PG_CONTENT_PAT = re.compile(
-    r"\b(?:mq_mbbs|gq_mbbs|ug_mbbs|ug-ayush|bams|bhms|bums|multi\s+purpose\s+hospital\s+worker|medical\s+record\s+science|26mhw|26dmr)\b",
+    r"(?:ugmac\d*|mq_mbbs|gq_mbbs|ug_mbbs|ug-ayush|\b(?:bams|bhms|bums|b\.f\.sc|b\.v\.sc|fisheries|veterinary|b\.sc\.\s*ag|multi\s+purpose\s+hospital\s+worker|medical\s+record\s+science|26mhw|26dmr)\b)",
     re.I,
 )
+
+CAT_BASE_MAP = {
+    "OPEN": "UR/OPEN",
+    "OP": "UR/OPEN",
+    "UR": "UR/OPEN",
+    "GN": "UR/OPEN",
+    "GENERAL": "UR/OPEN",
+    "OBC": "OBC",
+    "BC": "OBC",
+    "EWS": "EWS",
+    "EW": "EWS",
+    "SC": "SC",
+    "ST": "ST",
+    "ALL": "All",
+}
+
+
+def normalize_category(raw: str) -> str:
+    s = re.sub(r"\s+", " ", (raw or "")).strip()
+    if not s:
+        return "All"
+    up = s.upper()
+    if up in ("ALL", "UNKNOWN"):
+        return "All" if up == "ALL" else up
+    parts = up.split()
+    is_pwd = False
+    if len(parts) >= 2 and parts[-1] in ("PWD", "PH"):
+        is_pwd = True
+        base_tok = parts[0]
+    elif len(parts) >= 2 and parts[-1] == "NO":
+        base_tok = parts[0]
+    else:
+        base_tok = parts[0] if parts[0] in CAT_BASE_MAP and len(parts) == 1 else up
+    norm_base = CAT_BASE_MAP.get(base_tok, base_tok)
+    return f"{norm_base} PwD" if is_pwd else norm_base
 
 QUOTA_ALIASES = {
     "all india": "AIQ",
@@ -383,7 +418,7 @@ def extract_fast_text_rows(doc, round_label: str, source_file: str, rank_min: in
             if len(raw_inst) < 5 or "quota" in course_clean.lower() or re.match(r"^\(NBEMS\)\s*(?:Open|OBC|EWS|SC|ST|UR|GN|General\s+Category)\b", course_clean, re.I):
                 continue
             cats = cat_pat.findall(tail) if tail else []
-            alloted_cat = cats[0].upper() if cats else "All"
+            alloted_cat = normalize_category(cats[0]) if cats else "All"
 
             canon_inst, nmc_id = canonical_college(raw_inst, master_names, master_map)
             rows.append({
@@ -490,7 +525,7 @@ def parse_pdf(pdf_path: Path, cfg: Dict, master_names: List[str], master_map: Di
                     "institute": canon_inst,
                     "nmc_id": nmc_id,
                     "course": cleaned[course_idx] if course_idx is not None and course_idx < len(cleaned) else "Unknown",
-                    "category": cleaned[cat_idx] if cat_idx is not None and cat_idx < len(cleaned) else "All",
+                    "category": normalize_category(cleaned[cat_idx]) if cat_idx is not None and cat_idx < len(cleaned) else "All",
                     "source_file": pdf_path.name,
                     "tier": "pymupdf_find_tables",
                 })
@@ -704,13 +739,8 @@ def parse_vacancy_pdf(pdf_path: Path) -> Tuple[List[Dict], Dict[str, str]]:
                 flags=re.I,
             ).strip(" ,.-")
 
-            # Normalize category like "OP NO" / "EW PH" / "BC NO"
-            cat_parts = cat_raw.upper().split()
-            cat_clean = cat_raw.upper()
-            if len(cat_parts) >= 2 and cat_parts[-1] in ("PH", "PWD"):
-                cat_clean = f"{cat_parts[0]} PwD"
-            elif len(cat_parts) >= 2 and cat_parts[-1] == "NO":
-                cat_clean = cat_parts[0]
+            # Normalize category like "OP NO" / "EW PH" / "BC NO" -> "UR/OPEN", "EWS PwD", "OBC"
+            cat_clean = normalize_category(cat_raw)
 
             if mcc_id and len(inst_clean) >= 5 and len(inst_clean) <= 220:
                 discovered_ids[inst_clean] = mcc_id
