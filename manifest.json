@@ -3,7 +3,30 @@
   "short_name": "Mednerd",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f8fafc",
+  "background_color": "#0f172a",
   "theme_color": "#4f46e5",
-  "description": "Open-source NEET-PG, DNB, Deemed & State Quota counselling, Rank Scan, Net ROI, and Choice Builder."
+  "description": "Free, open-source NEET-PG, DNB, Deemed & State Quota counselling, live 2026 MCC cutoffs, Rank Scan, Net ROI, and Choice Builder.",
+  "categories": ["education", "medical", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Live 2026 Cutoffs",
+      "short_name": "Live Cutoffs",
+      "description": "Search verified 2026 MCC closing ranks",
+      "url": "./index.html#live"
+    }
+  ]
 }

@@ -3,7 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mednerd v3 — Open NEET-PG Counselling, Rank Scan, ROI &amp; Seat Matrix</title>
+  <title>Mednerd — Open NEET-PG Counselling, Live 2026 Cutoffs, Rank Scan &amp; ROI</title>
+  <meta name="description" content="Free, open-source NEET-PG counselling workstation with 11,893+ live verified 2026 MCC Round 2 closing ranks, Rank Scan, Bond/Stipend ROI, and Choice Builder." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Mednerd — Live 2026 NEET-PG Cutoffs &amp; ROI Workstation" />
+  <meta property="og:description" content="Search 11,893+ verified MCC Round 2 closing ranks by branch, quota, category &amp; AIR. Free &amp; open-source forever." />
+  <meta property="og:image" content="./assets/og-mednerd.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mednerd — Live 2026 NEET-PG Cutoffs &amp; ROI Workstation" />
+  <meta name="twitter:description" content="11,893+ verified MCC Round 2 cutoffs, Rank Scan, Bond &amp; Stipend ROI — free alternative to paid counselling trackers." />
+  <meta name="twitter:image" content="./assets/og-mednerd.png" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -20,6 +31,23 @@
     .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
     .scrollbar-thin::-webkit-scrollbar-track { background: #f1f5f9; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel:not(.hidden) { animation: tabFadeIn 0.22s ease-out both; }
+    @keyframes medShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .med-skeleton {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: medShimmer 1.4s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tab-panel:not(.hidden), .med-skeleton, .animate-pulse { animation: none !important; }
+    }
   </style>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#4f46e5" />
@@ -621,6 +649,7 @@
           <p id="liveMetaText" class="text-xs text-slate-500 mt-1">Zero-trust verified pipeline pulling directly from official MCC allotment PDFs via GitHub Actions.</p>
         </div>
         <div class="flex items-center gap-2">
+          <button id="liveShareCardBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Share X Card</button>
           <a href="./data/live/2026/closing_ranks.csv" download class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-700 transition">Download CSV</a>
           <a href="./data/quarantine/quarantine_report.json" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">Quarantine Log</a>
         </div>
@@ -1741,10 +1770,10 @@
       if (liveState.loading) return;
       liveState.loading = true;
       const body = document.getElementById('liveCutoffsBody');
-      if (body) body.innerHTML = '<tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">Loading verified 2026 MCC closing ranks...</td></tr>';
+      if (body) body.innerHTML = Array.from({length: 6}, () => '<tr><td colspan="9" class="px-3 py-2.5"><div class="h-5 rounded med-skeleton"></div></td></tr>').join('');
 
       try {
-        const resp = await fetch('./data/live/2026/closing_ranks.json?v=' + Date.now());
+        const resp = await fetch('./data/live/2026/closing_ranks.json');
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const data = await resp.json();
         const raw = Array.isArray(data.records) ? data.records : [];
@@ -1776,6 +1805,25 @@
           const el = document.getElementById(id);
           if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { liveState.limit = 150; applyLiveFilters(); });
         });
+        const rankEl = document.getElementById('liveRankInput');
+        if (rankEl) {
+          const savedAir = localStorage.getItem('mednerd_user_air');
+          if (savedAir && !rankEl.value) rankEl.value = savedAir;
+          else if (state.userRank && !rankEl.value) rankEl.value = String(state.userRank);
+          rankEl.addEventListener('input', () => {
+            const v = Number(rankEl.value || 0);
+            if (v > 0) {
+              localStorage.setItem('mednerd_user_air', String(v));
+              state.userRank = v;
+              const topAir = document.getElementById('rankInput');
+              if (topAir) topAir.value = String(v);
+            } else {
+              localStorage.removeItem('mednerd_user_air');
+            }
+          });
+        }
+        const shareBtn = document.getElementById('liveShareCardBtn');
+        if (shareBtn) shareBtn.addEventListener('click', downloadLiveShareCard);
         const moreBtn = document.getElementById('liveLoadMoreBtn');
         if (moreBtn) moreBtn.addEventListener('click', () => { liveState.limit += 150; renderLiveRows(); });
 
@@ -1840,6 +1888,82 @@
       }
       if (showing) showing.textContent = `Showing ${slice.length.toLocaleString('en-IN')} of ${liveState.filtered.length.toLocaleString('en-IN')} matching rows`;
       if (moreBtn) moreBtn.classList.toggle('hidden', slice.length >= liveState.filtered.length);
+    }
+
+    function downloadLiveShareCard() {
+      const q = (document.getElementById('liveSearchInput')?.value || '').trim();
+      const quota = document.getElementById('liveQuotaFilter')?.value || 'All Quotas';
+      const cat = document.getElementById('liveCategoryFilter')?.value || 'All Categories';
+      const myRank = Number(document.getElementById('liveRankInput')?.value || 0);
+      const topRows = liveState.filtered.slice(0, 5);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 675;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 1200, 675);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < 1200; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 675); ctx.stroke(); }
+      for (let y = 0; y < 675; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1200, y); ctx.stroke(); }
+      ctx.fillStyle = '#4f46e5';
+      ctx.fillRect(0, 0, 14, 675);
+
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath(); ctx.roundRect(64, 48, 290, 38, 19); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 17px system-ui, -apple-system, sans-serif';
+      ctx.fillText('MEDNERD LIVE 2026 CUTOFFS', 82, 73);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 42px system-ui, -apple-system, sans-serif';
+      const title = myRank > 0
+        ? `Best Matches Around AIR ${myRank.toLocaleString('en-IN')}`
+        : (q ? `2026 Cutoffs: "${q.slice(0, 26)}"` : '2026 MCC Round 2 Closing Ranks');
+      ctx.fillText(title, 64, 142);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '22px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`${quota}  •  ${cat}  •  ${liveState.filtered.length.toLocaleString('en-IN')} matching seats`, 64, 178);
+
+      let y = 224;
+      topRows.forEach((r, idx) => {
+        ctx.fillStyle = idx % 2 === 0 ? '#1e293b' : '#172033';
+        ctx.beginPath(); ctx.roundRect(64, y, 1072, 68, 12); ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 21px system-ui, -apple-system, sans-serif';
+        ctx.fillText(String(r.institute || '').slice(0, 48), 88, y + 30);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '18px system-ui, -apple-system, sans-serif';
+        ctx.fillText(`${String(r.course || '').slice(0, 40)}  •  ${r.quota}  •  ${r.category}  •  ${r.round}`, 88, y + 54);
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 26px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`AIR ${Number(r.closing_rank).toLocaleString('en-IN')}`, 1110, y + 43);
+        ctx.textAlign = 'left';
+        y += 78;
+      });
+
+      ctx.fillStyle = '#818cf8';
+      ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
+      ctx.fillText('archiboltmusk.github.io/Mednerd', 64, 636);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '18px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('Free & Open Source  •  Zero Paywall', 1136, 636);
+      ctx.textAlign = 'left';
+
+      const a = document.createElement('a');
+      a.download = `mednerd-2026-cutoffs${myRank > 0 ? '-air-' + myRank : ''}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      if (typeof showToast === 'function') showToast('Downloaded X share card!');
+    }
+
+    if (window.location.hash === '#live') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(() => switchTab('live'), 60));
     }
   </script>
 </body>
