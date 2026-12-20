@@ -530,24 +530,68 @@ def aggregate_closing_ranks(rows: List[Dict]) -> List[Dict]:
 
 MCC_STATES = (
     r"Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chandigarh|Chhattisgarh|"
-    r"Dadra and Nagar Haveli|Delhi|Goa|Gujarat|Haryana|Himachal Pradesh|"
-    r"Jammu and Kashmir|Jharkhand|Karnataka|Kerala|Ladakh|Madhya Pradesh|"
-    r"Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Puducherry|"
-    r"Punjab|Rajasthan|Sikkim|Tamil Nadu|Telangana|Tripura|Uttar Pradesh|"
-    r"Uttarakhand|West Bengal"
+    r"The Dadra And Nagar Haveli And Daman And Diu|"
+    r"Dadra And Nagar Haveli And Daman And Diu|Dadra and Nagar Haveli|"
+    r"Delhi\s*\(NCT\)|Delhi|Goa|Gujarat|Haryana|Himachal Pradesh|"
+    r"Jammu And Kashmir|Jammu and Kashmir|Jharkhand|Karnataka|Kerala|Ladakh|"
+    r"Madhya Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|"
+    r"Puducherry|Punjab|Rajasthan|Sikkim|Tamil Nadu|Telangana|Tripura|"
+    r"Uttar Pradesh|Uttarakhand|West Bengal"
 )
 
-VAC_ROW_PAT = re.compile(
-    rf"^({MCC_STATES})\s+(.+?)\s+"
-    rf"(All\s+India|DNB\s+Quota|DNB|Deemed(?:/Paid\s+Seats\s+Quota)?|Management(?:/Paid\s+Seats\s+Quota)?|Delhi\s+University|DU|IP\s+University|BHU|AMU|ESIC|AFMS|Internal\s+PG\s+Quota)\s+"
-    rf"((?:M\.D\.|M\.S\.|DNB|DIPLOMA).+?)\s+"
-    rf"(OP|BC|OBC|EW|EWS|SC|ST|UR)\s+(NO|PH|PWD)\s+(\d{{1,3}})$",
-    re.I,
-)
+VAC_HEADER_KEYS = {
+    "state": "statename",
+    "itype": "institutetype",
+    "institute": "institute",
+    "quota": "quota",
+    "branch": "branch",
+    "category": "category",
+    "seats": "totalseats",
+}
+
+
+def _extract_vac_year(head_txt: str, filename: str) -> str:
+    m = re.search(r"pg\s+counselling\s+(202\d)", head_txt, re.I)
+    if m:
+        return m.group(1)
+    m2 = re.search(r"(202\d)\d{4}", filename)
+    return m2.group(1) if m2 else "2026"
+
+
+def _find_vac_col_bounds(words: List[Tuple]) -> Optional[Tuple[float, List[Tuple[str, float]]]]:
+    """Locate the header line containing StateName..TotalSeats and return (header_y, [(col, x_start), ...])."""
+    by_y: Dict[int, List[Tuple]] = {}
+    for w in words:
+        by_y.setdefault(round(w[1] / 3.0), []).append(w)
+    for _yb, row_words in sorted(by_y.items()):
+        found: Dict[str, float] = {}
+        for w in row_words:
+            low = w[4].strip().lower()
+            for col, token in VAC_HEADER_KEYS.items():
+                if low == token and col not in found:
+                    found[col] = w[0]
+        if len(found) >= 6 and "institute" in found and "branch" in found and "seats" in found:
+            ordered = sorted(found.items(), key=lambda kv: kv[1])
+            hdr_y = sum(w[1] for w in row_words) / len(row_words)
+            return hdr_y, ordered
+    return None
+
+
+def _assign_vac_col(x_mid: float, bounds: List[Tuple[str, float]]) -> str:
+    chosen = bounds[0][0]
+    for col, x_start in bounds:
+        # Slight -4pt tolerance so wrapped text flush with the header edge lands in its own column
+        if x_mid >= x_start - 4.0:
+            chosen = col
+    return chosen
 
 
 def parse_vacancy_pdf(pdf_path: Path) -> Tuple[List[Dict], Dict[str, str]]:
-    """Parse clean horizontal MCC Clear/Virtual Vacancy PDFs and harvest numeric institute IDs."""
+    """
+    Parse MCC Clear/Virtual Vacancy and Newly Added Seats PDFs using exact
+    header X-coordinate column buckets (handles 3-line vertically centered wrapped
+    Institute & Branch cells across AIQ, DNB/NBEMS, Deemed, DU, and IPU).
+    """
     if pymupdf is None:
         return [], {}
     doc = pymupdf.open(str(pdf_path))
@@ -555,54 +599,130 @@ def parse_vacancy_pdf(pdf_path: Path) -> Tuple[List[Dict], Dict[str, str]]:
         doc.close()
         return [], {}
 
-    head_txt = " ".join((doc[i].get_text("text") or "")[:1200] for i in range(min(2, len(doc))))
+    head_txt = " ".join((doc[i].get_text("text") or "")[:1400] for i in range(min(2, len(doc))))
     low_head = head_txt.lower()
     if "statename" not in low_head or "totalseats" not in low_head:
         doc.close()
         return [], {}
 
-    vac_type = "Virtual Vacancy" if "virtual vacancy" in low_head else ("Clear Vacancy" if "clear vacancy" in low_head else "Newly Added")
+    if "virtual vacancy" in low_head:
+        vac_type = "Virtual Vacancy"
+    elif "newly added" in low_head:
+        vac_type = "Newly Added"
+    else:
+        vac_type = "Clear Vacancy"
     round_lbl = extract_round_from_text(head_txt, extract_round(pdf_path.name))
+    year_lbl = _extract_vac_year(head_txt, pdf_path.name)
 
     vac_rows: List[Dict] = []
     discovered_ids: Dict[str, str] = {}
-    state_start_pat = re.compile(rf"^({MCC_STATES})\b")
+    cached_bounds: Optional[List[Tuple[str, float]]] = None
 
     for page in doc:
-        lines = reconstruct_visual_lines(page)
-        merged: List[str] = []
-        buf = ""
-        for ln in lines:
-            clean = re.sub(r"\s+", " ", ln).strip()
-            if not clean or re.match(r"^(?:Page\s+\d+|StateName\s+InstituteType|VIRTUAL\s+VACANCY|CLEAR\s+VACANCY|UPDATED\s+CLEAR|NEWLY\s+ADDED)", clean, re.I):
-                continue
-            if state_start_pat.match(clean):
-                if buf:
-                    merged.append(buf)
-                buf = clean
-            elif buf:
-                buf += " " + clean
-        if buf:
-            merged.append(buf)
+        words = page.get_text("words") or []
+        if not words:
+            continue
 
-        for rec in merged:
-            m = VAC_ROW_PAT.match(rec)
-            if not m:
+        hdr_info = _find_vac_col_bounds(words)
+        if hdr_info is not None:
+            hdr_y, cached_bounds = hdr_info
+            body_words = [w for w in words if w[1] > hdr_y + 4.0]
+        elif cached_bounds is not None:
+            body_words = [w for w in words if w[1] > 40.0]
+        else:
+            continue
+
+        if not body_words or cached_bounds is None:
+            continue
+
+        # Find row anchor Y-coordinates from the TotalSeats column (integer 1..999)
+        anchors: List[float] = []
+        for w in body_words:
+            col = _assign_vac_col((w[0] + w[2]) / 2.0, cached_bounds)
+            if col == "seats" and re.fullmatch(r"\d{1,3}", w[4].strip()):
+                y_mid = (w[1] + w[3]) / 2.0
+                if not anchors or abs(y_mid - anchors[-1]) > 5.0:
+                    anchors.append(y_mid)
+        if not anchors:
+            continue
+
+        anchors.sort()
+        # Split vertical bands at the midpoint between consecutive seat anchors
+        bands: List[Tuple[float, float]] = []
+        for i, ay in enumerate(anchors):
+            top = -1.0 if i == 0 else (anchors[i - 1] + ay) / 2.0
+            bot = 1e6 if i == len(anchors) - 1 else (ay + anchors[i + 1]) / 2.0
+            bands.append((top, bot))
+
+        buckets: List[Dict[str, List[Tuple[float, float, str]]]] = [
+            {col: [] for col, _ in cached_bounds} for _ in anchors
+        ]
+
+        # Binary-search-like linear pointer since body_words can be sorted by y
+        body_words.sort(key=lambda w: (w[1] + w[3]) / 2.0)
+        idx = 0
+        for w in body_words:
+            y_mid = (w[1] + w[3]) / 2.0
+            # Skip page footer text like "Page 12 of 686"
+            if re.match(r"^Page$", w[4]) and idx == len(bands) - 1 and y_mid > anchors[-1] + 28.0:
                 continue
-            st, inst_blob, quota, branch, cat, pwd_flag, seats_s = m.groups()
-            mcc_id_m = re.search(r"\((\d{5,7})\)", inst_blob)
+            while idx < len(bands) - 1 and y_mid >= bands[idx][1]:
+                idx += 1
+            col = _assign_vac_col((w[0] + w[2]) / 2.0, cached_bounds)
+            buckets[idx][col].append((w[1], w[0], w[4]))
+
+        for b in buckets:
+            def join_col(cname: str) -> str:
+                toks = b.get(cname, [])
+                if not toks:
+                    return ""
+                toks.sort(key=lambda t: (round(t[0] / 3.0), t[1]))
+                return re.sub(r"\s+", " ", " ".join(t[2] for t in toks)).strip()
+
+            seats_s = join_col("seats")
+            if not re.fullmatch(r"\d{1,3}", seats_s):
+                continue
+            st = join_col("state")
+            inst_raw = join_col("institute")
+            quota_raw = join_col("quota")
+            branch_raw = join_col("branch")
+            cat_raw = join_col("category")
+
+            if not st or not inst_raw or not branch_raw:
+                continue
+
+            # Drop any accidental footer bleed from the last row on the page
+            inst_raw = re.sub(r"\s+Page\s+\d+\s+of\s+\d+.*$", "", inst_raw, flags=re.I).strip(" ,.-")
+            branch_raw = re.sub(r"\s+Page\s+\d+\s+of\s+\d+.*$", "", branch_raw, flags=re.I).strip(" ,.-")
+
+            mcc_id_m = re.search(r"\((\d{5,7})\)", inst_raw)
             mcc_id = mcc_id_m.group(1) if mcc_id_m else None
-            # Strip leading InstituteType words (e.g. "All India except Central University")
-            inst_clean = re.sub(r"^(?:All\s+India(?:\s+except\s+Central\s+University)?|Deemed\s+University|DNB(?:\s+Post\s+MBBS)?|Central\s+University|ESIC|AFMS)\s+", "", inst_blob, flags=re.I).strip(" ,.-")
-            if mcc_id and len(inst_clean) >= 5:
+            inst_clean = re.sub(
+                r"^(?:\((?:DNB|NCT|Govt\.?|Pvt\.?)\)\s*)+(?:PG\s+)?",
+                "",
+                inst_raw,
+                flags=re.I,
+            ).strip(" ,.-")
+
+            # Normalize category like "OP NO" / "EW PH" / "BC NO"
+            cat_parts = cat_raw.upper().split()
+            cat_clean = cat_raw.upper()
+            if len(cat_parts) >= 2 and cat_parts[-1] in ("PH", "PWD"):
+                cat_clean = f"{cat_parts[0]} PwD"
+            elif len(cat_parts) >= 2 and cat_parts[-1] == "NO":
+                cat_clean = cat_parts[0]
+
+            if mcc_id and len(inst_clean) >= 5 and len(inst_clean) <= 220:
                 discovered_ids[inst_clean] = mcc_id
+
             vac_rows.append({
+                "year": year_lbl,
                 "state": st,
                 "institute": inst_clean,
                 "mcc_id": mcc_id,
-                "quota": canonical_quota(quota),
-                "branch": re.sub(r"\s+", " ", branch).strip(),
-                "category": f"{cat.upper()}{' PwD' if pwd_flag.upper() in ('PH', 'PWD') else ''}",
+                "quota": canonical_quota(quota_raw),
+                "branch": branch_raw,
+                "category": cat_clean,
                 "total_seats": int(seats_s),
                 "vacancy_type": vac_type,
                 "round": round_lbl,
