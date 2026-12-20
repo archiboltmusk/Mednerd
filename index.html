@@ -641,14 +641,18 @@
     <section id="tab-live" class="tab-panel hidden space-y-4">
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">Live 2026 MCC Counselling Cutoffs</h2>
             <span id="liveRecordCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Loading...</span>
           </div>
           <p id="liveMetaText" class="text-xs text-slate-500 mt-1">Zero-trust verified pipeline pulling directly from official MCC allotment PDFs via GitHub Actions.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold">
+            <button id="liveModeCutoffsBtn" type="button" onclick="setLiveMode('cutoffs')" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition">R2 Cutoffs</button>
+            <button id="liveModeVacanciesBtn" type="button" onclick="setLiveMode('vacancies')" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">R3 Vacancies</button>
+          </div>
           <button id="liveShareCardBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Share X Card</button>
           <button id="liveCopyThreadBtn" type="button" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 transition">Copy X Post</button>
           <a href="./data/live/2026/closing_ranks.csv" download class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-700 transition">Download CSV</a>
@@ -656,6 +660,7 @@
         </div>
       </div>
 
+      <div id="liveCutoffsView" class="space-y-4">
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="lg:col-span-2">
           <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Search College or Specialty</label>
@@ -703,6 +708,74 @@
         <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
           <span id="liveShowingText" class="text-xs text-slate-600">0 rows shown</span>
           <button id="liveLoadMoreBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Show 150 more</button>
+        </div>
+      </div>
+      </div>
+
+      <div id="liveVacanciesView" class="hidden space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Search College or Branch</label>
+            <input id="vacSearchInput" type="text" placeholder="e.g. Radio, General Medicine, AIIMS, Apollo..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Year</label>
+            <select id="vacYearFilter" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+              <option value="2026" selected>2026</option>
+              <option value="2025">2025</option>
+              <option value="">All Years</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Vacancy Type</label>
+            <select id="vacTypeFilter" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+              <option value="">All Types</option>
+              <option value="Clear Vacancy">Clear Vacancy</option>
+              <option value="Virtual Vacancy">Virtual Vacancy</option>
+              <option value="Newly Added">Newly Added</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Quota</label>
+            <select id="vacQuotaFilter" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+              <option value="">All Quotas</option>
+              <option value="AIQ">AIQ</option>
+              <option value="DNB">DNB</option>
+              <option value="Deemed">Deemed</option>
+              <option value="DU">DU</option>
+              <option value="NRI">NRI</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">State</label>
+            <select id="vacStateFilter" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+              <option value="">All States</option>
+            </select>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] font-semibold tracking-wide">
+                <tr>
+                  <th class="px-3 py-2.5 text-left">State</th>
+                  <th class="px-3 py-2.5 text-left">Institute</th>
+                  <th class="px-3 py-2.5 text-left">Branch</th>
+                  <th class="px-3 py-2.5 text-left">Quota</th>
+                  <th class="px-3 py-2.5 text-left">Cat</th>
+                  <th class="px-3 py-2.5 text-left">Type</th>
+                  <th class="px-3 py-2.5 text-right">Seats</th>
+                </tr>
+              </thead>
+              <tbody id="vacBody" class="divide-y divide-slate-100 bg-white">
+                <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Click R3 Vacancies to load live seat matrix...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+            <span id="vacShowingText" class="text-xs text-slate-600">0 rows shown</span>
+            <button id="vacLoadMoreBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Show 150 more</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1995,6 +2068,98 @@
       } catch (_) {
         if (typeof showToast === 'function') showToast('Clipboard blocked — download Share X Card instead.');
       }
+    }
+
+    // --- Live R3 Vacancies View (2026 & 2025 MCC Seat Matrix) ---
+    const vacState = { loaded: false, loading: false, records: [], filtered: [], limit: 150 };
+
+    function setLiveMode(mode) {
+      const cutView = document.getElementById('liveCutoffsView');
+      const vacView = document.getElementById('liveVacanciesView');
+      const cutBtn = document.getElementById('liveModeCutoffsBtn');
+      const vacBtn = document.getElementById('liveModeVacanciesBtn');
+      const isVac = mode === 'vacancies';
+      if (cutView) cutView.classList.toggle('hidden', isVac);
+      if (vacView) vacView.classList.toggle('hidden', !isVac);
+      if (cutBtn) cutBtn.className = isVac ? 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition' : 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition';
+      if (vacBtn) vacBtn.className = isVac ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+      if (isVac) loadAndRenderLiveVacancies();
+    }
+
+    async function loadAndRenderLiveVacancies() {
+      if (vacState.loaded) { applyVacFilters(); return; }
+      if (vacState.loading) return;
+      vacState.loading = true;
+      const body = document.getElementById('vacBody');
+      if (body) body.innerHTML = Array.from({length: 6}, () => '<tr><td colspan="7" class="px-3 py-2.5"><div class="h-5 rounded med-skeleton"></div></td></tr>').join('');
+      try {
+        const resp = await fetch('./data/live/2026/vacancies.json');
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        vacState.records = Array.isArray(data.records) ? data.records : [];
+        vacState.loaded = true;
+        const sSel = document.getElementById('vacStateFilter');
+        if (sSel && sSel.options.length === 1) {
+          [...new Set(vacState.records.map(r => r.state).filter(Boolean))].sort().forEach(st => {
+            const o = document.createElement('option'); o.value = st; o.textContent = st; sSel.appendChild(o);
+          });
+        }
+        ['vacSearchInput', 'vacYearFilter', 'vacTypeFilter', 'vacQuotaFilter', 'vacStateFilter'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { vacState.limit = 150; applyVacFilters(); });
+        });
+        const moreBtn = document.getElementById('vacLoadMoreBtn');
+        if (moreBtn) moreBtn.addEventListener('click', () => { vacState.limit += 150; renderVacRows(); });
+        applyVacFilters();
+      } catch (err) {
+        if (body) body.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-rose-600">Could not load vacancies (${escapeHtmlLive(err.message)}).</td></tr>`;
+      } finally {
+        vacState.loading = false;
+      }
+    }
+
+    function applyVacFilters() {
+      const q = (document.getElementById('vacSearchInput')?.value || '').trim().toLowerCase();
+      const yr = document.getElementById('vacYearFilter')?.value || '';
+      const tp = document.getElementById('vacTypeFilter')?.value || '';
+      const qt = document.getElementById('vacQuotaFilter')?.value || '';
+      const st = document.getElementById('vacStateFilter')?.value || '';
+      vacState.filtered = vacState.records.filter(r => {
+        if (yr && String(r.year || '2026') !== yr) return false;
+        if (tp && r.vacancy_type !== tp) return false;
+        if (qt && r.quota !== qt) return false;
+        if (st && r.state !== st) return false;
+        if (q && !(String(r.institute || '').toLowerCase().includes(q) || String(r.branch || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+      renderVacRows();
+    }
+
+    function renderVacRows() {
+      const body = document.getElementById('vacBody');
+      const showing = document.getElementById('vacShowingText');
+      const moreBtn = document.getElementById('vacLoadMoreBtn');
+      if (!body) return;
+      const slice = vacState.filtered.slice(0, vacState.limit);
+      const totalSeats = vacState.filtered.reduce((a, r) => a + Number(r.total_seats || 0), 0);
+      if (!slice.length) {
+        body.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No matching vacancy rows found.</td></tr>';
+      } else {
+        body.innerHTML = slice.map(r => {
+          const tCls = r.vacancy_type === 'Clear Vacancy' ? 'bg-emerald-50 text-emerald-700' : (r.vacancy_type === 'Newly Added' ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700');
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 text-slate-600 whitespace-nowrap">${escapeHtmlLive(r.state)}</td>
+            <td class="px-3 py-2 font-medium text-slate-900">${escapeHtmlLive(r.institute)}</td>
+            <td class="px-3 py-2 text-slate-700">${escapeHtmlLive(r.branch)}</td>
+            <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtmlLive(r.quota || 'Other')}</span></td>
+            <td class="px-3 py-2 text-slate-600 whitespace-nowrap">${escapeHtmlLive(r.category)}</td>
+            <td class="px-3 py-2 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${tCls}">${escapeHtmlLive(r.vacancy_type)}</span></td>
+            <td class="px-3 py-2 text-right font-mono font-bold text-slate-900">${Number(r.total_seats || 0)}</td>
+          </tr>`;
+        }).join('');
+      }
+      if (showing) showing.textContent = `Showing ${slice.length.toLocaleString('en-IN')} of ${vacState.filtered.length.toLocaleString('en-IN')} rows (${totalSeats.toLocaleString('en-IN')} total seats)`;
+      if (moreBtn) moreBtn.classList.toggle('hidden', slice.length >= vacState.filtered.length);
     }
 
     if (window.location.hash === '#live') {

@@ -715,12 +715,22 @@ def parse_vacancy_pdf(pdf_path: Path) -> Tuple[List[Dict], Dict[str, str]]:
             if mcc_id and len(inst_clean) >= 5 and len(inst_clean) <= 220:
                 discovered_ids[inst_clean] = mcc_id
 
+            bleed_m = re.search(r"\b((?:M\.D\.|M\.S\.|DNB|DIPLOMA|\(NBEMS).*)$", quota_raw, re.I)
+            if bleed_m and not quota_raw.strip().upper().startswith("DNB"):
+                bleed = bleed_m.group(1).strip()
+                quota_raw = quota_raw[:bleed_m.start()].strip(" ,.-")
+                branch_raw = f"{bleed} {branch_raw}".strip()
+            quota_norm = canonical_quota(quota_raw)
+            if quota_norm.lower() in ("merit seat", "paid seat", "deemed/paid seats", "management"):
+                quota_norm = "Deemed"
+            elif "university quota" in quota_raw.lower():
+                quota_norm = "DU" if "delhi" in st.lower() else "Central/Univ"
             vac_rows.append({
                 "year": year_lbl,
                 "state": st,
                 "institute": inst_clean,
                 "mcc_id": mcc_id,
-                "quota": canonical_quota(quota_raw),
+                "quota": quota_norm,
                 "branch": branch_raw,
                 "category": cat_clean,
                 "total_seats": int(seats_s),
@@ -853,8 +863,18 @@ def main() -> int:
         existing_map = {m["name"]: m.get("nmc_id") for m in master if m.get("name")}
         for name, mid in discovered_master.items():
             existing_map[name] = existing_map.get(name) or mid
+        by_id: Dict[str, str] = {}
+        def _name_score(n: str):
+            bad = (50 if re.match(r"^[#\d,/\-\s]+", n) else 0) + (20 if re.search(r"\b(?:email|gmail|@|opp\.?|ward|plot|survey|near)\b", n, re.I) else 0) + (30 if len(n) < 12 else 0)
+            return (bad, len(n))
+        for k, v in existing_map.items():
+            mid = str(v or "").strip()
+            if not mid:
+                continue
+            if mid not in by_id or _name_score(k) < _name_score(by_id[mid]):
+                by_id[mid] = k
         MASTER_COLLEGES_PATH.write_text(
-            json.dumps([{"name": k, "nmc_id": v} for k, v in sorted(existing_map.items())], indent=2, ensure_ascii=False),
+            json.dumps([{"name": n, "nmc_id": mid} for mid, n in sorted(by_id.items(), key=lambda kv: kv[1])], indent=2, ensure_ascii=False),
             encoding="utf-8",
         )
 
