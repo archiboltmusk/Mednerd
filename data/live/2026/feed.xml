@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Mednerd — Live NEET-PG 2026 Counselling Alerts</title>
+    <link>./</link>
+    <description>Free, open-source MCC &amp; State NEET-PG closing rank, seat matrix, and vacancy updates.</description>
+    <lastBuildDate>Sun, 20 Dec 2026 11:24:49 +0000</lastBuildDate>
+    <item>
+      <title>Mednerd Live Sync: 15,671 closing ranks • 16,011 Clear 2026 seats</title>
+      <link>./#chances</link>
+      <guid isPermaLink="false">mednerd-20261220-15671-32366</guid>
+      <pubDate>Sun, 20 Dec 2026 11:24:49 +0000</pubDate>
+      <description>Verified NEET-PG 2026 data updated (2026-12-20 11:24 UTC): 15,671 MCC closing ranks (7,113 state-tagged), 32,366 2026 vacancy rows (16,011 Clear seats), 74 quarantined PDFs awaiting layout review.</description>
+    </item>
+  </channel>
+</rss>

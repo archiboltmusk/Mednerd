@@ -250,6 +250,9 @@ jobs:
       - name: Rebuild lightweight meta & vacancy summaries
         run: python3 scripts/build_summaries.py
 
+      - name: Rebuild RSS counselling alert feed
+        run: python3 scripts/build_feed.py
+
       - name: Regenerate X/Twitter editorial data cards
         run: |
           pip install --quiet pillow
