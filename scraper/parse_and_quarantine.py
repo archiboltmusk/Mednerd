@@ -154,48 +154,156 @@ def fingerprint_header(row: List[str], header_aliases: Dict[str, List[str]]) -> 
     return mapping
 
 
+def extract_round_from_text(text: str, fallback: str) -> str:
+    if fallback != "Unknown":
+        return fallback
+    low = (text or "").lower()
+    if "stray" in low:
+        return "Stray"
+    if "mop-up" in low or "mop up" in low:
+        return "Mop-Up"
+    m = re.search(r"allotment\s*-?\s*202\d\s*round\s*(\d)", low)
+    if m:
+        return f"R{m.group(1)}"
+    m2 = re.search(r"\bround\s*[-\s]?([123])\b", low)
+    if m2:
+        return f"R{m2.group(1)}"
+    return fallback
+
+
+def reconstruct_visual_lines(page, y_tol: float = 3.0) -> List[str]:
+    """Group PyMuPDF word tuples by visual baseline y-coordinate (pure C, ultra fast)."""
+    words = page.get_text("words") or []
+    if not words:
+        return []
+    words.sort(key=lambda w: (round(w[1] / y_tol), w[0]))
+    lines: List[str] = []
+    cur_y: Optional[float] = None
+    cur_tokens: List[str] = []
+    for w in words:
+        y = w[1]
+        if cur_y is None or abs(y - cur_y) <= y_tol:
+            if cur_y is None:
+                cur_y = y
+            cur_tokens.append(w[4])
+        else:
+            lines.append(" ".join(cur_tokens))
+            cur_y = y
+            cur_tokens = [w[4]]
+    if cur_tokens:
+        lines.append(" ".join(cur_tokens))
+    return lines
+
+
 def extract_fast_text_rows(doc, round_label: str, source_file: str, rank_min: int, rank_max: int, master_names: List[str], master_map: Dict[str, str]) -> List[Dict]:
     """
-    Ultra-fast text-stream extraction for large (25–2,000 page) MCC/State allotment PDFs.
-    Runs in pure C text mode (~3 seconds for 1,700 pages).
+    Ultra-fast text extraction for large (25–2,000 page) MCC/State allotment PDFs.
+    Reconstructs visual lines in pure C from get_text("words") (no ONNX layout model).
+    Handles both single-round rows and Round 2 upgrade rows with an optional Roll No.
     """
     rows: List[Dict] = []
-    # Pattern matches single-line or normalized multi-column allotment records containing quota + MD/MS/DNB
+
+    quota_group = (
+        r"(All\s+India(?:\s+Quota)?|AIQ|"
+        r"DNB(?:\s+Post\s+MBBS)?|"
+        r"Deemed(?:/Paid\s+Seats\s+Quota|\s+University)?|"
+        r"Management(?:/Paid\s+Seats\s+Quota)?|MNG|"
+        r"Delhi\s+University(?:\s+Quota)?|DU\s+Quota|DU|"
+        r"Banaras\s+Hindu\s+University|BHU|"
+        r"Aligarh\s+Muslim\s+University|AMU|"
+        r"IP\s+University|IPU|"
+        r"ESIC(?:\s+Quota)?|AFMS|Armed\s+Forces|"
+        r"Open\s+Seat(?:\s+Quota)?|"
+        r"Non[- ]Resident\s+Indian(?:\s+Quota)?|NRI(?:\s+Quota)?|"
+        r"Internal\s+PG\s+Quota|State\s+Quota|State)"
+    )
+    course_group = (
+        r"((?:M\.?D\.?|M\.?S\.?|DNB|DIPLOMA)\s*"
+        r"(?:\([^)]+\)|[A-Za-z][A-Za-z0-9 &/\-\.,]{2,65}?))"
+    )
+    # Matches: [SNo] Rank [RollNo] Quota Institute Course [trailing remarks/categories...]
     line_pat = re.compile(
-        r"(?:^\s*\d+\s+)?(\d{1,6})\s+"
-        r"(All\s+India|AIQ|DNB(?:\s+Post\s+MBBS)?|Deemed(?:/Paid\s+Seats\s+Quota)?|Management|Delhi\s+University|DU|BHU|AMU|IPU|ESIC|AFMS|Open\s+Seat|NRI|State)"
-        r"\s+(.{5,140}?)\s+"
-        r"((?:M\.?D\.?|M\.?S\.?|DNB|DIPLOMA)\s*(?:\([^)]+\)|[A-Za-z][A-Za-z0-9 &/\-\.,]{2,65}))",
+        rf"^\s*(?:\d{{1,6}}\s+)?(\d{{1,6}})\s+(?:\d{{6,12}}\s+)?"
+        rf"{quota_group}\s+(.{{5,160}}?)\s+{course_group}"
+        rf"(?:\s+(.*))?$",
         re.I,
     )
+    cat_pat = re.compile(r"\b(Open(?:\s+PwD)?|UR|OBC(?:\s+PwD)?|EWS(?:\s+PwD)?|SC(?:\s+PwD)?|ST(?:\s+PwD)?|GN)\b", re.I)
+
+    # First try flat line-by-line (handles single-row PDFs) and fall back to stream-collapsed rows
+    # for tables where wrapped institute names span multiple visual lines.
+    row_start_pat = re.compile(r"^\s*\d{1,6}\s+\d{1,6}\s+(?:\d{6,12}\s+)?")
+    is_mcc_allotment = False
+    if len(doc) > 0:
+        head_txt = " ".join(
+            (doc[i].get_text("text") or "")[:1200] for i in range(min(2, len(doc)))
+        )
+        round_label = extract_round_from_text(head_txt, round_label)
+        is_mcc_allotment = "allotment" in head_txt.lower() and "rank" in head_txt.lower()
+
     for page in doc:
-        text = page.get_text("text") or ""
-        if not text:
+        lines = reconstruct_visual_lines(page)
+        if not lines:
             continue
-        for line in text.splitlines():
-            clean = re.sub(r"\s+", " ", line).strip()
-            if len(clean) < 18:
-                continue
-            m = line_pat.search(clean)
+
+        # Merge continuation lines onto the active SNo+Rank row for multi-line wrapped cells
+        merged_records: List[str] = []
+        if is_mcc_allotment:
+            buf = ""
+            for ln in lines:
+                clean = re.sub(r"\s+", " ", ln).strip()
+                if not clean:
+                    continue
+                if row_start_pat.match(clean):
+                    if buf:
+                        merged_records.append(buf)
+                    buf = clean
+                elif buf and not re.match(r"^(?:Page\s+\d+|NEET-PG\s+Counselling|SNo\s+Rank)", clean, re.I):
+                    buf += " " + clean
+            if buf:
+                merged_records.append(buf)
+        else:
+            merged_records = [re.sub(r"\s+", " ", ln).strip() for ln in lines if len(ln.strip()) >= 18]
+
+        for rec in merged_records:
+            # For Round 2 upgrade sheets, prefer the rightmost Quota+Institute+Course if a second
+            # allotment block exists after Remarks.
+            m = line_pat.search(rec)
             if not m:
                 continue
             rank = parse_rank(m.group(1), rank_min, rank_max)
             if rank is None:
                 continue
+            quota_raw = m.group(2)
             raw_inst = m.group(3).strip(" ,.-")
+            course_raw = m.group(4).strip()
+            tail = (m.group(5) or "").strip()
+
+            # Check if tail contains a second allotment (e.g. Round 2 upgraded seat)
+            if tail:
+                upg_m = re.search(rf"{quota_group}\s+(.{{5,160}}?)\s+{course_group}(?:\s+(.*))?$", tail, re.I)
+                if upg_m:
+                    quota_raw = upg_m.group(1)
+                    raw_inst = upg_m.group(2).strip(" ,.-")
+                    course_raw = upg_m.group(3).strip()
+                    tail = (upg_m.group(4) or "").strip()
+
             if len(raw_inst) < 5:
                 continue
+            cats = cat_pat.findall(tail) if tail else []
+            alloted_cat = cats[0].upper() if cats else "All"
+
             canon_inst, nmc_id = canonical_college(raw_inst, master_names, master_map)
             rows.append({
                 "round": round_label,
                 "rank": rank,
-                "quota": canonical_quota(m.group(2)),
+                "quota": canonical_quota(quota_raw),
                 "institute": canon_inst,
                 "nmc_id": nmc_id,
-                "course": re.sub(r"\s+", " ", m.group(4)).strip(),
-                "category": "All",
+                "course": re.sub(r"\s+", " ", course_raw).strip(),
+                "category": alloted_cat,
                 "source_file": source_file,
-                "tier": "pymupdf_fast_text",
+                "tier": "pymupdf_fast_words",
             })
     return rows
 
