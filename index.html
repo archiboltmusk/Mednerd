@@ -565,6 +565,21 @@
           <canvas id="mappingChart"></canvas>
         </div>
       </div>
+
+      <!-- Zero-PII AIQ vs State Seat-Blocker Summary Card -->
+      <div id="seatBlockerCard" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold text-slate-900">AIQ vs. State Seat-Blocker &amp; Dual-Allotment Scan</h3>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Zero-PII • Rank-Only</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Detects duplicate AIR allotments across MCC AIQ and State counselling rounds without storing candidate names, roll numbers, or phone numbers.</p>
+          </div>
+          <span id="seatBlockerMeta" class="text-[11px] font-mono text-slate-500">Loading…</span>
+        </div>
+        <div id="seatBlockerBody" class="text-xs text-slate-600">Checking for published rank-scan summary…</div>
+      </div>
     </section>
 
     <!-- TAB 3: NET ROI & BOND TRAP ANALYZER -->
@@ -983,6 +998,24 @@
             <button id="vacLoadMoreBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Show 150 more</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Optional Razorpay / UPI Pro Pass Card (core data stays free & open-source) -->
+    <section id="proPassBanner" class="mt-6 bg-white rounded-xl border border-indigo-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1 max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-indigo-50 text-indigo-700 border border-indigo-200">Mednerd Pro Pass • Optional</span>
+          <span class="text-[11px] text-slate-500">Core cutoffs &amp; ROI stay free forever</span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900">Get instant counselling alerts &amp; custom rank-scan reports</h3>
+        <p class="text-xs text-slate-600">Pay once via Razorpay / UPI for the season — no device lockouts, no counselling-broker bias. Includes instant R3/stray vacancy alerts, custom AIQ vs. State seat-blocker PDF exports, and priority choice-list audits.</p>
+      </div>
+      <div class="flex flex-col items-start sm:items-end gap-1.5 shrink-0">
+        <a id="proPassCtaBtn" href="#" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm">
+          Unlock via Razorpay / UPI →
+        </a>
+        <span id="proPassNote" class="text-[10.5px] text-slate-500">One-time season pass • UPI, Cards &amp; NetBanking</span>
       </div>
     </section>
 
@@ -3078,6 +3111,85 @@
           try { localStorage.setItem('mednerd_theme', dark ? 'dark' : 'light'); } catch {}
         });
       }
+    })();
+
+    (function wireSeatBlockerAndProPass() {
+      // Paste your live Razorpay Payment Page URL here once approved:
+      const PRO_PASS_URL = '';
+      const cta = document.getElementById('proPassCtaBtn');
+      const note = document.getElementById('proPassNote');
+      if (cta) {
+        if (PRO_PASS_URL) {
+          cta.href = PRO_PASS_URL;
+          cta.target = '_blank';
+          cta.rel = 'noopener noreferrer';
+        } else {
+          cta.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (note) note.textContent = 'Checkout link pending setup — paste your Razorpay Payment Page URL in PRO_PASS_URL.';
+          });
+        }
+      }
+
+      const metaEl = document.getElementById('seatBlockerMeta');
+      const bodyEl = document.getElementById('seatBlockerBody');
+      if (!bodyEl) return;
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      async function loadSummary() {
+        const paths = ['./data/live/2026/seat_blocking_summary.json', './data/latest/seat_blocking_summary.json'];
+        let data = null;
+        for (const p of paths) {
+          try {
+            const r = await fetch(p, { cache: 'no-store' });
+            if (r.ok) { data = await r.json(); break; }
+          } catch (_) {}
+        }
+        if (!data || !data.stats) {
+          if (metaEl) metaEl.textContent = 'Awaiting round scan';
+          bodyEl.innerHTML = `
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+              <p class="text-xs text-slate-700 font-medium">No published AIQ vs. State overlap summary yet for this round.</p>
+              <p class="text-[11px] text-slate-500">Generate it locally from official PDFs/CSVs (zero candidate PII stored):</p>
+              <pre class="p-2.5 rounded-md bg-slate-900 text-slate-100 text-[11px] overflow-x-auto font-mono">python3 scripts/rank_scan_seat_blocker.py --aiq mcc_r2.pdf:R2 --state wb_r2.pdf:WBMCC:R2 --out data/live/2026/seat_blocking_summary.json</pre>
+            </div>`;
+          return;
+        }
+        const st = data.stats;
+        if (metaEl) {
+          const dt = data.generated_utc ? new Date(data.generated_utc).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+          metaEl.textContent = dt ? `Updated ${dt}` : 'Live scan';
+        }
+        const cols = (st.top_affected_colleges || []).slice(0, 8);
+        const brs = (st.top_affected_branches || []).slice(0, 6);
+        const colRows = cols.length
+          ? cols.map((c) => `<tr><td class="py-1.5 px-2.5">${esc(c.college)}</td><td class="py-1.5 px-2.5 text-right font-mono font-semibold">${esc(c.overlap_ranks)}</td></tr>`).join('')
+          : '<tr><td colspan="2" class="py-2 px-2.5 text-slate-500">No dual-board college overlaps detected.</td></tr>';
+        const brChips = brs.length
+          ? brs.map((b) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px]"><span class="font-medium text-slate-700">${esc(b.branch)}</span><span class="font-mono text-indigo-700 font-bold">${esc(b.overlap_ranks)}</span></span>`).join('')
+          : '<span class="text-[11px] text-slate-500">No branch overlaps detected.</span>';
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[10.5px] uppercase text-slate-500 font-semibold">Rows Scanned</div><div class="text-base font-bold text-slate-900 tabular-nums">${esc(Number(st.total_allotment_rows || 0).toLocaleString('en-IN'))}</div></div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[10.5px] uppercase text-slate-500 font-semibold">Unique AIR Ranks</div><div class="text-base font-bold text-slate-900 tabular-nums">${esc(Number(st.unique_ranks_scanned || 0).toLocaleString('en-IN'))}</div></div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[10.5px] uppercase text-slate-500 font-semibold">Dual-Board Overlaps</div><div class="text-base font-bold text-rose-600 tabular-nums">${esc(Number(st.dual_board_overlap_ranks || 0).toLocaleString('en-IN'))}</div></div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[10.5px] uppercase text-slate-500 font-semibold">Same-Seat Repeats</div><div class="text-base font-bold text-amber-600 tabular-nums">${esc(Number(st.same_seat_repeat_ranks || 0).toLocaleString('en-IN'))}</div></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead><tr class="bg-slate-50 border-b border-slate-200 text-[10.5px] uppercase text-slate-500"><th class="py-1.5 px-2.5">Most-Affected Colleges</th><th class="py-1.5 px-2.5 text-right">Overlap Ranks</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">${colRows}</tbody>
+              </table>
+            </div>
+            <div class="space-y-2">
+              <div class="text-[10.5px] uppercase font-semibold text-slate-500">Most-Affected Branches</div>
+              <div class="flex flex-wrap gap-1.5">${brChips}</div>
+              <p class="text-[10.5px] text-slate-500 pt-1">${esc(data.privacy_guarantee || 'Rank-only analysis. Zero candidate PII stored.')}</p>
+            </div>
+          </div>`;
+      }
+      loadSummary();
     })();
   </script>
 </body>
