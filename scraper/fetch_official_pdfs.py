@@ -11,7 +11,7 @@ Features:
   - Handles .nic.in/.gov.in SSL chain hiccups with explicit retry fallback
   - Detects direct .pdf links and S3WaaS CDN PDF links (cdnbbsr.s3waas.gov.in)
   - SHA-256 deduplication so only new/changed PDFs are downloaded and parsed
-  - Full per-source diagnostics inside data/latest/source_manifest.json
+  - Legacy archive manifest stored in data/archive/latest/source_manifest.json
 """
 from __future__ import annotations
 

@@ -69,7 +69,6 @@ jobs:
             data/live/2026/
             data/master/
             data/quarantine/
-            data/latest/source_manifest.json
           if-no-files-found: ignore
 
   consolidate:
@@ -184,6 +183,35 @@ jobs:
 
           print(f"Consolidated {len(merged_records)} closing ranks, {len(merged_vacancies)} vacancies, {len(master_map)} master colleges, {len(merged_quarantine)} quarantined files.")
           PY
+
+      - name: Validate verified closing ranks (data quality gate)
+        run: |
+          python3 - << 'PY'
+          import json, re, sys
+          from pathlib import Path
+
+          cr = json.loads(Path("data/live/2026/closing_ranks.json").read_text(encoding="utf-8"))
+          recs = cr.get("records", [])
+          bad_round = [r for r in recs if not r.get("round") or str(r.get("round")).lower() == "unknown"]
+          bad_rank = [r for r in recs if not isinstance(r.get("closing_rank"), (int, float)) or r["closing_rank"] <= 0]
+          bad_course_pat = re.compile(r"\(NBEMS\)\s+Not\b|^M\.[SD]\.\s+(Open|OBC|EWS|SC|ST)\b|\b(SC\s+SC|ST\s+ST)\b", re.I)
+          bad_course = [r for r in recs if bad_course_pat.search(str(r.get("course", "")))]
+          seen = set()
+          dups = 0
+          for r in recs:
+              k = (r.get("institute"), r.get("course"), r.get("quota"), r.get("category"), r.get("round"))
+              if k in seen:
+                  dups += 1
+              seen.add(k)
+
+          print(f"Quality gate: rows={len(recs)}, bad_round={len(bad_round)}, bad_rank={len(bad_rank)}, bad_course={len(bad_course)}, dups={dups}")
+          if len(recs) < 5000 or bad_round or bad_rank or bad_course:
+              print("QUALITY GATE FAILED — aborting commit.", file=sys.stderr)
+              sys.exit(1)
+          PY
+
+      - name: Rebuild lightweight meta & vacancy summaries
+        run: python3 scripts/build_summaries.py
 
       - name: Regenerate X/Twitter editorial data cards
         run: |

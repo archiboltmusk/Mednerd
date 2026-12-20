@@ -262,12 +262,12 @@
     }
 
     async function init() {
-      const [profData, facData, festData, crData, vacData] = await Promise.all([
+      const [profData, facData, festData, crData, vacSummary] = await Promise.all([
         loadJsonSafe('./data/colleges_profiles.json'),
         loadJsonSafe('./data/faculty.json'),
         loadJsonSafe('./data/fests.json'),
         loadJsonSafe('./data/live/2026/closing_ranks.json'),
-        loadJsonSafe('./data/live/2026/vacancies.json')
+        loadJsonSafe('./data/live/2026/vacancies_summary.json')
       ]);
 
       const profiles = (profData && profData.profiles) || [];
@@ -391,22 +391,52 @@
       const toggleBtn = document.getElementById('cutoffsToggleBtn');
       if (toggleBtn) toggleBtn.addEventListener('click', () => { showMatrix = !showMatrix; renderCollegeCutoffs(); });
 
-      const vacRows = ((vacData && vacData.records) || []).filter(v => String(v.year || '2026') === '2026' && matchesCollege(v.institute, v.mcc_id, profile));
-      const vacSeats = vacRows.reduce((s, r) => s + Number(r.total_seats || 0), 0);
+      // Lightweight 566KB summary by default; full 19MB category/quota rows loaded only on demand
+      const byInstBranch = (vacSummary && vacSummary.by_inst_branch) || {};
+      const sumRows = Object.entries(byInstBranch)
+        .map(([key, seats]) => {
+          const [instPart, branchPart] = key.split('||');
+          return { instPart, branchPart: branchPart || 'Specialty', seats: Number(seats || 0) };
+        })
+        .filter(row => matchesCollege(row.instPart, '', profile))
+        .sort((a, b) => b.seats - a.seats);
+      const vacSeats = sumRows.reduce((s, r) => s + r.seats, 0);
       document.getElementById('kpiVacancies').textContent = vacSeats.toLocaleString('en-IN');
-      document.getElementById('vacanciesMeta').textContent = `${vacRows.length.toLocaleString('en-IN')} rows • ${vacSeats.toLocaleString('en-IN')} seats`;
-      document.getElementById('vacanciesBody').innerHTML = vacRows.length
-        ? vacRows.slice(0, 80).map(v => {
-            const cls = v.vacancy_type === 'Clear Vacancy' ? 'ok' : (v.vacancy_type === 'Newly Added' ? 'warn' : '');
-            return `<tr>
-              <td style="font-weight:600">${esc(v.branch)}</td>
-              <td><span class="tag indigo">${esc(v.quota)}</span></td>
-              <td>${esc(v.category)}</td>
-              <td><span class="tag ${cls}">${esc(v.vacancy_type)}</span></td>
-              <td class="r mono" style="font-weight:700">${Number(v.total_seats || 0)}</td>
-            </tr>`;
-          }).join('')
-        : '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:28px">No 2026 R3 vacancy rows matched this institute yet.</td></tr>';
+      document.getElementById('vacanciesMeta').textContent = `${sumRows.length.toLocaleString('en-IN')} branches • ${vacSeats.toLocaleString('en-IN')} clear seats`;
+      const vacBodyEl = document.getElementById('vacanciesBody');
+      vacBodyEl.innerHTML = sumRows.length
+        ? sumRows.slice(0, 80).map(v => `<tr>
+            <td style="font-weight:600;text-transform:capitalize">${esc(v.branchPart)}</td>
+            <td><span class="tag indigo">All</span></td>
+            <td>Summary</td>
+            <td><span class="tag ok">Clear Vacancy</span></td>
+            <td class="r mono" style="font-weight:700">${v.seats}</td>
+          </tr>`).join('') + `<tr><td colspan="5" style="text-align:center;padding:12px"><button id="loadFullVacBtn" class="btn" type="button">Load full quota &amp; category breakdown (~19 MB)</button></td></tr>`
+        : '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:28px">No 2026 R3 clear vacancy rows matched this institute yet.</td></tr>';
+      const fullVacBtn = document.getElementById('loadFullVacBtn');
+      if (fullVacBtn) {
+        fullVacBtn.addEventListener('click', async () => {
+          fullVacBtn.disabled = true;
+          fullVacBtn.textContent = 'Loading detailed rows…';
+          const vacData = await loadJsonSafe('./data/live/2026/vacancies.json');
+          const vacRows = ((vacData && vacData.records) || []).filter(v => String(v.year || '2026') === '2026' && matchesCollege(v.institute, v.mcc_id, profile));
+          const exactSeats = vacRows.reduce((s, r) => s + Number(r.total_seats || 0), 0);
+          document.getElementById('kpiVacancies').textContent = exactSeats.toLocaleString('en-IN');
+          document.getElementById('vacanciesMeta').textContent = `${vacRows.length.toLocaleString('en-IN')} rows • ${exactSeats.toLocaleString('en-IN')} seats`;
+          vacBodyEl.innerHTML = vacRows.length
+            ? vacRows.slice(0, 100).map(v => {
+                const cls = v.vacancy_type === 'Clear Vacancy' ? 'ok' : (v.vacancy_type === 'Newly Added' ? 'warn' : '');
+                return `<tr>
+                  <td style="font-weight:600">${esc(v.branch)}</td>
+                  <td><span class="tag indigo">${esc(v.quota)}</span></td>
+                  <td>${esc(v.category)}</td>
+                  <td><span class="tag ${cls}">${esc(v.vacancy_type)}</span></td>
+                  <td class="r mono" style="font-weight:700">${Number(v.total_seats || 0)}</td>
+                </tr>`;
+              }).join('')
+            : '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:28px">No detailed 2026 R3 vacancy rows matched this institute.</td></tr>';
+        });
+      }
 
       const matchedFac = ((facData && facData.faculty) || []).filter(f => matchesCollege(f.college_name, f.college_id, profile));
       document.getElementById('facultyContainer').innerHTML = matchedFac.length

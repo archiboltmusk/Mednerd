@@ -1,14 +1,24 @@
-const CACHE_NAME = 'mednerd-v6-cache';
+const CACHE_NAME = 'mednerd-v7-cache';
 const STATIC_ASSETS = [
   './',
   './index.html',
+  './college.html',
   './manifest.json',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './data/seats.json',
   './data/notices.json',
+  './data/live/2026/meta.json',
+  './data/live/2026/vacancies_summary.json',
 ];
-const LIVE_JSON_PATHS = ['/data/live/2026/closing_ranks.json', '/data/quarantine/quarantine_report.json'];
+const LIVE_JSON_PATHS = [
+  '/data/live/2026/closing_ranks.json',
+  '/data/live/2026/meta.json',
+  '/data/live/2026/vacancies_summary.json',
+  '/data/quarantine/quarantine_report.json',
+];
+// Skip caching huge raw JSON payloads (>5MB) to avoid mobile Cache Storage eviction
+const SKIP_CACHE_PATHS = ['/data/live/2026/vacancies.json'];
 
 function normalizedCacheKey(request) {
   const url = new URL(request.url);
@@ -39,6 +49,11 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (SKIP_CACHE_PATHS.some(p => url.pathname.endsWith(p))) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
 
   const isLiveJson = LIVE_JSON_PATHS.some(p => url.pathname.endsWith(p)) || url.pathname.endsWith('.json');
   const key = normalizedCacheKey(event.request);
