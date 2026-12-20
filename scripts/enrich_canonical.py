@@ -133,7 +133,7 @@ _ARMED_RE = re.compile(
 _ESIC_RE = re.compile(r"\b(ESIC|ESI\s+PGIMSR|Employees'? State Insurance)\b", re.IGNORECASE)
 _RAILWAY_RE = re.compile(r"\b(Railway|Divisional Railway|Southern Railway|Northern Railway|Western Railway|Eastern Railway|South Central Railway|Central Railway Hospital)\b", re.IGNORECASE)
 _GOVT_RE = re.compile(
-    r"\b(Government|Govt\.?|District Hospital|General Hospital|Civil Hospital|"
+    r"\b(Government|Govt\.?|GMERS|Chengalpattu Medical|Bhima Bhoi Medical|Bundelkhand Medical|Jhalawar Medical|B J Medical|R N Cooper Municipal|Municipal|District Hospital|General Hospital|Civil Hospital|"
     r"Sub[- ]?Divisional Hospital|District Headquarters|Medical College Hospital|"
     r"State Medical|King George'?s Medical|KGMU|SMS Medical|Sawai Man Singh|"
     r"BJ Medical|B\.J\. Medical|Grant Medical|Seth G\.?S\.?|KEM Hospital|"
@@ -149,7 +149,7 @@ _GOVT_RE = re.compile(
 )
 _DEEMED_RE = re.compile(r"\b(Deemed|Self[- ]?Financed|Merit Seat)\b", re.IGNORECASE)
 _PRIVATE_RE = re.compile(
-    r"\b(Private|Trust|Society|Charitable|Mission|Apollo|Fortis|Max\s+Super|"
+    r"\b(Private|Trust|Bombay Hospital|Geetanjali|Society|Charitable|Mission|Apollo|Fortis|Max\s+Super|"
     r"Max\s+Hospital|Medanta|Aster|Narayana|Manipal|Kasturba Medical|"
     r"Amrita|Symbiosis|D\.?\s*Y\.?\s*Patil|Bharati Vidyapeeth|Datta Meghe|"
     r"Kalinga Institute|KIMS|SUM Hospital|Siksha|SRM\s+Medical|Saveetha|"
