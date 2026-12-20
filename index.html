@@ -2324,7 +2324,7 @@
         ? `NEET-PG 2026 MCC Round 2 matches around AIR ${myRank.toLocaleString('en-IN')} (${quota}, ${cat}):`
         : `NEET-PG 2026 MCC Round 2 cutoffs${q ? ` for "${q}"` : ''} (${quota}, ${cat}):`;
       const lines = top.map((r, i) => `${i + 1}. ${String(r.institute).slice(0, 42)} — ${String(r.course).slice(0, 30)} (AIR ${Number(r.closing_rank).toLocaleString('en-IN')})`);
-      const post = [header, '', ...lines, '', 'Search all ${liveState.records.length.toLocaleString('en-IN')} live cutoffs free on Mednerd (zero paywall): archiboltmusk.github.io/Mednerd'].join('\n');
+      const post = [header, '', ...lines, '', `Search all ${liveState.records.length.toLocaleString('en-IN')} live cutoffs free on Mednerd (zero paywall): archiboltmusk.github.io/Mednerd`].join('\n');
       try {
         await navigator.clipboard.writeText(post);
         if (typeof showToast === 'function') showToast('Copied X post to clipboard!');
