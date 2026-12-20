@@ -650,6 +650,7 @@
         </div>
         <div class="flex items-center gap-2">
           <button id="liveShareCardBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Share X Card</button>
+          <button id="liveCopyThreadBtn" type="button" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 transition">Copy X Post</button>
           <a href="./data/live/2026/closing_ranks.csv" download class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-700 transition">Download CSV</a>
           <a href="./data/quarantine/quarantine_report.json" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">Quarantine Log</a>
         </div>
@@ -1789,9 +1790,18 @@
         const cnt = document.getElementById('liveRecordCount');
         if (cnt) cnt.textContent = liveState.records.length.toLocaleString('en-IN') + ' verified rows';
         const meta = document.getElementById('liveMetaText');
+        let vacSummary = '';
+        try {
+          const vr = await fetch('./data/live/2026/vacancies.json');
+          if (vr.ok) {
+            const vd = await vr.json();
+            const vc = Number(vd.total_records || (vd.records || []).length || 0);
+            if (vc > 0) vacSummary = ` • ${vc.toLocaleString('en-IN')} live R3 vacancy seats tracked`;
+          }
+        } catch (_) {}
         if (meta && liveState.updatedUtc) {
           const dt = new Date(liveState.updatedUtc);
-          meta.textContent = `Last synced ${isNaN(dt) ? liveState.updatedUtc : dt.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} • Source: official MCC PDFs • ${liveState.quarantined} non-table/noise PDFs quarantined`;
+          meta.textContent = `Last synced ${isNaN(dt) ? liveState.updatedUtc : dt.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} • Source: official MCC PDFs${vacSummary} • ${liveState.quarantined} non-table/noise PDFs quarantined`;
         }
 
         const qSel = document.getElementById('liveQuotaFilter');
@@ -1824,6 +1834,8 @@
         }
         const shareBtn = document.getElementById('liveShareCardBtn');
         if (shareBtn) shareBtn.addEventListener('click', downloadLiveShareCard);
+        const copyBtn = document.getElementById('liveCopyThreadBtn');
+        if (copyBtn) copyBtn.addEventListener('click', copyLiveXPost);
         const moreBtn = document.getElementById('liveLoadMoreBtn');
         if (moreBtn) moreBtn.addEventListener('click', () => { liveState.limit += 150; renderLiveRows(); });
 
@@ -1882,7 +1894,7 @@
             <td class="px-3 py-2 text-right font-mono text-slate-600">${Number(r.opening_rank).toLocaleString('en-IN')}</td>
             <td class="px-3 py-2 text-right font-mono font-semibold text-slate-900">${Number(r.closing_rank).toLocaleString('en-IN')}</td>
             <td class="px-3 py-2 text-right text-slate-500">${Number(r.allotments || 1)}</td>
-            <td class="px-3 py-2 text-center">${fit}</td>
+            <td class="px-3 py-2 text-center whitespace-nowrap">${fit} <button type="button" onclick="switchTab('reality')" title="View Resident Reality logs" class="ml-1 text-[10px] font-semibold text-indigo-600 hover:underline">Reality</button></td>
           </tr>`;
         }).join('');
       }
@@ -1960,6 +1972,29 @@
       a.href = canvas.toDataURL('image/png');
       a.click();
       if (typeof showToast === 'function') showToast('Downloaded X share card!');
+    }
+
+    async function copyLiveXPost() {
+      const q = (document.getElementById('liveSearchInput')?.value || '').trim();
+      const quota = document.getElementById('liveQuotaFilter')?.value || 'All Quotas';
+      const cat = document.getElementById('liveCategoryFilter')?.value || 'All Categories';
+      const myRank = Number(document.getElementById('liveRankInput')?.value || 0);
+      const top = liveState.filtered.slice(0, 5);
+      if (!top.length) {
+        if (typeof showToast === 'function') showToast('No matching rows to copy.');
+        return;
+      }
+      const header = myRank > 0
+        ? `NEET-PG 2026 MCC Round 2 matches around AIR ${myRank.toLocaleString('en-IN')} (${quota}, ${cat}):`
+        : `NEET-PG 2026 MCC Round 2 cutoffs${q ? ` for "${q}"` : ''} (${quota}, ${cat}):`;
+      const lines = top.map((r, i) => `${i + 1}. ${String(r.institute).slice(0, 42)} — ${String(r.course).slice(0, 30)} (AIR ${Number(r.closing_rank).toLocaleString('en-IN')})`);
+      const post = [header, '', ...lines, '', 'Search all 11,893+ live cutoffs free on Mednerd (zero paywall): archiboltmusk.github.io/Mednerd'].join('\n');
+      try {
+        await navigator.clipboard.writeText(post);
+        if (typeof showToast === 'function') showToast('Copied X post to clipboard!');
+      } catch (_) {
+        if (typeof showToast === 'function') showToast('Clipboard blocked — download Share X Card instead.');
+      }
     }
 
     if (window.location.hash === '#live') {
