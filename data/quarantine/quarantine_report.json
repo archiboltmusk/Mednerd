@@ -1,307 +1,118 @@
 {
-  "updated_utc": "2026-12-19T21:26:15.244777+00:00",
-  "count": 43,
+  "updated_utc": "2026-12-20T08:24:33.339889+00:00",
+  "count": 14,
   "items": [
-    {
-      "file": "mcc_archive__202601071964884686.pdf",
-      "reason": "zero_allotment_rows",
-      "size_mb": 0.42,
-      "page_count": 1,
-      "checked_utc": "2026-12-19T21:19:54.258386+00:00"
-    },
-    {
-      "file": "mcc_archive__202601121777720733.pdf",
-      "reason": "zero_allotment_rows",
-      "size_mb": 0.52,
-      "page_count": 1,
-      "checked_utc": "2026-12-19T21:19:54.402781+00:00"
-    },
-    {
-      "file": "mcc_archive__20260115607787916.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 2.36,
-      "page_count": 9,
-      "checked_utc": "2026-12-19T21:19:54.616865+00:00"
-    },
-    {
-      "file": "mcc_archive__20260116872154682.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 0.5,
-      "page_count": 18,
-      "checked_utc": "2026-12-19T21:19:57.230512+00:00"
-    },
-    {
-      "file": "mcc_archive__202601171983313339.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 0.76,
-      "page_count": 3,
-      "checked_utc": "2026-12-19T21:19:57.614419+00:00"
-    },
-    {
-      "file": "mcc_archive__20260121202622395.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 2.51,
-      "page_count": 349,
-      "checked_utc": "2026-12-19T21:21:33.686421+00:00"
-    },
-    {
-      "file": "mcc_archive__202602091648014450.pdf",
-      "reason": "zero_allotment_rows",
-      "size_mb": 0.4,
-      "page_count": 1,
-      "checked_utc": "2026-12-19T21:21:33.798477+00:00"
-    },
-    {
-      "file": "mcc_archive__2026020975604861.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 0.26,
-      "page_count": 2,
-      "checked_utc": "2026-12-19T21:21:33.977216+00:00"
-    },
-    {
-      "file": "mcc_pg__202610081115756031.pdf",
-      "reason": "zero_allotment_rows",
-      "size_mb": 0.54,
-      "page_count": 1,
-      "checked_utc": "2026-12-19T21:21:34.092900+00:00"
-    },
-    {
-      "file": "mcc_pg__20261107776874972.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 0.35,
-      "page_count": 2,
-      "checked_utc": "2026-12-19T21:21:34.208229+00:00"
-    },
-    {
-      "file": "mcc_pg__202611161679361332.pdf",
-      "reason": "zero_allotment_rows",
-      "size_mb": 0.29,
-      "page_count": 1,
-      "checked_utc": "2026-12-19T21:21:34.354517+00:00"
-    },
-    {
-      "file": "mcc_pg__202611202051238408.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 8.91,
-      "page_count": 1709,
-      "checked_utc": "2026-12-19T21:21:38.302870+00:00"
-    },
-    {
-      "file": "mcc_pg__20261120750611410.pdf",
-      "reason": "zero_allotment_rows",
-      "size_mb": 0.05,
-      "page_count": 1,
-      "checked_utc": "2026-12-19T21:21:38.363408+00:00"
-    },
-    {
-      "file": "mcc_pg__202611301075748099.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 3.99,
-      "page_count": 833,
-      "checked_utc": "2026-12-19T21:24:26.551043+00:00"
-    },
-    {
-      "file": "mcc_pg__202611301418751421.pdf",
-      "reason": "zero_allotment_rows",
-      "size_mb": 0.42,
-      "page_count": 1,
-      "checked_utc": "2026-12-19T21:24:26.633661+00:00"
-    },
-    {
-      "file": "mcc_pg__20261130492821281.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 2.95,
-      "page_count": 686,
-      "checked_utc": "2026-12-19T21:26:01.249430+00:00"
-    },
     {
       "file": "up_neet__PGBrochure.pdf",
       "reason": "needs_ocr_or_unknown_layout",
       "size_mb": 11.1,
       "page_count": 25,
-      "checked_utc": "2026-12-19T21:19:57.161681+00:00"
-    },
-    {
-      "file": "cee_kerala__GO-CASTE_RELATED.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 1.65,
-      "page_count": 5,
-      "checked_utc": "2026-12-19T21:19:56.826933+00:00"
+      "sample_text": "",
+      "checked_utc": "2026-12-20T08:15:29.600953+00:00"
     },
     {
       "file": "cee_kerala__merit_lower_fee.pdf",
       "reason": "needs_ocr_or_unknown_layout",
       "size_mb": 0.48,
       "page_count": 2,
-      "checked_utc": "2026-12-19T21:19:56.931408+00:00"
+      "sample_text": "(TU.9.(m)c(uc) (r)o.533/2024lHEDN ruJo)oed, ooao{a 6rru6)oE(\\-Lrll olo5cre5ccru., oilrocrrncol.goo. ruJaooed, 6nccd).'95ID(S \"o@d ofiu6xd(\\.Ld oie;crelcm:\", oilroclronol.goo. or:oroqrO, \"Om, oLil e ruqd dl, oikoocncror.go* 6floamn.gcd Grd@c6rRc0 Bmod (A & E/Audit) caog, oikoororrongoo. cnrorctr)ro oJat.J orjlaecru, .,rglo, crrdg olam:cn oa,d poE\"orico.,uoi org\"dm:ra, oclrenl & rnl dorJltor, oilcuo-o\"lcpecn m:rrurdo c",
+      "checked_utc": "2026-12-20T08:15:32.427630+00:00"
     },
     {
-      "file": "knruhs_ts__College_Wise_P2.pdf",
+      "file": "knruhs_ts__UG-AYUSH-ALL-PHASES-WEBSITE.pdf",
       "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 0.69,
-      "page_count": 62,
-      "checked_utc": "2026-12-19T21:20:16.174315+00:00"
-    },
-    {
-      "file": "knruhs_ts__KNRUHS-EXAMINATIONS-NOTIFICATION-FOR-BAMS-FINAL-YEAR-OLD-REGULATIONS-EXAMINATION.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 1.24,
-      "page_count": 3,
-      "checked_utc": "2026-12-19T21:20:16.179668+00:00"
-    },
-    {
-      "file": "knruhs_ts__KNRUHS-EXAMINATIONS-NOTIFICATION-FOR-BAMS-FIRST-YEAR-OLD-REGULATIONS-EXAMINATION.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 1.16,
-      "page_count": 3,
-      "checked_utc": "2026-12-19T21:20:16.185041+00:00"
-    },
-    {
-      "file": "knruhs_ts__KNRUHS-EXAMINATIONS-NOTIFICATION-FOR-BAMS-SECOND-YEAR-OLD-REGULATIONS-EXAMINATIO.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 1.17,
-      "page_count": 3,
-      "checked_utc": "2026-12-19T21:20:16.189904+00:00"
-    },
-    {
-      "file": "knruhs_ts__KNRUHS-EXAMINATIONS-NOTIFICATION-FOR-BAMS-THIRD-YEAR-OLD-REGULATIONS-EXAMINATION.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 1.15,
-      "page_count": 3,
-      "checked_utc": "2026-12-19T21:20:16.195116+00:00"
-    },
-    {
-      "file": "knruhs_ts__MD-AYURVEDA-P3-VACANT-SEATS.pdf",
-      "reason": "zero_allotment_rows",
-      "size_mb": 0.19,
-      "page_count": 1,
-      "checked_utc": "2026-12-19T21:20:16.240062+00:00"
-    },
-    {
-      "file": "knruhs_ts__MD-HOMOEO-P3-VACANT-SEATS.pdf",
-      "reason": "zero_allotment_rows",
-      "size_mb": 0.21,
-      "page_count": 1,
-      "checked_utc": "2026-12-19T21:20:16.381499+00:00"
-    },
-    {
-      "file": "knruhs_ts__MD-UNANI-p3-Vacant-SEATS.pdf",
-      "reason": "zero_allotment_rows",
-      "size_mb": 0.21,
-      "page_count": 1,
-      "checked_utc": "2026-12-19T21:20:16.463698+00:00"
+      "size_mb": 0.77,
+      "page_count": 22,
+      "sample_text": "2 4203102285 TEJAVATH KAVERI 285119 ALGW ANANTHA LAXMI GOVERNMENT AYURVEDIC COLLEGE LABOUR COLONY LAXMIPURA NARSAMPET ROAD WARANGAL Government Institute Government Seat BAMS LOC-ST-FEM 2 4205106258 SILAMKOTI YANJLEENA 316803 ALGW ANANTHA LAXMI GOVERNMENT AYURVEDIC COLLEGE LABOUR COLONY LAXMIPURA NARSAMPET ROAD WARANGAL Government Institute Government Seat BAMS LOC-BCD-GEN 3 4202106242 ADDAGUNTA SAHITHI GOUD 287224 AL",
+      "checked_utc": "2026-12-20T08:15:44.528432+00:00"
     },
     {
       "file": "tn_med__15122026012955.pdf",
       "reason": "zero_allotment_rows",
       "size_mb": 0.37,
       "page_count": 1,
-      "checked_utc": "2026-12-19T21:20:16.492232+00:00"
+      "sample_text": "SNO GRANK APP_NO NAME COMMUNITY T.MARK ALLOTTED TO QUOTA 1 11412 26UG932245 POOJEDHA P SCA 375 MQ_MBBS (SF Colleges) DHANALAKSHMI SRINIVASAN MEDICAL COLLEGE AND HOSPITAL, PERAMBALUR MQ MBBS ( Management Quota) Course Session :2026 - 2027 Provisional List of Candidates allotted on - 15.12.2026 Page-1 of 1",
+      "checked_utc": "2026-12-20T08:15:44.718699+00:00"
     },
     {
       "file": "tn_med__15122026013011.pdf",
       "reason": "zero_allotment_rows",
       "size_mb": 0.37,
       "page_count": 1,
-      "checked_utc": "2026-12-19T21:20:16.522880+00:00"
+      "sample_text": "SNO GRANK APP_NO NAME COMMUNITY T.MARK ALLOTTED TO QUOTA 1 8609 26UG818183 T BALAKUMARAN BC 476 GQ_MBBS (Private) SRI VENKATESWARAA MEDICAL COLLEGE HOSPITAL AND RESEARCH INSTITUTE, CHENNAI (PRIVATE UNIVERSITY) GQ MBBS (Government Quota) Course Session :2026 - 2027 Provisional List of Candidates allotted on - 15.12.2026 Page-1 of 1",
+      "checked_utc": "2026-12-20T08:15:44.932622+00:00"
     },
     {
       "file": "tn_med__17122026034423.pdf",
       "reason": "zero_allotment_rows",
       "size_mb": 0.36,
       "page_count": 1,
-      "checked_utc": "2026-12-19T21:20:16.550606+00:00"
+      "sample_text": "SNO GRANK APP. NO NAME COMMUNITY SERVICE ALLOTTED TO 1 1D 26DMR019096 M BOOPALAN SCA Service Diploma in Medical Record Science PUDUKOTTAI MEDICAL COLLEGE, PUDUKOTTAI Diploma in Medical Record Science Course Session :2026 - 2027 Provisional List of Candidates allotted on - 17.12.2026 Page-1 of 1",
+      "checked_utc": "2026-12-20T08:15:45.156854+00:00"
     },
     {
       "file": "tn_med__17122026034440.pdf",
       "reason": "zero_allotment_rows",
       "size_mb": 0.37,
       "page_count": 1,
-      "checked_utc": "2026-12-19T21:20:16.610437+00:00"
+      "sample_text": "SNO GRANK APP. NO NAME COMMUNITY T.MARK ALLOTTED FROM ALLOTTED TO 1 11 26MHW050256 RAMYA A MBC&DNC 85.80 Multi Purpose Hospital Worker GOVT. NAMAKKAL MEDICAL COLLEGE HOSPITAL, NAMAKKAL. 2 24 26MHW050316 DEVI P SC 81.00 Multi Purpose Hospital Worker THENI GOVERNMENT MEDICAL COLLEGE,THENI 3 32 26MHW050150 SELVAMATHI K BC 78.20 Multi Purpose Hospital Worker MADURAI MEDICAL COLLEGE, MADURAI Multi Purpose Hospital Worker ",
+      "checked_utc": "2026-12-20T08:15:45.422353+00:00"
     },
     {
       "file": "tn_med__17122026034456.pdf",
       "reason": "zero_allotment_rows",
       "size_mb": 0.37,
       "page_count": 1,
-      "checked_utc": "2026-12-19T21:20:16.648263+00:00"
+      "sample_text": "SNO GRANK APP. NO NAME COMMUNITY SERVICE ALLOTTED FROM ALLOTTED TO 1 1 26MHW050277 S NEELAKANDAN OC Service Multi Purpose Hospital Worker COIMBATORE MEDICAL COLLEGE, COIMBATORE 2 2 26MHW050274 H KARNAN SC Service Multi Purpose Hospital Worker COIMBATORE MEDICAL COLLEGE, COIMBATORE 3 3 26MHW050271 A GUNASEKARAN SCA Service Multi Purpose Hospital Worker COIMBATORE MEDICAL COLLEGE, COIMBATORE Multi Purpose Hospital Work",
+      "checked_utc": "2026-12-20T08:15:45.617322+00:00"
     },
     {
       "file": "tn_med__17122026034537.pdf",
       "reason": "zero_allotment_rows",
       "size_mb": 0.37,
       "page_count": 1,
-      "checked_utc": "2026-12-19T21:20:16.726980+00:00"
+      "sample_text": "SNO GRANK APP. NO NAME COMMUNITY T.MARK ALLOTTED FROM ALLOTTED TO 1 11 26DO060584 THAMIZHARASI K SCA 80.00 Diploma in Optometry GOVERNMENT VILLUPURAM MEDICAL COLLEGE, VILLUPURAM Diploma in Optometry GOVERNMENT THIRUVANNAMALAI MEDICAL COLLEGE, THIRUVANNAMALAI 2 149 26DO060563 SHAFIYA ANJUM B S BCM 61.75 Diploma in Optometry RIO & GOVT. OPTHALMIC HOSPITAL, CHENNAI 3 179 26DO060581 NAMITHA S BC 59.00 Diploma in Optometr",
+      "checked_utc": "2026-12-20T08:15:45.902803+00:00"
     },
     {
       "file": "tn_med__17122026034558.pdf",
       "reason": "needs_ocr_or_unknown_layout",
       "size_mb": 0.43,
       "page_count": 14,
-      "checked_utc": "2026-12-19T21:20:18.117459+00:00"
+      "sample_text": "SNO GRANK APP. NO NAME COMMUNITY SERVICE T.MARK ALLOTTED FROM ALLOTTED TO Certificate / Diploma Courses Session :2026 - 2027 Provisional List of Candidates allotted on - 17.12.2026 14 457 26CT083415 ABIRAMI G SC 78.25 Cardio Sonography Technician(1 Year) (FEMALE) MADURAI MEDICAL COLLEGE, MADURAI Diploma In Medical Laboratory Science GOVERNMENT SIVAGANGAI MEDICAL COLLEGE, SIVAGANGA 15 467 26CT083433 JENCY S BC 78.25 A",
+      "checked_utc": "2026-12-20T08:15:47.372767+00:00"
     },
     {
       "file": "tn_med__17122026034611.pdf",
       "reason": "needs_ocr_or_unknown_layout",
       "size_mb": 0.38,
       "page_count": 2,
-      "checked_utc": "2026-12-19T21:20:18.286668+00:00"
+      "sample_text": "SNO GRANK APP. NO NAME COMMUNITY SERVICE T.MARK ALLOTTED FROM ALLOTTED TO Certificate / Diploma Courses Session :2026 - 2027 Provisional List of Candidates allotted on - 17.12.2026 13 60 26CT084054 TAMIZHARASI K MBC&DNC Service 54.38 Diploma in Radio Diagnosis Technology – (D.R.D.T.) Kalaignar Centenary Super Speciality Hospital, Guindy, Chennai Diploma in Radio Diagnosis Technology – (D.R.D.T.) GOVERNMENT THIRUVANNA",
+      "checked_utc": "2026-12-20T08:15:47.886228+00:00"
     },
     {
-      "file": "mahacet__ACAP-NOTICE-2026.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 0.46,
-      "page_count": 2,
-      "checked_utc": "2026-12-19T21:20:45.496146+00:00"
-    },
-    {
-      "file": "mahacet__Notice-No.01-CET-Registration.pdf",
+      "file": "mahacet__CAP-Round-I-LLB-3-Yrs_2026.pdf",
       "reason": "zero_allotment_rows",
-      "size_mb": 0.37,
+      "size_mb": 0.86,
       "page_count": 1,
-      "checked_utc": "2026-12-19T21:20:45.554810+00:00"
+      "sample_text": "Centralized Admission Process (CAP) Schedule for LLB 3 Yrs Course Academic Year 2026-27 No. HED-1126/CR.No.25/LLB 3 Yrs/CAP Round I_26/1996/2026 Date: 14 Aug 2026 Sr No Details Dates CAP Round-1 1 Candidate Registration for MS/OMS candidates 11/06/2026 to 13/07/2026 2 E-Scrutiny of uploaded documents and filled in Application forms by the e-verification Team 12/06/2026 to 16/07/2026 3 Display of Alphabetical List For",
+      "checked_utc": "2026-12-20T08:15:33.334004+00:00"
     },
     {
-      "file": "mahacet__Notice-No.02_Extension-for-Registration.pdf",
+      "file": "mahacet__CAP-Round-I-LLB-5-Yrs_2026.pdf",
       "reason": "zero_allotment_rows",
-      "size_mb": 0.3,
+      "size_mb": 0.86,
       "page_count": 1,
-      "checked_utc": "2026-12-19T21:20:45.598412+00:00"
+      "sample_text": "No. HED-1126/CR.No.25/LLB 5 Yrs /CAP Round I_26/1995/2026 Date: 14 Aug 2026 Sr No Details Dates CAP Round-I 1 Candidate Registration for MS/OMS candidates 19/06/2026 to 17/07/2026 2 E-Scrutiny of uploaded documents and filled in Application forms by the e-verification Team 20/06/2026 to 21/07/2026 3 Display of Alphabetical List For Round I 22-07-2026 4 Resolving Grievances related to Alphabetical list. Candidates to ",
+      "checked_utc": "2026-12-20T08:15:33.569502+00:00"
     },
     {
-      "file": "mahacet__Notice-No.03_Objection-Tracking.pdf",
+      "file": "mahacet__NOTICE-for-Result-publishing.pdf",
       "reason": "zero_allotment_rows",
-      "size_mb": 0.42,
+      "size_mb": 0.6,
       "page_count": 1,
-      "checked_utc": "2026-12-19T21:20:45.636473+00:00"
-    },
-    {
-      "file": "mahacet__Notice-No.04_Objection-Redressal.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 0.3,
-      "page_count": 2,
-      "checked_utc": "2026-12-19T21:20:45.738536+00:00"
-    },
-    {
-      "file": "mahacet__Notice_OSD_Asst_legal_officer-1.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 0.81,
-      "page_count": 5,
-      "checked_utc": "2026-12-19T21:20:46.224683+00:00"
-    },
-    {
-      "file": "mahacet__Notice_OSD_Asst_legal_officer.pdf",
-      "reason": "needs_ocr_or_unknown_layout",
-      "size_mb": 0.81,
-      "page_count": 5,
-      "checked_utc": "2026-12-19T21:20:46.730016+00:00"
-    },
-    {
-      "file": "mahacet__notice-Driver.pdf",
-      "reason": "zero_allotment_rows",
-      "size_mb": 0.28,
-      "page_count": 1,
-      "checked_utc": "2026-12-19T21:20:46.802510+00:00"
+      "sample_text": "No.AED-1426/C.R.01/CET_Result/ 1331 /2026 Date: 08 June 2026 PUBLIC NOTICE Submission of Candidates Grievances/ Objections Raising Schedule (MAH-AAC-CET 2026) MAH-AAC-CET-2026 Entrance Examination for Admission to Professional Courses in Bachelor of Fine Art Education through State Common Entrance Test Cell, Mumbai for the academic year 2026-27 was held at the various examination centers within Maharashtra State. Sch",
+      "checked_utc": "2026-12-20T08:15:33.823314+00:00"
     }
   ]
 }
