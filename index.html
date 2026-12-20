@@ -85,6 +85,11 @@
           <option value="SC">SC</option>
           <option value="ST">ST</option>
         </select>
+        <button id="openCmdKBtn" type="button" title="Global Search (Cmd+K / Ctrl+K)"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-700 transition">
+          <span>Search</span>
+          <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-white/15 text-slate-200">⌘K</kbd>
+        </button>
         <button id="openImportBtn" type="button"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i>
@@ -816,6 +821,21 @@
       <div class="flex justify-end gap-2">
         <button id="cancelImportBtn" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">Cancel</button>
         <button id="confirmImportBtn" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Add to Mednerd</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Cmd+K Command Palette -->
+  <div id="cmdKModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-start justify-center pt-[10vh] p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b border-slate-200">
+        <span class="text-slate-400 text-sm font-bold">⌕</span>
+        <input id="cmdKInput" type="text" placeholder="Search 1,932 colleges, facilities (e.g. 3T MRI), fests, or tabs..."
+          class="flex-1 text-sm bg-transparent focus:outline-none text-slate-900" autocomplete="off" />
+        <button id="closeCmdKBtn" type="button" class="text-[11px] font-mono px-2 py-0.5 rounded border border-slate-200 text-slate-500 hover:bg-slate-50">ESC</button>
+      </div>
+      <div id="cmdKResults" class="max-h-96 overflow-y-auto divide-y divide-slate-100 text-sm">
+        <div class="px-4 py-6 text-center text-xs text-slate-400">Type to search colleges, facilities, fests, faculty &amp; tabs...</div>
       </div>
     </div>
   </div>
@@ -2161,6 +2181,131 @@
       if (showing) showing.textContent = `Showing ${slice.length.toLocaleString('en-IN')} of ${vacState.filtered.length.toLocaleString('en-IN')} rows (${totalSeats.toLocaleString('en-IN')} total seats)`;
       if (moreBtn) moreBtn.classList.toggle('hidden', slice.length >= vacState.filtered.length);
     }
+
+    // --- Global Cmd+K Command Palette ---
+    const cmdKState = { loaded: false, items: [] };
+
+    async function loadCmdKIndex() {
+      if (cmdKState.loaded) return;
+      cmdKState.loaded = true;
+      const items = [
+        { type: 'Tab', title: 'Live 2026 Cutoffs', sub: 'Search 11,099 verified MCC closing ranks', action: () => { switchTab('live'); setLiveMode('cutoffs'); } },
+        { type: 'Tab', title: 'R3 Vacancies (2026)', sub: 'Filter 20,317 live Clear/Virtual/Newly Added seats', action: () => { switchTab('live'); setLiveMode('vacancies'); } },
+        { type: 'Tab', title: 'Rank Scan', sub: 'Marks to AIR predictor', action: () => switchTab('rankscan') },
+        { type: 'Tab', title: 'Net ROI & Bond', sub: 'Compare stipend vs tuition & bond traps', action: () => switchTab('roi') },
+        { type: 'Tab', title: 'Choice Lists', sub: 'Multi-list builder & Smart Sort', action: () => switchTab('choices') },
+        { type: 'Tab', title: 'Resident Reality', sub: 'Workload, toxicity & hands-on logs', action: () => switchTab('reality') }
+      ];
+      async function safeJson(path) { try { const r = await fetch(path); return r.ok ? await r.json() : null; } catch (_) { return null; } }
+      const [profs, master, fests, fac] = await Promise.all([
+        safeJson('./data/colleges_profiles.json'),
+        safeJson('./data/master/colleges_master.json'),
+        safeJson('./data/fests.json'),
+        safeJson('./data/faculty.json')
+      ]);
+      ((profs && profs.profiles) || []).forEach(p => {
+        const facStr = (p.facilities && p.facilities.present || []).join(' ');
+        items.push({
+          type: 'Profile',
+          title: p.name,
+          sub: `${p.city}, ${p.state} • ${p.type} • ${(p.facilities && p.facilities.present || []).slice(0, 4).join(', ')}`,
+          keywords: `${p.short_name || ''} ${facStr} ${(p.match_keys || []).join(' ')}`,
+          href: `./college.html?q=${encodeURIComponent(p.name)}&id=${encodeURIComponent(p.id || '')}`
+        });
+      });
+      ((fests && fests.fests) || []).forEach(f => {
+        items.push({
+          type: 'Fest',
+          title: `${f.name} — ${f.college_name}`,
+          sub: `${f.city} • ${f.month_typical} • ${f.type}`,
+          href: `./college.html?q=${encodeURIComponent(f.college_name)}&id=${encodeURIComponent(f.college_id || '')}`
+        });
+      });
+      ((fac && fac.faculty) || []).forEach(f => {
+        items.push({
+          type: 'Faculty',
+          title: f.name,
+          sub: `${f.designation} • ${f.department} @ ${f.college_name}`,
+          href: `./college.html?q=${encodeURIComponent(f.college_name)}&id=${encodeURIComponent(f.college_id || '')}`
+        });
+      });
+      (Array.isArray(master) ? master : []).forEach(m => {
+        items.push({
+          type: 'College',
+          title: m.name,
+          sub: `MCC ID: ${m.nmc_id}`,
+          href: `./college.html?q=${encodeURIComponent(m.name)}&id=${encodeURIComponent(m.nmc_id || '')}`
+        });
+      });
+      cmdKState.items = items;
+    }
+
+    function openCmdK() {
+      const modal = document.getElementById('cmdKModal');
+      const inp = document.getElementById('cmdKInput');
+      if (!modal || !inp) return;
+      modal.classList.remove('hidden');
+      inp.value = '';
+      loadCmdKIndex().then(() => renderCmdK(''));
+      setTimeout(() => inp.focus(), 20);
+    }
+
+    function closeCmdK() {
+      const modal = document.getElementById('cmdKModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderCmdK(rawQ) {
+      const box = document.getElementById('cmdKResults');
+      if (!box) return;
+      const q = (rawQ || '').trim().toLowerCase();
+      const hits = q
+        ? cmdKState.items.filter(it => `${it.title} ${it.sub} ${it.keywords || ''} ${it.type}`.toLowerCase().includes(q)).slice(0, 18)
+        : cmdKState.items.slice(0, 14);
+      if (!hits.length) {
+        box.innerHTML = '<div class="px-4 py-6 text-center text-xs text-slate-400">No matching colleges, facilities, fests, or tabs.</div>';
+        return;
+      }
+      box.innerHTML = hits.map((it, i) => {
+        const bCls = it.type === 'Profile' ? 'bg-emerald-50 text-emerald-700' : (it.type === 'Fest' ? 'bg-amber-50 text-amber-800' : (it.type === 'Tab' ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-600'));
+        const inner = `<div class="flex items-center justify-between gap-3"><div class="min-w-0"><div class="font-semibold text-slate-900 truncate">${escapeHtmlLive(it.title)}</div><div class="text-xs text-slate-500 truncate">${escapeHtmlLive(it.sub)}</div></div><span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${bCls}">${escapeHtmlLive(it.type)}</span></div>`;
+        return it.href
+          ? `<a href="${it.href}" data-cmdk-idx="${i}" class="block px-4 py-2.5 hover:bg-slate-50 transition">${inner}</a>`
+          : `<button type="button" data-cmdk-idx="${i}" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 transition">${inner}</button>`;
+      }).join('');
+      window._cmdKHits = hits;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const openBtn = document.getElementById('openCmdKBtn');
+      const closeBtn = document.getElementById('closeCmdKBtn');
+      const modal = document.getElementById('cmdKModal');
+      const inp = document.getElementById('cmdKInput');
+      if (openBtn) openBtn.addEventListener('click', openCmdK);
+      if (closeBtn) closeBtn.addEventListener('click', closeCmdK);
+      if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeCmdK(); });
+      if (inp) {
+        inp.addEventListener('input', () => renderCmdK(inp.value));
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && window._cmdKHits && window._cmdKHits.length) {
+            const first = window._cmdKHits[0];
+            if (first.href) window.location.href = first.href;
+            else if (first.action) { closeCmdK(); first.action(); }
+          }
+        });
+      }
+      const resBox = document.getElementById('cmdKResults');
+      if (resBox) resBox.addEventListener('click', e => {
+        const b = e.target.closest('button[data-cmdk-idx]');
+        if (!b || !window._cmdKHits) return;
+        const it = window._cmdKHits[Number(b.dataset.cmdkIdx)];
+        if (it && it.action) { closeCmdK(); it.action(); }
+      });
+      document.addEventListener('keydown', e => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdK(); }
+        else if (e.key === 'Escape') closeCmdK();
+      });
+    });
 
     if (window.location.hash === '#live') {
       document.addEventListener('DOMContentLoaded', () => setTimeout(() => switchTab('live'), 60));
