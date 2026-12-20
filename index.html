@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mednerd — Open NEET-PG Counselling, Live 2026 Cutoffs, Rank Scan &amp; ROI</title>
-  <meta name="description" content="Free, open-source NEET-PG counselling workstation with 11,893+ live verified 2026 MCC Round 2 closing ranks, Rank Scan, Bond/Stipend ROI, and Choice Builder." />
+  <meta name="description" content="Free, open-source NEET-PG counselling workstation with 10,590 verified 2026 MCC Round 2 closing ranks, Rank Scan, Bond/Stipend ROI, and Choice Builder." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Mednerd — Live 2026 NEET-PG Cutoffs &amp; ROI Workstation" />
-  <meta property="og:description" content="Search 11,893+ verified MCC Round 2 closing ranks by branch, quota, category &amp; AIR. Free &amp; open-source forever." />
+  <meta property="og:description" content="Search 10,590 verified MCC Round 2 closing ranks by branch, quota, category &amp; AIR. Free &amp; open-source forever." />
   <meta property="og:image" content="./assets/og-mednerd.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Mednerd — Live 2026 NEET-PG Cutoffs &amp; ROI Workstation" />
-  <meta name="twitter:description" content="11,893+ verified MCC Round 2 cutoffs, Rank Scan, Bond &amp; Stipend ROI — free alternative to paid counselling trackers." />
+  <meta name="twitter:description" content="10,590 verified MCC Round 2 cutoffs, Rank Scan, Bond &amp; Stipend ROI — free alternative to paid counselling trackers." />
   <meta name="twitter:image" content="./assets/og-mednerd.png" />
   <link rel="icon" type="image/png" href="./assets/icon-192.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
@@ -64,7 +64,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-lg font-bold tracking-tight text-slate-900">Mednerd</h1>
-            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">v5 · ZyNerd Parity</span>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Live 2026 · Open Source</span>
           </div>
           <p class="text-xs text-slate-500 hidden sm:block">NEET-PG / DNB / Deemed Counselling, Rank Scan, Seat Matrix &amp; Net ROI</p>
         </div>
@@ -79,11 +79,15 @@
         </div>
         <select id="categorySelect" aria-label="Category"
           class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-          <option value="General">General / Open</option>
+          <option value="UR/OPEN">UR / OPEN (non-EWS)</option>
           <option value="EWS">EWS</option>
-          <option value="OBC">OBC-NCL</option>
+          <option value="OBC">OBC</option>
           <option value="SC">SC</option>
           <option value="ST">ST</option>
+          <option value="UR/OPEN PwD">UR / OPEN PwD</option>
+          <option value="OBC PwD">OBC PwD</option>
+          <option value="SC PwD">SC PwD</option>
+          <option value="ST PwD">ST PwD</option>
         </select>
         <button id="openCmdKBtn" type="button" title="Global Search (Cmd+K / Ctrl+K)"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-700 transition">
@@ -98,53 +102,34 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
+    <!-- Navigation Hubs (5 clean groups; zero horizontal clutter) -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-100 flex items-center gap-1 overflow-x-auto scrollbar-thin">
-      <button type="button" data-tab="chances" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
+      <button type="button" data-tab="chances" data-hub="chances" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
         <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
         <span>My Chances</span>
-        <span class="ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">NEW</span>
       </button>
-      <button type="button" data-tab="explorer" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
-        <i data-lucide="search" class="w-4 h-4"></i>
-        <span>Seat Explorer</span>
+      <button type="button" data-tab="live" data-hub="cutoffs" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Cutoffs &amp; Seats</span>
+        <span id="liveTabBadge" class="ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">10.6k</span>
       </button>
-      <button type="button" data-tab="branches" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
-        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-        <span>Branch Analysis</span>
-      </button>
-      <button type="button" data-tab="rankscan" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
-        <i data-lucide="trending-up" class="w-4 h-4"></i>
-        <span>Rank Scan</span>
-      </button>
-      <button type="button" data-tab="roi" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
+      <button type="button" data-tab="roi" data-hub="compare" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
         <i data-lucide="calculator" class="w-4 h-4"></i>
-        <span>Net ROI &amp; Bond</span>
+        <span>Compare</span>
         <span id="compareBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-indigo-100 text-indigo-700 font-bold">0/3</span>
       </button>
-      <button type="button" data-tab="choices" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
+      <button type="button" data-tab="choices" data-hub="choices" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
         <i data-lucide="list-ordered" class="w-4 h-4"></i>
-        <span>Choice Lists</span>
+        <span>My Choices</span>
         <span id="choiceBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-100 text-emerald-700 font-bold">0</span>
       </button>
-      <button type="button" data-tab="eligibility" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
-        <i data-lucide="map-pin" class="w-4 h-4"></i>
-        <span>State &amp; In-Service</span>
-      </button>
-      <button type="button" data-tab="reality" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
-        <i data-lucide="activity" class="w-4 h-4"></i>
-        <span>Resident Reality</span>
-      </button>
-      <button type="button" data-tab="rules" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
-        <i data-lucide="calendar-clock" class="w-4 h-4"></i>
-        <span>Timeline &amp; Rules</span>
-      </button>
-      <button type="button" data-tab="live" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>Live 2026 Cutoffs</span>
-        <span id="liveTabBadge" class="ml-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">LIVE</span>
+      <button type="button" data-tab="rules" data-hub="guides" class="tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span>Guides</span>
       </button>
     </div>
+    <!-- Contextual Sub-Nav Strip for grouped hubs -->
+    <div id="subNavBar" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-2 bg-slate-50 border-t border-slate-200 flex items-center gap-2 overflow-x-auto scrollbar-thin text-xs"></div>
   </header>
 
   <!-- Main Content -->
@@ -810,7 +795,7 @@
           <button id="liveShareCardBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">Share X Card</button>
           <button id="liveCopyThreadBtn" type="button" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 transition">Copy X Post</button>
           <a href="./data/live/2026/closing_ranks.csv" download class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-700 transition">Download CSV</a>
-          <a href="./data/quarantine/quarantine_report.json" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">Quarantine Log</a>
+          <a href="./data/quarantine/quarantine_report.json" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">Data Log</a>
         </div>
       </div>
 
@@ -1039,7 +1024,7 @@
       seats: [...INITIAL_SEATS],
       reviews: [...INITIAL_REVIEWS],
       userRank: 1250,
-      userCategory: 'General',
+      userCategory: 'UR/OPEN',
       activeTab: 'explorer',
       activeRound: 'R1',
       search: '',
@@ -1273,7 +1258,7 @@
             <td class="py-3 px-3 whitespace-nowrap">${bondHtml}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap">
               <div class="inline-flex items-center gap-1.5">
-                <button type="button" data-action="compare" data-id="${s.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${inCompare ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${inCompare ? 'Comparing' : 'ROI'}</button>
+                <button type="button" data-action="compare" data-id="${s.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${inCompare ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${inCompare ? 'Comparing' : 'Compare'}</button>
                 <button type="button" data-action="choice" data-id="${s.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${inChoice ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50'}">${inChoice ? '✓ Added' : '+ Choice'}</button>
               </div>
             </td>
@@ -1648,12 +1633,44 @@
       modal.classList.remove('hidden');
     }
 
+    const HUB_GROUPS = {
+      chances: { parent: 'chances', items: [] },
+      cutoffs: { parent: 'live', items: [
+        { id: 'live', label: 'Live 2026 Cutoffs & R3 Vacancies' },
+        { id: 'explorer', label: 'ROI & Bond Seat Explorer' }
+      ]},
+      compare: { parent: 'roi', items: [
+        { id: 'roi', label: 'Net ROI & Bond' },
+        { id: 'branches', label: 'Branch Analysis' },
+        { id: 'rankscan', label: 'Rank Scan Predictor' }
+      ]},
+      choices: { parent: 'choices', items: [] },
+      guides: { parent: 'rules', items: [
+        { id: 'rules', label: 'Timeline & Rules' },
+        { id: 'eligibility', label: 'State & In-Service' },
+        { id: 'reality', label: 'Resident Reality' }
+      ]}
+    };
+    const TAB_TO_HUB = { chances: 'chances', live: 'cutoffs', explorer: 'cutoffs', roi: 'compare', branches: 'compare', rankscan: 'compare', choices: 'choices', rules: 'guides', eligibility: 'guides', reality: 'guides' };
+
     function switchTab(tabName) {
       state.activeTab = tabName;
+      const activeHub = TAB_TO_HUB[tabName] || 'chances';
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.className = `tab-btn px-3 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5 transition ${active ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`;
+        const active = btn.dataset.hub === activeHub || btn.dataset.tab === tabName;
+        btn.className = `tab-btn px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap flex items-center gap-1.5 transition ${active ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`;
       });
+      const subBar = document.getElementById('subNavBar');
+      if (subBar) {
+        const group = HUB_GROUPS[activeHub];
+        if (group && group.items.length) {
+          subBar.classList.remove('hidden');
+          subBar.innerHTML = group.items.map(it => `<button type="button" onclick="switchTab('${it.id}')" class="px-3 py-1 rounded-full font-semibold whitespace-nowrap transition ${it.id === tabName ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">${it.label}</button>`).join('');
+        } else {
+          subBar.classList.add('hidden');
+          subBar.innerHTML = '';
+        }
+      }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
       if (tabName === 'branches') renderBranchAnalysis();
@@ -1742,7 +1759,7 @@
         const val = parseInt(e.target.value, 10);
         if (!Number.isNaN(val) && val > 0) { state.userRank = val; renderAll(); }
       });
-      document.getElementById('categorySelect').addEventListener('change', e => { state.userCategory = e.target.value; renderAll(); });
+      document.getElementById('categorySelect').addEventListener('change', e => { state.userCategory = e.target.value; const cc = document.getElementById('chancesCatSelect'); if (cc && [...cc.options].some(o => o.value === e.target.value)) cc.value = e.target.value; renderAll(); if (state.activeTab === 'chances' && chancesState.loaded) renderChancesVerdict(); });
       document.querySelectorAll('.preset-rank').forEach(btn => {
         btn.addEventListener('click', () => { const val = Number(btn.dataset.preset); state.userRank = val; document.getElementById('rankInput').value = val; renderAll(); });
       });
@@ -2043,11 +2060,12 @@
         const meta = document.getElementById('liveMetaText');
         let vacSummary = '';
         try {
-          const vr = await fetch('./data/live/2026/vacancies.json');
-          if (vr.ok) {
-            const vd = await vr.json();
-            const vc = Number(vd.total_records || (vd.records || []).length || 0);
-            if (vc > 0) vacSummary = ` • ${vc.toLocaleString('en-IN')} live R3 vacancy seats tracked`;
+          const mr = await fetch('./data/live/2026/meta.json');
+          if (mr.ok) {
+            const md = await mr.json();
+            const vc = Number(md.vacancies_2026_rows || 0);
+            const cs = Number(md.clear_2026_seats || 0);
+            if (vc > 0) vacSummary = ` • ${vc.toLocaleString('en-IN')} 2026 R3 vacancy rows (${cs.toLocaleString('en-IN')} Clear seats)`;
           }
         } catch (_) {}
         if (meta && liveState.updatedUtc) {
@@ -2295,7 +2313,7 @@
         ? `NEET-PG 2026 MCC Round 2 matches around AIR ${myRank.toLocaleString('en-IN')} (${quota}, ${cat}):`
         : `NEET-PG 2026 MCC Round 2 cutoffs${q ? ` for "${q}"` : ''} (${quota}, ${cat}):`;
       const lines = top.map((r, i) => `${i + 1}. ${String(r.institute).slice(0, 42)} — ${String(r.course).slice(0, 30)} (AIR ${Number(r.closing_rank).toLocaleString('en-IN')})`);
-      const post = [header, '', ...lines, '', 'Search all 11,893+ live cutoffs free on Mednerd (zero paywall): archiboltmusk.github.io/Mednerd'].join('\n');
+      const post = [header, '', ...lines, '', 'Search all ${liveState.records.length.toLocaleString('en-IN')} live cutoffs free on Mednerd (zero paywall): archiboltmusk.github.io/Mednerd'].join('\n');
       try {
         await navigator.clipboard.writeText(post);
         if (typeof showToast === 'function') showToast('Copied X post to clipboard!');
@@ -2403,8 +2421,8 @@
       if (cmdKState.loaded) return;
       cmdKState.loaded = true;
       const items = [
-        { type: 'Tab', title: 'Live 2026 Cutoffs', sub: 'Search 11,099 verified MCC closing ranks', action: () => { switchTab('live'); setLiveMode('cutoffs'); } },
-        { type: 'Tab', title: 'R3 Vacancies (2026)', sub: 'Filter 20,317 live Clear/Virtual/Newly Added seats', action: () => { switchTab('live'); setLiveMode('vacancies'); } },
+        { type: 'Tab', title: 'Live 2026 Cutoffs', sub: 'Search 10,590 verified MCC closing ranks', action: () => { switchTab('live'); setLiveMode('cutoffs'); } },
+        { type: 'Tab', title: 'R3 Vacancies (2026)', sub: 'Filter 32,519 live 2026 Clear/Virtual/Newly Added seats', action: () => { switchTab('live'); setLiveMode('vacancies'); } },
         { type: 'Tab', title: 'Rank Scan', sub: 'Marks to AIR predictor', action: () => switchTab('rankscan') },
         { type: 'Tab', title: 'Net ROI & Bond', sub: 'Compare stipend vs tuition & bond traps', action: () => switchTab('roi') },
         { type: 'Tab', title: 'Choice Lists', sub: 'Multi-list builder & Smart Sort', action: () => switchTab('choices') },
@@ -2549,9 +2567,9 @@
       if (chancesState.loading) return;
       chancesState.loading = true;
       try {
-        const [crRes, vacRes] = await Promise.all([
+        const [crRes, vacSumRes] = await Promise.all([
           fetch('./data/live/2026/closing_ranks.json'),
-          fetch('./data/live/2026/vacancies.json').catch(() => null)
+          fetch('./data/live/2026/vacancies_summary.json').catch(() => null)
         ]);
         if (!crRes.ok) throw new Error('HTTP ' + crRes.status);
         const crJson = await crRes.json();
@@ -2559,22 +2577,10 @@
           ...r,
           course: cleanCourseDisplay(r.course)
         }));
-        if (vacRes && vacRes.ok) {
-          const vacJson = await vacRes.json();
-          const vacArr = Array.isArray(vacJson.records) ? vacJson.records : [];
-          chancesState.vac = vacArr.filter(v => String(v.year || '2026') === '2026' && v.vacancy_type === 'Clear Vacancy');
-          const byB = {};
-          const byIB = {};
-          chancesState.vac.forEach(v => {
-            const bk = normBranchKey(v.branch);
-            const ik = normBranchKey(String(v.institute || '').slice(0, 32));
-            const seats = Number(v.total_seats || 0);
-            byB[bk] = (byB[bk] || 0) + seats;
-            const k = `${ik}||${bk}`;
-            byIB[k] = (byIB[k] || 0) + seats;
-          });
-          chancesState.vacByBranch = byB;
-          chancesState.vacByInstBranch = byIB;
+        if (vacSumRes && vacSumRes.ok) {
+          const vs = await vacSumRes.json();
+          chancesState.vacByBranch = vs.by_branch || {};
+          chancesState.vacByInstBranch = vs.by_inst_branch || {};
         }
         chancesState.loaded = true;
 
@@ -2591,6 +2597,7 @@
                 try { localStorage.setItem('mednerd_user_air', String(v)); } catch (_) {}
               }
             }
+            if (id === 'chancesCatSelect') { state.userCategory = el.value; const hc = document.getElementById('categorySelect'); if (hc && [...hc.options].some(o => o.value === el.value)) hc.value = el.value; }
             renderChancesVerdict();
           });
         });
