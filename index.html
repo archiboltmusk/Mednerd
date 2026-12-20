@@ -232,7 +232,7 @@
             </div>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
           <div>
             <label for="chancesBranchFilter" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Filter Subject / Branch (optional)</label>
             <input id="chancesBranchFilter" type="text" placeholder="e.g. Medicine, Surgery, Radiology, Anaesthesia, DNB..." class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -241,6 +241,12 @@
             <label for="chancesStateFilter" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Filter State / UT (<span id="chancesStateTaggedCount">6,048</span> tagged rows)</label>
             <select id="chancesStateFilter" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="">All States / UTs</option>
+            </select>
+          </div>
+          <div>
+            <label for="chancesOwnFilter" class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">College Type</label>
+            <select id="chancesOwnFilter" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">All Types (Govt / Pvt / DNB)</option>
             </select>
           </div>
         </div>
@@ -838,6 +844,12 @@
             <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">State / UT</label>
             <select id="liveStateFilter" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="">All States</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Type</label>
+            <select id="liveOwnFilter" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">All Types</option>
             </select>
           </div>
         <div>
@@ -2138,7 +2150,12 @@
             const o = document.createElement('option'); o.value = s; o.textContent = s; stSelCh.appendChild(o);
           });
         }
-        ['liveSearchInput', 'liveQuotaFilter', 'liveStateFilter', 'liveCategoryFilter', 'liveRankInput'].forEach(id => {
+        const owns = [...new Set(liveState.records.map(r => r.ownership).filter(Boolean))].sort();
+        const owSelLive = document.getElementById('liveOwnFilter');
+        if (owSelLive && owSelLive.options.length === 1) owns.forEach(w => { const o = document.createElement('option'); o.value = w; o.textContent = w; owSelLive.appendChild(o); });
+        const owSelCh = document.getElementById('chancesOwnFilter');
+        if (owSelCh && owSelCh.options.length === 1) { owns.forEach(w => { const o = document.createElement('option'); o.value = w; o.textContent = w; owSelCh.appendChild(o); }); owSelCh.addEventListener('change', () => renderChancesVerdict()); }
+        ['liveSearchInput', 'liveQuotaFilter', 'liveStateFilter', 'liveOwnFilter', 'liveCategoryFilter', 'liveRankInput'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => { liveState.limit = 150; applyLiveFilters(); });
         });
@@ -2174,16 +2191,26 @@
       }
     }
 
+    function ownershipBadge(own) {
+      const o = String(own || '').trim();
+      if (!o || o === 'Unknown') return '';
+      const styles = {'Govt (State)':'bg-emerald-50 text-emerald-700 border-emerald-200','Central / INI':'bg-sky-50 text-sky-700 border-sky-200','ESIC':'bg-teal-50 text-teal-700 border-teal-200','Railway':'bg-cyan-50 text-cyan-700 border-cyan-200','Armed Forces':'bg-slate-100 text-slate-700 border-slate-300','Deemed':'bg-amber-50 text-amber-800 border-amber-200','Private':'bg-rose-50 text-rose-700 border-rose-200','DNB':'bg-violet-50 text-violet-700 border-violet-200'};
+      const cls = styles[o] || 'bg-slate-50 text-slate-600 border-slate-200';
+      const label = o === 'Govt (State)' ? 'Govt' : (o === 'Central / INI' ? 'Central' : (o === 'Armed Forces' ? 'Armed' : o));
+      return ` <span class="inline-block align-middle ml-1 px-1.5 py-0.5 rounded border text-[9px] font-semibold ${cls}">${escapeHtmlLive(label)}</span>`;
+    }
     function applyLiveFilters() {
       const q = (document.getElementById('liveSearchInput')?.value || '').trim().toLowerCase();
       const quota = document.getElementById('liveQuotaFilter')?.value || '';
       const stateFilter = document.getElementById('liveStateFilter')?.value || '';
+      const ownFilter = document.getElementById('liveOwnFilter')?.value || '';
       const cat = document.getElementById('liveCategoryFilter')?.value || '';
       const myRank = Number(document.getElementById('liveRankInput')?.value || 0);
 
       liveState.filtered = liveState.records.filter(r => {
         if (quota && r.quota !== quota) return false;
         if (stateFilter && r.state !== stateFilter) return false;
+        if (ownFilter && r.ownership !== ownFilter) return false;
         if (cat && r.category !== cat) return false;
         if (q && !(String(r.institute || '').toLowerCase().includes(q) || String(r.course || '').toLowerCase().includes(q))) return false;
         return true;
@@ -2222,7 +2249,7 @@
         const fmt = v => v != null ? Number(v).toLocaleString('en-IN') : '—';
         liveState.filtered.forEach(r => {
           const key = `${r.institute}||${r.course}||${r.quota}||${r.round}`;
-          if (!map.has(key)) map.set(key, { institute: r.institute, nmc_id: r.nmc_id, course: r.course, quota: r.quota, round: r.round, ur: null, obc: null, ews: null, sc: null, st: null, pwd: [], sortAir: Infinity });
+          if (!map.has(key)) map.set(key, { institute: r.institute, nmc_id: r.nmc_id, ownership: r.ownership, course: r.course, quota: r.quota, round: r.round, ur: null, obc: null, ews: null, sc: null, st: null, pwd: [], sortAir: Infinity });
           const g = map.get(key);
           const air = Number(r.closing_rank);
           const dist = myRank > 0 ? Math.abs(air - myRank) : air;
@@ -2242,7 +2269,7 @@
           body.innerHTML = '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-500">No matching live cutoffs found.</td></tr>';
         } else {
           body.innerHTML = slice.map(g => `<tr class="hover:bg-slate-50">
-            <td class="px-3 py-2 font-medium text-slate-900"><a href="${collegeHref(g.institute || '', g.nmc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(g.institute)}</a></td>
+            <td class="px-3 py-2 font-medium text-slate-900"><a href="${collegeHref(g.institute || '', g.nmc_id || '')}" class="hover:text-indigo-700 hover:underline">${escapeHtmlLive(g.institute)}</a>${ownershipBadge(g.ownership)}</td>
             <td class="px-3 py-2 text-slate-700">${escapeHtmlLive(g.course)}</td>
             <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtmlLive(g.quota)}</span></td>
             <td class="px-3 py-2 text-slate-600">${escapeHtmlLive(g.round)}</td>
@@ -2730,12 +2757,14 @@
       const quotaScope = document.getElementById('chancesQuotaSelect')?.value || 'ALL';
       const branchQuery = (document.getElementById('chancesBranchFilter')?.value || '').trim().toLowerCase();
       const stateScope = document.getElementById('chancesStateFilter')?.value || '';
+      const ownScope = document.getElementById('chancesOwnFilter')?.value || '';
       const includeAll = document.getElementById('chancesIncludeAllCheck')?.checked !== false;
       chancesState.currentAir = air;
       chancesState.currentCat = cat;
 
       const filtered = chancesState.cr.filter(r => {
         if (stateScope && r.state !== stateScope) return false;
+        if (ownScope && r.ownership !== ownScope) return false;
         if (branchQuery && !String(r.course || '').toLowerCase().includes(branchQuery)) return false;
         const rc = String(r.category || '');
         const catMatch = rc === cat || (includeAll && rc === 'All' && !cat.includes('PwD'));

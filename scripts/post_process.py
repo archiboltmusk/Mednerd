@@ -186,6 +186,11 @@ def post_process_vacancies() -> tuple[int, int, int]:
 def main() -> int:
     cr_changed, cr_tagged, cr_total = post_process_closing_ranks()
     vac_changed, vac_unknown, vac_total = post_process_vacancies()
+    try:
+        from enrich_canonical import main as enrich_main
+        enrich_main()
+    except Exception as exc:
+        print(f"POST-PROCESS WARNING: enrich_canonical failed: {exc}")
     print(
         f"POST-PROCESS: closing_ranks={cr_total} (newly_tagged={cr_changed}, total_tagged={cr_tagged}) | "
         f"vacancies={vac_total} (quota_fixed={vac_changed}, unknown_remaining={vac_unknown})"
