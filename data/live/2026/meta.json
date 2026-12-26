@@ -1,11 +1,11 @@
 {
-  "updated_utc": "2026-12-20T11:24:49.802817+00:00",
-  "closing_ranks_count": 15671,
-  "state_tagged_count": 7113,
-  "vacancies_total_rows": 45248,
-  "vacancies_2026_rows": 32366,
-  "vacancies_2025_rows": 12882,
-  "clear_2026_seats": 16011,
+  "updated_utc": "2026-12-26T02:33:25.834182+00:00",
+  "closing_ranks_count": 27069,
+  "state_tagged_count": 9883,
+  "vacancies_total_rows": 46912,
+  "vacancies_2026_rows": 33293,
+  "vacancies_2025_rows": 13619,
+  "clear_2026_seats": 16909,
   "master_colleges_count": 1932,
-  "quarantined_files": 74
+  "quarantined_files": 95
 }
