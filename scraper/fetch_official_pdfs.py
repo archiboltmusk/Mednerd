@@ -29,12 +29,18 @@ import urllib3
 import yaml
 from bs4 import BeautifulSoup
 
+try:
+    from scraper.resilience import FetchResult, write_quarantine_manifest
+except ImportError:  # pragma: no cover - direct script execution from scraper/
+    from resilience import FetchResult, write_quarantine_manifest
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 LATEST_DIR = ROOT / "data" / "latest"
 MANIFEST_PATH = LATEST_DIR / "source_manifest.json"
+QUARANTINE_PATH = LATEST_DIR / "quarantine_manifest.json"
 
 CONFIG_PATH = Path(__file__).resolve().parent / "sources.yaml"
 MAX_PDFS_PER_SOURCE = 8
@@ -215,8 +221,34 @@ def main() -> int:
             links, diag = discover_pdf_links(session, source)
             manifest["sources"][source["id"]] = diag
         except Exception as exc:
-            manifest["sources"][source["id"]] = {"name": source["name"], "error": str(exc)}
-            manifest["errors"].append({"source": source["id"], "stage": "discover", "error": str(exc)})
+            err_text = str(exc)
+            status_code = getattr(getattr(exc, "response", None), "status_code", None)
+            quarantined = status_code in (403, 429, 451) or any(
+                code in err_text for code in ("403", "429", "451")
+            )
+            manifest["sources"][source["id"]] = {
+                "name": source["name"],
+                "error": err_text,
+                "quarantined": quarantined,
+            }
+            manifest["errors"].append({"source": source["id"], "stage": "discover", "error": err_text})
+            if quarantined:
+                write_quarantine_manifest(
+                    LATEST_DIR / f"quarantine_{source['id']}.json",
+                    source["id"],
+                    [
+                        FetchResult(
+                            url=source["url"],
+                            ok=False,
+                            status_code=status_code,
+                            sha256=None,
+                            byte_length=0,
+                            error=err_text,
+                            fetched_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                            quarantined=True,
+                        )
+                    ],
+                )
             continue
 
         for item in links[:MAX_PDFS_PER_SOURCE]:
