@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30 05:15 UTC",
+  "updatedAt": "2026-12-30 13:45 UTC",
   "count": 27,
   "notices": [
     {
@@ -142,6 +142,12 @@
     },
     {
       "source": "Tamil Nadu (TN Health)",
+      "title": "PROVISONAL LIST OF ELIGIBLE CANDIDATES FOR REFUND OF SECURITY DEPOSIT MBBS-BDS 2026-2027 SESSION",
+      "url": "https://tnmedicalselection.net/news/30122026034920.pdf",
+      "isPdf": true
+    },
+    {
+      "source": "Tamil Nadu (TN Health)",
       "title": "KIND ATTENTION TO THE CANDIDATES WHO ARE PARTICIPATING PG DEGREE / DIPLOMA COURSES ONLINE COUNSELLING FOR 2026-27 SESSION",
       "url": "https://tnmedicalselection.net/news/28122026052958.pdf",
       "isPdf": true
@@ -157,12 +163,6 @@
       "title": "ADDENDUM TO THE PROVISIONAL LIST OF CANDIDATES ELIGIBLE FOR NRI QUOTA OF PG MANAGEMENT QUOTA - 2026 - 2027 SESSION",
       "url": "https://tnmedicalselection.net/news/23122026233640.pdf",
       "isPdf": true
-    },
-    {
-      "source": "Tamil Nadu (TN Health)",
-      "title": "CLICK HERE FOR RESIGNATION OF UPTO ROUND -2 JOINED CANDIDATES OF DNB BROAD SPECIALITY POST MBBS AND POST MBBS 2 YEARS DIPLOMA COURSES FOR SERVICE CANDIDATES 202",
-      "url": "https://counpg.tnmedicalonline.co.in/pgdnbgq26disc/",
-      "isPdf": false
     }
   ]
 }
