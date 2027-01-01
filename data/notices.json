@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2027-01-01 05:40 UTC",
-  "count": 27,
+  "updatedAt": "2027-01-01 14:37 UTC",
+  "count": 18,
   "notices": [
     {
       "source": "MCC PG Counselling",
@@ -55,60 +55,6 @@
       "title": "eCounselling",
       "url": "https://ecounselling.nic.in/",
       "isPdf": false
-    },
-    {
-      "source": "NBEMS (DNB / NEET-PG)",
-      "title": "Portal check skipped (HTTPError) — click to open official site",
-      "url": "https://natboard.edu.in/",
-      "isPdf": false
-    },
-    {
-      "source": "Maharashtra (CET Cell)",
-      "title": "Admission Process A.Y. 2026-2027",
-      "url": "https://cetcell.mahacet.org/cap-_2026-27/",
-      "isPdf": false
-    },
-    {
-      "source": "Maharashtra (CET Cell)",
-      "title": "How To Create DigiLocker Account",
-      "url": "https://cetcell.mahacet.org/wp-content/uploads/2023/12/User_manual_Digilocker.pdf",
-      "isPdf": true
-    },
-    {
-      "source": "Maharashtra (CET Cell)",
-      "title": "Important Videos of CET & CAP",
-      "url": "https://cetcell.mahacet.org/videos/",
-      "isPdf": false
-    },
-    {
-      "source": "Maharashtra (CET Cell)",
-      "title": "How To Create APAR ID",
-      "url": "https://cetcell.mahacet.org/wp-content/uploads/2023/12/HowtoCreateAPAARID_up.pdf",
-      "isPdf": true
-    },
-    {
-      "source": "Maharashtra (CET Cell)",
-      "title": "2025-2026",
-      "url": "https://auth.maharashtracet.org/realms/mh-cet/protocol/openid-connect/auth?client_id=central-launchpad&redirect_uri=https%3A%2F%2Fportal.maharashtracet.org%2F&state=c0947a73-396c-4db0-904d-cdb52176c15d&response_mode=fragment&response_type=code&scope=openid&nonce=c53e1931-255d-41b6-9004-92f9833a282a",
-      "isPdf": false
-    },
-    {
-      "source": "Maharashtra (CET Cell)",
-      "title": "2025-2026",
-      "url": "https://cetcell.mahacet.org/cap-_2025-26/",
-      "isPdf": false
-    },
-    {
-      "source": "Maharashtra (CET Cell)",
-      "title": "CAP Information Brochure",
-      "url": "https://cetcell.mahacet.org/cap-2/",
-      "isPdf": false
-    },
-    {
-      "source": "Maharashtra (CET Cell)",
-      "title": "विशेष कार्य अधिकारी व सहाय्यक विधी अधिकारी",
-      "url": "https://cetcell.mahacet.org/wp-content/uploads/2026/09/Notice_OSD_Asst_legal_officer.pdf",
-      "isPdf": true
     },
     {
       "source": "Karnataka (KEA PGET)",
